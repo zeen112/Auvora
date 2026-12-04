@@ -38,20 +38,25 @@ class AndroidMetronomePlayer : MetronomePlayer {
                 var current = track
                 if (current == null || loadedAccent != accent) {
                     current?.release()
+                    val audioAttributes =
+                        AudioAttributes
+                            .Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                    val audioFormat =
+                        AudioFormat
+                            .Builder()
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(sampleRate)
+                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                            .build()
                     current =
-                        AudioTrack.Builder()
-                            .setAudioAttributes(
-                                AudioAttributes.Builder()
-                                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                                    .build(),
-                            ).setAudioFormat(
-                                AudioFormat.Builder()
-                                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                                    .setSampleRate(sampleRate)
-                                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                                    .build(),
-                            ).setBufferSizeInBytes(buffer.size * 2)
+                        AudioTrack
+                            .Builder()
+                            .setAudioAttributes(audioAttributes)
+                            .setAudioFormat(audioFormat)
+                            .setBufferSizeInBytes(buffer.size * 2)
                             .setTransferMode(AudioTrack.MODE_STATIC)
                             .build()
                     current.write(buffer, 0, buffer.size)

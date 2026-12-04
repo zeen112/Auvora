@@ -27,8 +27,8 @@ import com.metrolist.shared.generated.resources.dynamic_island_permission_messag
 import com.metrolist.shared.generated.resources.dynamic_island_permission_open
 import com.metrolist.shared.generated.resources.dynamic_island_permission_title
 import com.metrolist.shared.generated.resources.dynamic_island_turn_off
-import com.metrolist.shared.settings.Settings as SharedSettings
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.settings.Settings as SharedSettings
 
 /** Whether the system lets this app draw over other apps. */
 fun hasDynamicIslandPermission(context: Context): Boolean = Settings.canDrawOverlays(context)
