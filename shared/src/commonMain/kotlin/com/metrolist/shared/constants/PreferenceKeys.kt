@@ -113,8 +113,6 @@ val PomodoroFocusTotalMsKey = "pomodoroFocusTotalMs"
 val PomodoroFocusTodayMsKey = "pomodoroFocusTodayMs"
 val PomodoroFocusTodayDayKey = "pomodoroFocusTodayDay"
 
-// Auvora Phase 4: Dynamic Island floating player (Android overlay).
-val DynamicIslandEnabledKey = "dynamicIslandEnabled"
 val VarispeedKey = "varispeed"
 val AudioTrackPlaybackParamsKey = "audioTrackPlaybackParams"
 val LoudnessLevelKey = "loudnessLevel"

@@ -92,7 +92,6 @@ import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.DownloadQueueJsonKey
 import com.metrolist.shared.constants.DownloadedCollectionSortDirectionKey
 import com.metrolist.shared.constants.DownloadedCollectionSortKey
-import com.metrolist.shared.constants.DynamicIslandEnabledKey
 import com.metrolist.shared.constants.EnableHapticFeedbackKey
 import com.metrolist.shared.constants.EnableLandscapeScalingKey
 import com.metrolist.shared.constants.EqualizerActiveProfileIdKey
@@ -459,8 +458,6 @@ class Settings(
     var pomodoroFocusTodayMs by preference(PomodoroFocusTodayMsKey, 0L)
     var pomodoroFocusTodayDay by preference(PomodoroFocusTodayDayKey, 0L)
 
-    // Auvora Phase 4: Dynamic Island floating player (Android overlay).
-    var dynamicIslandEnabled by preference(DynamicIslandEnabledKey, false)
     private var tempoPitchPresetsJson by preference(TempoPitchPresetsJsonKey, "[]")
 
     val tempoPitchPresets: List<TempoPitchPreset> by derivedStateOf { TempoPitchPreset.decode(tempoPitchPresetsJson) }

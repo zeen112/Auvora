@@ -87,19 +87,6 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 }
             }
         }
-        // Auvora Phase 4: Dynamic Island is an Android overlay, so the toggle
-        // only exists on Android. Turning it on asks for the "Display over
-        // other apps" permission first; the Android host owns that flow.
-        if (host.platform == SettingsPlatform.ANDROID) {
-            group("dynamicIsland", stringResource(Res.string.dynamic_island)) {
-                switch(
-                    id = "dynamicIslandEnabled",
-                    title = stringResource(Res.string.dynamic_island),
-                    description = stringResource(Res.string.dynamic_island_description),
-                    checked = settings.dynamicIslandEnabled,
-                ) { settings.dynamicIslandEnabled = it }
-            }
-        }
         group("audio", stringResource(Res.string.general)) {
             choice(
                 id = "audioQuality",

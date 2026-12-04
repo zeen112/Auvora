@@ -26,7 +26,6 @@ coil = "3.6.3"
 coroutinesGuava = "1.11.0"
 activity = "1.14.0-alpha03"
 lifecycleProcess = "2.12.0-alpha06"
-lifecycleRuntime = "2.12.0-alpha06"
 datastore = "1.3.0"
 composeReorderable = "3.1.0"
 swipe = "1.3.0"
@@ -91,14 +90,6 @@ koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
 coroutines-guava = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-guava", version.ref = "coroutinesGuava" }
 activity = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "lifecycleProcess" }
-lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime", version.ref = "lifecycleRuntime" }
-# Direct dependency on the Android AAR: lifecycle-runtime is a KMP wrapper whose
-# Android variant only redirects to lifecycle-runtime-android via `available-at`,
-# and that redirect did not deliver ViewTreeLifecycleOwner to the androidApp
-# compile classpath in CI (run 47426167169). Depending on the AAR directly
-# guarantees the classes are present; same version, so no conflict if the
-# redirect does work.
-lifecycle-runtime-android = { module = "androidx.lifecycle:lifecycle-runtime-android", version.ref = "lifecycleRuntime" }
 datastore = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 
 compose-reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "composeReorderable" }
