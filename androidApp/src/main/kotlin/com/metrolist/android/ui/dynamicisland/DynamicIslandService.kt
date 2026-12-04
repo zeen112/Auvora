@@ -22,9 +22,9 @@ import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.ViewTreeLifecycleOwner
 import com.metrolist.android.MainActivity
 import com.metrolist.android.playback.PlayerConnection
-import com.metrolist.shared.settings.Settings as SharedSettings
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import com.metrolist.shared.settings.Settings as SharedSettings
 
 /**
  * Auvora Phase 4: Dynamic Island floating player.
@@ -85,10 +85,11 @@ class DynamicIslandService :
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT,
-            ).apply {
-                gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                y = (24 * density).toInt()
-            }
+            )
+                .apply {
+                    gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                    y = (24 * density).toInt()
+                }
         val view =
             ComposeView(this).apply {
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
