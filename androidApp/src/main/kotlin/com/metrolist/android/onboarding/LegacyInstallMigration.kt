@@ -214,6 +214,11 @@ class LegacyInstallMigration(
         private const val MARKER_STAGING = "staging"
         private const val MARKER_ARCHIVED = "archived"
         private const val MARKER_INSTALLED = "installed"
+
+        // Room identity hashes of every KMP schema version (see
+        // shared/schemas/com.metrolist.shared.db.MusicDatabase/*.json).
+        // When DATABASE_VERSION is bumped, add the new version's identityHash
+        // here, or a fresh database is mistaken for a legacy install.
         private val KMP_IDENTITY_HASHES =
             setOf(
                 "ab917eed5930e2e178a42ef5b3d591f2",
@@ -249,6 +254,7 @@ class LegacyInstallMigration(
                 "db8acd8f706295c39f72cd7a8a33f86d",
                 "0831837f24ebb6bd585e8f159fbc8e5b",
                 "1bec83ca2ed6d6a123d06586bbac8e08",
+                "393c6ad116d956499d026c58263f295f",
             )
 
         internal fun isKmpIdentity(identity: String?): Boolean = identity in KMP_IDENTITY_HASHES
