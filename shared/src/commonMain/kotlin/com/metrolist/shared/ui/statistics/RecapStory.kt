@@ -10,6 +10,8 @@
 
 package com.metrolist.shared.ui.statistics
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.Typography
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
@@ -17,16 +19,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
-import androidx.compose.ui.graphics.drawscope.drawImage
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.metrolist.shared.constants.CarouselItemCornerRadius
 import com.metrolist.shared.ui.screens.StatisticsItem
-import com.metrolist.shared.ui.screens.statisticsArtworkShape
-import com.metrolist.shared.ui.utils.segmentedGroupShape
+import com.metrolist.shared.ui.utils.toPolygonShape
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -36,6 +38,26 @@ const val RECAP_STORY_HEIGHT = 1920
 /** One story frame per ranking section, in the order they should appear. */
 internal fun recapStoryChapters(sections: List<Pair<String, List<StatisticsItem>>>): List<Pair<String, List<StatisticsItem>>> =
     sections.filter { it.second.isNotEmpty() }.take(3)
+
+/**
+ * Non-composable mirror of the statistics artwork shape helper: the story
+ * frames are rendered from a coroutine (withContext in the share dialog),
+ * not from a @Composable context, so the @Composable shape helpers cannot
+ * be called here.
+ */
+private fun recapArtworkShape(
+    item: StatisticsItem,
+    index: Int,
+): Shape =
+    if (item.circularArtwork) {
+        when (index % 3) {
+            0 -> MaterialShapes.Cookie9Sided
+            1 -> MaterialShapes.Circle
+            else -> MaterialShapes.Cookie12Sided
+        }.toPolygonShape()
+    } else {
+        RoundedCornerShape(CarouselItemCornerRadius)
+    }
 
 internal fun renderRecapStoryFrames(
     appName: String,
@@ -59,8 +81,10 @@ internal fun renderRecapStoryFrames(
     chapters.map { (title, items) ->
         val chapterSections = listOf(title to items)
         val chapterArtworkShapes =
-            listOf(items.take(3).mapIndexed { index, item -> statisticsArtworkShape(item, index) })
-        val chapterSectionShapes = listOf(segmentedGroupShape(true, true, false))
+            listOf(items.take(3).mapIndexed { index, item -> recapArtworkShape(item, index) })
+        // segmentedGroupShape is @Composable (and animated); a static frame
+        // uses its settled value: outer 20.dp corners on every side.
+        val chapterSectionShapes = listOf(RoundedCornerShape(20.dp))
         val content =
             renderStatisticsImage(
                 appName,

@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -115,7 +116,7 @@ fun renderSongPoster(
                 )
             drawText(layout, topLeft = Offset(x, y))
         }
-        label(appName, padding, 84f, 44f, Color.White)
+        label(appName, padding, 84f, 44f, Color.White, width - 2 * padding)
         label(heading, padding, 150f, 34f, Color.White.copy(alpha = 0.7f), width - 2 * padding, FontWeight.Medium)
         shown.forEachIndexed { index, song ->
             val xOffset = if (index % 2 == 0) 0f else 56f

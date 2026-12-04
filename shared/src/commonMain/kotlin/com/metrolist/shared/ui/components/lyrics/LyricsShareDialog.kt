@@ -464,6 +464,7 @@ fun LyricsShareDialog(
                                                             LyricsImageBackground.SOLID -> Res.string.settings_solid
                                                             LyricsImageBackground.BLUR -> Res.string.blurred_artwork
                                                             LyricsImageBackground.GRADIENT -> Res.string.gradient
+                                                            LyricsImageBackground.GLASS -> Res.string.lyrics_share_glass
                                                         },
                                                     ),
                                                     maxLines = 1,

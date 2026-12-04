@@ -15,16 +15,16 @@
 package com.metrolist.shared.ui.navigation
 
 import androidx.compose.animation.BoundsTransform
-import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 
 object AuvoraMotion {
     /** Shared spatial spring for screen and card movement. */
-    fun <T> spatialSpec(): AnimationSpec<T> = spring(dampingRatio = 0.8f, stiffness = 400f)
+    fun <T> spatialSpec(): FiniteAnimationSpec<T> = spring(dampingRatio = 0.8f, stiffness = 400f)
 
     /** Slightly snappier spring for fades and other effects. */
-    fun <T> effectsSpec(): AnimationSpec<T> = spring(dampingRatio = 0.85f, stiffness = 500f)
+    fun <T> effectsSpec(): FiniteAnimationSpec<T> = spring(dampingRatio = 0.85f, stiffness = 500f)
 
     /** Bounds transform for the player album artwork morph. */
     val albumArtBoundsTransform: BoundsTransform =

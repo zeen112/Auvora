@@ -86,10 +86,10 @@ class DynamicIslandService :
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT,
             )
-                .apply {
-                    gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                    y = (24 * density).toInt()
-                }
+        params.apply {
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            y = (24 * density).toInt()
+        }
         val view =
             ComposeView(this).apply {
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)

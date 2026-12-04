@@ -127,7 +127,7 @@ private fun SimpleEqSlider(
     value: Double,
     onValueChange: (Double) -> Unit,
 ) {
-    val sliderState = rememberSliderState(value = value.toFloat(), valueRange = SIMPLE_EQ_MIN_DB.toFloat()..SIMPLE_EQ_MAX_DB.toFloat())
+    val sliderState = rememberSliderState(value = value.toFloat(), trackRange = SIMPLE_EQ_MIN_DB.toFloat()..SIMPLE_EQ_MAX_DB.toFloat())
     sliderState.value = value.toFloat()
     Column {
         Text("$label: ${value.roundToInt()} dB", style = MaterialTheme.typography.titleSmall)

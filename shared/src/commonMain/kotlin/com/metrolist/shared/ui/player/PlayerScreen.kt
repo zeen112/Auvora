@@ -909,6 +909,8 @@ fun PlayerScreen(
     val isListenTogetherGuest = platform.isListenTogetherGuest()
     // Auvora Phase 4: Practice Mode and Music Pomodoro live as long as the
     // player is composed, so their timers keep running while the sheets are closed.
+    // (A separate scope from ArtworkSwipeBox, which has its own `scope`.)
+    val scope = rememberCoroutineScope()
     val practiceModeController = remember { PracticeModeController(scope) }
     val pomodoroController = remember { AuvoraPomodoroController(scope) }
     val practiceModeState by practiceModeController.state.collectAsState()
