@@ -10,8 +10,8 @@
 
 package com.metrolist.shared.ui.statistics
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.Typography
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.constants.CarouselItemCornerRadius
 import com.metrolist.shared.ui.screens.StatisticsItem
-import com.metrolist.shared.ui.utils.toPolygonShape
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -43,18 +42,15 @@ internal fun recapStoryChapters(sections: List<Pair<String, List<StatisticsItem>
  * Non-composable mirror of the statistics artwork shape helper: the story
  * frames are rendered from a coroutine (withContext in the share dialog),
  * not from a @Composable context, so the @Composable shape helpers cannot
- * be called here.
+ * be called here. The on-screen helper cycles through MaterialShapes
+ * cookies, but those need toPolygonShape() — a @Composable that uses
+ * remember — and the experimental Material3 Expressive API, so the story
+ * frames use a plain circle instead, the same outline the cookie shapes
+ * approximate.
  */
-private fun recapArtworkShape(
-    item: StatisticsItem,
-    index: Int,
-): Shape =
+private fun recapArtworkShape(item: StatisticsItem): Shape =
     if (item.circularArtwork) {
-        when (index % 3) {
-            0 -> MaterialShapes.Cookie9Sided
-            1 -> MaterialShapes.Circle
-            else -> MaterialShapes.Cookie12Sided
-        }.toPolygonShape()
+        CircleShape
     } else {
         RoundedCornerShape(CarouselItemCornerRadius)
     }
@@ -81,7 +77,7 @@ internal fun renderRecapStoryFrames(
     chapters.map { (title, items) ->
         val chapterSections = listOf(title to items)
         val chapterArtworkShapes =
-            listOf(items.take(3).mapIndexed { index, item -> recapArtworkShape(item, index) })
+            listOf(items.take(3).map { item -> recapArtworkShape(item) })
         // segmentedGroupShape is @Composable (and animated); a static frame
         // uses its settled value: outer 20.dp corners on every side.
         val chapterSectionShapes = listOf(RoundedCornerShape(20.dp))
