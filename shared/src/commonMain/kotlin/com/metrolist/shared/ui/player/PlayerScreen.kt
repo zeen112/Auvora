@@ -186,6 +186,13 @@ import com.metrolist.shared.generated.resources.now_playing
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.playback_reconnecting
+import com.metrolist.shared.generated.resources.pomodoro_menu_break_running
+import com.metrolist.shared.generated.resources.pomodoro_menu_description
+import com.metrolist.shared.generated.resources.pomodoro_menu_focus_running
+import com.metrolist.shared.generated.resources.pomodoro_title
+import com.metrolist.shared.generated.resources.practice_menu_active
+import com.metrolist.shared.generated.resources.practice_menu_description
+import com.metrolist.shared.generated.resources.practice_mode
 import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.queue
 import com.metrolist.shared.generated.resources.repeat
