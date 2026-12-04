@@ -449,6 +449,8 @@ dependencies {
     implementation(libs.androidx.exifinterface)
     implementation(libs.lifecycle.process)
     implementation(libs.lifecycle.runtime)
+    // See libs.versions.toml: ViewTreeLifecycleOwner lives only in this AAR.
+    implementation(libs.lifecycle.runtime.android)
     implementation(libs.androidx.work.runtime)
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
