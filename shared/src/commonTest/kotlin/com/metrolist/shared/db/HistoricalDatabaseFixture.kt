@@ -13,9 +13,20 @@ internal fun createHistoricalLibrary(
     version: Int,
     driver: SQLiteDriver,
 ) {
+    // The current version has no exported schema yet: Room only writes
+    // <version>.json when the project is built, and the bump to version 70
+    // (song_journal / time_capsule) was never built, so there is no 70.json
+    // for historicalRoomSchema to load — it throws IllegalStateException.
+    // Build the current version from the previous exported schema and leave
+    // the file at that version: Room runs the real 69 -> 70 migration when
+    // the test opens it. Do not fabricate a 70.json identity hash: Room
+    // checks the stored hash when opening the database, and a wrong hash
+    // fails the open. The authoritative 70.json is produced by Room during
+    // a build (exportSchema = true) and should be committed then.
+    val schemaVersion = if (version == DATABASE_VERSION) DATABASE_VERSION - 1 else version
     val schema =
         Json
-            .parseToJsonElement(historicalRoomSchema(version))
+            .parseToJsonElement(historicalRoomSchema(schemaVersion))
             .jsonObject
             .getValue("database")
             .jsonObject
@@ -51,7 +62,7 @@ internal fun createHistoricalLibrary(
             )
         }
         schema.getValue("setupQueries").jsonArray.forEach { connection.execSQL(it.jsonPrimitive.content) }
-        connection.execSQL("PRAGMA user_version = $version")
+        connection.execSQL("PRAGMA user_version = $schemaVersion")
         connection.execSQL("PRAGMA foreign_keys = ON")
         connection.execSQL(
             "INSERT INTO song (id, title, duration, liked, totalPlayTime) VALUES ('song', 'Keep my music', 240, 1, 30000)",
@@ -75,6 +86,13 @@ internal fun createHistoricalLibrary(
         if (version >= 39) {
             connection.execSQL("UPDATE speed_dial SET subtitleIds = 'artist', albumId = 'album', albumName = 'Saved album'")
         }
+        // When version is the current version, the file deliberately stays
+        // at the previous version (user_version = 69): Room runs the real
+        // 69 -> 70 migration when the test opens it, which also updates the
+        // stored identity hash to the current one. The fixture must NOT run
+        // the migration SQL itself — a file stamped as version 70 while
+        // still carrying version 69's identity hash would fail Room's
+        // open-time identity check ("Room cannot verify the data integrity").
     }
 }
 

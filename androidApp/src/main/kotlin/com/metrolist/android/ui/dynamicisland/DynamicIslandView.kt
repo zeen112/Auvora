@@ -157,7 +157,7 @@ fun DynamicIslandView(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Icon(
-                        MetrolistIcons.Outlined.VolumeDown,
+                        MetrolistIcons.AutoMirrored.Outlined.VolumeDown,
                         contentDescription = stringResource(Res.string.volume),
                         modifier = Modifier.size(20.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -169,7 +169,7 @@ fun DynamicIslandView(
                         modifier = Modifier.weight(1f),
                     )
                     Icon(
-                        MetrolistIcons.Outlined.VolumeUp,
+                        MetrolistIcons.AutoMirrored.Outlined.VolumeUp,
                         contentDescription = stringResource(Res.string.volume),
                         modifier = Modifier.size(20.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,

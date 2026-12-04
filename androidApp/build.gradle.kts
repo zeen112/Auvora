@@ -448,6 +448,7 @@ dependencies {
     implementation(libs.activity)
     implementation(libs.androidx.exifinterface)
     implementation(libs.lifecycle.process)
+    implementation(libs.lifecycle.runtime)
     implementation(libs.androidx.work.runtime)
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)

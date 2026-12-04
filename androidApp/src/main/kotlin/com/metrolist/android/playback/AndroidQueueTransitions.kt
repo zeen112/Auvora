@@ -277,7 +277,10 @@ internal class AndroidQueueTransitions(
                     if (!isActive) return@launch
                     if (song.isLocal || song.id.startsWith("local_")) continue
                     val warmed = warmedPlaybackResources[song.id]
-                    if (warmed != null && (warmed.expiresAt == null || warmed.expiresAt > Clock.System.now() + 60.seconds)) continue
+                    // expiresAt is a public property from another module, so it
+                    // cannot be smart-cast: copy it into a local first.
+                    val expiresAt = warmed?.expiresAt
+                    if (warmed != null && (expiresAt == null || expiresAt > Clock.System.now() + 60.seconds)) continue
                     if (audioCacheManager.isDownloaded(song.id)) continue
                     try {
                         fetchPlaybackResource(song, false)?.let { warmedPlaybackResources[song.id] = it }

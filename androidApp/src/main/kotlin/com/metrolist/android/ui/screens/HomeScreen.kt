@@ -231,6 +231,9 @@ fun HomeScreen(
 
     val homeContent: @Composable () -> Unit = {
         val sharedText = homeContentText()
+        // Read here, in @Composable context: the onPlayMix callback below is a
+        // plain lambda, so it cannot call stringResource itself.
+        val auvoraMixTitle = stringResource(Res.string.auvora_mix)
         val onHomeItemClick: (YTItem) -> Unit = { item ->
             handleItemClick(
                 item,
@@ -355,7 +358,7 @@ fun HomeScreen(
                             AuvoraHomeHeader(
                                 database = database,
                                 onPlayMix = { songs ->
-                                    playerConnection?.playQueue(songs, queueTitle = stringResource(Res.string.auvora_mix))
+                                    playerConnection?.playQueue(songs, queueTitle = auvoraMixTitle)
                                 },
                                 onRecognizeClick = onNavigateToRecognition,
                             )

@@ -98,7 +98,10 @@ class DynamicIslandService :
                     DynamicIslandView(
                         playerConnection = playerConnection,
                         onMove = { offset ->
-                            val current = layoutParams ?: return@DynamicIslandView
+                            // layoutParams here would resolve to this ComposeView's
+                            // ViewGroup.LayoutParams (no x/y); the overlay position
+                            // lives on the service's WindowManager.LayoutParams.
+                            val current = this@DynamicIslandService.layoutParams ?: return@DynamicIslandView
                             current.x += offset.x.toInt()
                             current.y += offset.y.toInt()
                             islandView?.let { windowManager?.updateViewLayout(it, current) }
