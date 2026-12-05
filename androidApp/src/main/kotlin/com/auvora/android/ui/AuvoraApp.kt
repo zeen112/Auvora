@@ -125,6 +125,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -1692,6 +1693,7 @@ fun AuvoraApp(
                                                                 authManager,
                                                                 context,
                                                                 coroutineScope,
+                                                                snackbarHostState,
                                                                 { pendingSearchQuery },
                                                                 { pendingSearchQuery = null },
                                                                 { pendingRoomCode },
@@ -2447,6 +2449,7 @@ fun getEntryProvider(
     authManager: AuthManager,
     context: Context,
     scope: CoroutineScope,
+    snackbarHostState: SnackbarHostState,
     // Getters: nav3 keeps a retained entry's content across provider changes, so entries must read the current value.
     pendingSearchQuery: () -> String?,
     onSearchQueryConsumed: () -> Unit,
@@ -2726,7 +2729,7 @@ fun getEntryProvider(
                     )
                 },
                 onOpenAccountSettings = { navigator.navigate(Screen.Integrations) },
-                onMessage = { message -> coroutineScope.launch { snackbarHostState.showSnackbar(message) } },
+                onMessage = { message -> scope.launch { snackbarHostState.showSnackbar(message) } },
             )
         }
 
@@ -2738,7 +2741,7 @@ fun getEntryProvider(
                 trackCount = spotifyPlaylist.trackCount,
                 onBack = { navigator.goBack() },
                 onOpenAccountSettings = { navigator.navigate(Screen.Integrations) },
-                onMessage = { message -> coroutineScope.launch { snackbarHostState.showSnackbar(message) } },
+                onMessage = { message -> scope.launch { snackbarHostState.showSnackbar(message) } },
             )
         }
 

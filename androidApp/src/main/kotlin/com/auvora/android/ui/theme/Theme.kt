@@ -41,7 +41,7 @@ import com.auvora.shared.settings.ThemeStyle
 import com.auvora.shared.ui.LocalIsTv
 import com.auvora.shared.ui.components.FocusOutlineProvider
 import com.auvora.shared.ui.haptics.AuvoraHapticsProvider
-import com.auvora.shared.ui.theme.AuvoraShapes
+import com.auvora.shared.ui.theme.AuvoraMaterialShapes
 import com.auvora.shared.ui.theme.DefaultThemeColor
 import com.auvora.shared.ui.theme.LocalThemeStyle
 import com.auvora.shared.ui.theme.ThemeColorExtractor
@@ -153,7 +153,7 @@ fun AuvoraTheme(
     MaterialExpressiveTheme(
         colorScheme = animatedColorScheme,
         typography = getAppTypography(),
-        shapes = AuvoraShapes,
+        shapes = AuvoraMaterialShapes,
         motionScheme = motionScheme,
     ) {
         CompositionLocalProvider(LocalIsTv provides isTv, LocalThemeStyle provides themeStyle) {
