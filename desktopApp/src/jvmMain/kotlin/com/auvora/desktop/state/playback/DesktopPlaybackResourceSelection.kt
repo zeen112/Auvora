@@ -5,7 +5,7 @@
 
 package com.auvora.desktop.state.playback
 
-import com.metrolist.innertubex.extraction.ContentHints
+import com.auvora.innertubex.extraction.ContentHints
 import com.auvora.shared.model.SongItem
 import com.auvora.shared.model.isVideoSong
 import com.auvora.shared.youtube.extraction.models.toContentHints

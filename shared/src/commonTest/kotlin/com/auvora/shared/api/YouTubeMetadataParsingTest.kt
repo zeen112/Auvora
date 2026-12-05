@@ -1,6 +1,6 @@
 package com.auvora.shared.api
 
-import com.metrolist.innertubex.models.response.BrowseResponse
+import com.auvora.innertubex.models.response.BrowseResponse
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlin.test.Test

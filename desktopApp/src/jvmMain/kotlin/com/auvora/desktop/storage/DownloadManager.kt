@@ -6,7 +6,7 @@
 package com.auvora.desktop.storage
 
 import com.auvora.desktop.utils.AppLogger
-import com.metrolist.innertubex.extraction.AudioQuality
+import com.auvora.innertubex.extraction.AudioQuality
 import com.auvora.shared.db.MusicDatabase
 import com.auvora.shared.db.upsertHistorySong
 import com.auvora.shared.db.withDatabaseTransaction

@@ -1,10 +1,10 @@
 package com.auvora.shared.youtube.playback
 
-import com.metrolist.innertubex.InnerTube
-import com.metrolist.innertubex.extraction.TokenProvider
-import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
-import com.metrolist.innertubex.extraction.strategy.PoTokenProviderKind
-import com.metrolist.innertubex.sabr.SabrBootstrap
+import com.auvora.innertubex.InnerTube
+import com.auvora.innertubex.extraction.TokenProvider
+import com.auvora.innertubex.extraction.strategy.PlaybackClientCatalog
+import com.auvora.innertubex.extraction.strategy.PoTokenProviderKind
+import com.auvora.innertubex.sabr.SabrBootstrap
 import kotlin.io.encoding.Base64
 
 internal fun sabrStreamingTokenSupplier(

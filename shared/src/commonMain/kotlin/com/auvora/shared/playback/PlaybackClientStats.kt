@@ -1,7 +1,7 @@
 package com.auvora.shared.playback
 
-import com.metrolist.innertubex.extraction.StreamDiagnostics
-import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
+import com.auvora.innertubex.extraction.StreamDiagnostics
+import com.auvora.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.auvora.shared.settings.Settings
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

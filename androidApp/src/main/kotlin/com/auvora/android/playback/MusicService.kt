@@ -68,6 +68,7 @@ import com.auvora.android.widget.WidgetControls
 import com.auvora.android.widget.sampleWidgetProgress
 import com.auvora.android.widget.shouldSampleWidgetProgress
 import com.auvora.android.widget.widgetScreenInteractive
+import com.auvora.innertubex.extraction.TokenProvider
 import com.auvora.shared.BuildConfig
 import com.auvora.shared.api.PlaylistPage
 import com.auvora.shared.api.musicvideo.MusicVideoResolver
@@ -153,7 +154,6 @@ import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.FutureCallback
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
-import com.metrolist.innertubex.extraction.TokenProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

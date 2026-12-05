@@ -108,7 +108,7 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.LifecycleStartEffect
 import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
-import com.metrolist.innertubex.utils.YouTubeUrlParser
+import com.auvora.innertubex.utils.YouTubeUrlParser
 import com.auvora.shared.api.artwork.AnimatedArtworkService
 import com.auvora.shared.auth.YouTubeSessionState
 import com.auvora.shared.constants.MiniPlayerHeight

@@ -38,7 +38,7 @@ dependencyResolutionManagement {
             setUrl("https://jitpack.io")
             content {
                 includeGroup("com.github.nyxiereal.glyphmind")
-                includeGroup("com.github.MetrolistGroup.innertubex")
+                includeGroup("com.github.zeen112.innertubex")
                 includeGroup("com.github.MetrolistGroup.quackjs")
             }
         }
@@ -55,7 +55,7 @@ rootProject.name = "Auvora"
 if (useLocalInnerTubeX) {
     includeBuild("../innertubex") {
         dependencySubstitution {
-            substitute(module("com.github.MetrolistGroup.innertubex:innertubex")).using(project(":"))
+            substitute(module("com.github.zeen112.innertubex:innertubex")).using(project(":"))
         }
     }
 }

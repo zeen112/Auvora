@@ -1,10 +1,10 @@
 package com.auvora.shared.playback
 
-import com.metrolist.innertubex.extraction.AudioQuality
-import com.metrolist.innertubex.extraction.ContentHints
-import com.metrolist.innertubex.sabr.ExperimentalSabrApi
-import com.metrolist.innertubex.sabr.SabrAudioStream
-import com.metrolist.innertubex.sabr.SabrChunk
+import com.auvora.innertubex.extraction.AudioQuality
+import com.auvora.innertubex.extraction.ContentHints
+import com.auvora.innertubex.sabr.ExperimentalSabrApi
+import com.auvora.innertubex.sabr.SabrAudioStream
+import com.auvora.innertubex.sabr.SabrChunk
 import com.auvora.shared.settings.Settings
 import com.auvora.shared.state.GlobalYouTube
 import com.auvora.shared.state.GlobalYouTubeRepository

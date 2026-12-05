@@ -1,6 +1,6 @@
 package com.auvora.shared.api
 
-import com.metrolist.innertubex.models.YouTubeDataPage
+import com.auvora.innertubex.models.YouTubeDataPage
 import com.auvora.shared.model.BrowsePageData
 import com.auvora.shared.model.HomeSection
 import com.auvora.shared.model.YTItem

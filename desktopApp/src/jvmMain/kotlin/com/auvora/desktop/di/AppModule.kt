@@ -10,7 +10,7 @@ import com.auvora.desktop.storage.DownloadManager
 import com.auvora.desktop.storage.SongCacheManager
 import com.auvora.desktop.storage.desktopSongOfflineAvailability
 import com.auvora.desktop.youtube.DesktopPageBoundTokenRuntime
-import com.metrolist.innertubex.extraction.TokenProvider
+import com.auvora.innertubex.extraction.TokenProvider
 import com.auvora.shared.db.MusicDatabase
 import com.auvora.shared.db.OfflineSongAvailability
 import com.auvora.shared.db.daos.DatabaseDao

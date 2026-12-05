@@ -1,8 +1,8 @@
 package com.auvora.shared.api
 
-import com.metrolist.innertubex.InnerTube
-import com.metrolist.innertubex.models.YouTubeClient
-import com.metrolist.innertubex.models.response.BrowseResponse
+import com.auvora.innertubex.InnerTube
+import com.auvora.innertubex.models.YouTubeClient
+import com.auvora.innertubex.models.response.BrowseResponse
 import com.auvora.shared.api.YouTubeHistoryParser.parseHistoryResponse
 import com.auvora.shared.auth.YouTubeSyncState
 import com.auvora.shared.settings.Settings

@@ -1,6 +1,6 @@
 package com.auvora.shared.api
 
-import com.metrolist.innertubex.InnerTube
+import com.auvora.innertubex.InnerTube
 import com.auvora.shared.auth.YouTubeSyncState
 import com.auvora.shared.model.AlbumItem
 import com.auvora.shared.model.ArtistItem

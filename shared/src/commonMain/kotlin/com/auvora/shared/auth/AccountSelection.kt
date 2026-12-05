@@ -1,6 +1,6 @@
 package com.auvora.shared.auth
 
-import com.metrolist.innertubex.models.response.AccountsListResponse
+import com.auvora.innertubex.models.response.AccountsListResponse
 import com.auvora.shared.ui.sanitizeDataSyncId
 
 fun AccountsListResponse.Account.selectionDataSyncId(currentDataSyncId: String): String? =

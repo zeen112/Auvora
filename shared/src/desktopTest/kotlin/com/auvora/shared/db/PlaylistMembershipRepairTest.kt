@@ -1,6 +1,6 @@
 package com.auvora.shared.db
 
-import com.metrolist.innertubex.InnerTube
+import com.auvora.innertubex.InnerTube
 import com.auvora.shared.api.YouTubeRepository
 import com.auvora.shared.db.entities.PlaylistEntity
 import com.auvora.shared.model.PlaylistItem

@@ -26,8 +26,8 @@ import com.auvora.desktop.crash.DesktopCrashRecovery
 import com.auvora.desktop.state.app.UiState
 import com.auvora.desktop.utils.DesktopRenderBackend
 import com.auvora.desktop.utils.desktopRenderBackends
-import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
-import com.metrolist.innertubex.extraction.strategy.PlaybackClientManifest
+import com.auvora.innertubex.extraction.strategy.PlaybackClientCatalog
+import com.auvora.innertubex.extraction.strategy.PlaybackClientManifest
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.crash_logs
 import com.auvora.shared.generated.resources.crash_restart

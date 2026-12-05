@@ -1,7 +1,7 @@
 package com.auvora.shared.playback
 
 import androidx.compose.runtime.snapshotFlow
-import com.metrolist.innertubex.extraction.ContentHints
+import com.auvora.innertubex.extraction.ContentHints
 import com.auvora.shared.api.YouTubeRepository
 import com.auvora.shared.api.musicvideo.CounterpartPositionMap
 import com.auvora.shared.api.musicvideo.MusicVideoResolver

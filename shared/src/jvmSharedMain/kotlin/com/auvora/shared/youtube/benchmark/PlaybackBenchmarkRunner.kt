@@ -1,10 +1,10 @@
 package com.auvora.shared.youtube.benchmark
 
-import com.metrolist.innertubex.extraction.ContentHints
-import com.metrolist.innertubex.extraction.StreamResolveException
-import com.metrolist.innertubex.extraction.generateClientPlaybackNonce
-import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
-import com.metrolist.innertubex.extraction.strategy.PlaybackClientOption
+import com.auvora.innertubex.extraction.ContentHints
+import com.auvora.innertubex.extraction.StreamResolveException
+import com.auvora.innertubex.extraction.generateClientPlaybackNonce
+import com.auvora.innertubex.extraction.strategy.PlaybackClientCatalog
+import com.auvora.innertubex.extraction.strategy.PlaybackClientOption
 import com.auvora.shared.api.YouTubeRepository
 import com.auvora.shared.playback.PlaybackFailureClassifier
 import com.auvora.shared.playback.PlaybackReporterPingResult

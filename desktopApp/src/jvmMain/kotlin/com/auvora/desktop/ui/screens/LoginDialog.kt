@@ -48,7 +48,7 @@ import com.auvora.desktop.web.DesktopBrowser
 import com.auvora.desktop.web.rememberDesktopBrowser
 import com.auvora.desktop.window.ClearWindowContentOnDispose
 import com.auvora.desktop.window.DesktopDialogWindow
-import com.metrolist.innertubex.models.response.AccountsListResponse
+import com.auvora.innertubex.models.response.AccountsListResponse
 import com.auvora.shared.auth.AccountDiscoveryAction
 import com.auvora.shared.auth.AuthManager
 import com.auvora.shared.auth.accountDiscoveryAction

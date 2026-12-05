@@ -18,6 +18,7 @@ import com.auvora.android.ui.player.canvasCacheIdentity
 import com.auvora.android.ui.player.prepareCanvasClips
 import com.auvora.android.ui.theme.PlayerColorExtractor
 import com.auvora.android.utils.artworkUiVisible
+import com.auvora.innertubex.extraction.ContentHints
 import com.auvora.shared.api.artwork.CanvasContentSource
 import com.auvora.shared.api.artwork.DirectCanvasProvider
 import com.auvora.shared.api.artwork.animatedCoverCacheQuality
@@ -36,7 +37,6 @@ import com.auvora.shared.viewmodels.PlayerPlatformServices
 import com.auvora.shared.viewmodels.PlayerViewModel.MusicVideoCanvas
 import com.auvora.shared.youtube.extraction.models.automaticVideoMaxHeight
 import com.auvora.shared.youtube.playback.PlaybackResource
-import com.metrolist.innertubex.extraction.ContentHints
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers

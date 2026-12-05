@@ -1,8 +1,8 @@
 package com.auvora.shared.playback.ffmpeg
 
-import com.metrolist.innertubex.sabr.SabrChunk
-import com.metrolist.innertubex.sabr.SabrProtocolException
-import com.metrolist.innertubex.sabr.findSabrProtocolException
+import com.auvora.innertubex.sabr.SabrChunk
+import com.auvora.innertubex.sabr.SabrProtocolException
+import com.auvora.innertubex.sabr.findSabrProtocolException
 import com.auvora.shared.playback.SeekableMediaSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

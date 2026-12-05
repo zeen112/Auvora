@@ -1,6 +1,6 @@
 package com.auvora.shared.youtube.playback
 
-import com.metrolist.innertubex.cipher.PlayerConfigRepository
+import com.auvora.innertubex.cipher.PlayerConfigRepository
 import com.auvora.shared.settings.Settings
 
 object AuvoraPlayerConfigRepository : PlayerConfigRepository {

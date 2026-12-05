@@ -1,8 +1,8 @@
 package com.auvora.shared.youtube.logging
 
-import com.metrolist.innertubex.InnerTubeLogEvent
-import com.metrolist.innertubex.InnerTubeLogLevel
-import com.metrolist.innertubex.InnerTubeLogger
+import com.auvora.innertubex.InnerTubeLogEvent
+import com.auvora.innertubex.InnerTubeLogLevel
+import com.auvora.innertubex.InnerTubeLogger
 import com.auvora.shared.youtube.playback.PlaybackEventKind
 import com.auvora.shared.youtube.playback.PlaybackEventLevel
 import com.auvora.shared.youtube.playback.PlaybackEventLog

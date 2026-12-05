@@ -5,7 +5,7 @@
 
 package com.auvora.shared.api.lyrics
 
-import com.metrolist.innertubex.models.YouTubeClient
+import com.auvora.innertubex.models.YouTubeClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope

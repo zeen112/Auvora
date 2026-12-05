@@ -1,6 +1,6 @@
 package com.auvora.shared.playback
 
-import com.metrolist.innertubex.sabr.SabrChunk
+import com.auvora.innertubex.sabr.SabrChunk
 import com.auvora.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow

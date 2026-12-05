@@ -1,10 +1,10 @@
 package com.auvora.shared.api
 
-import com.metrolist.innertubex.InnerTube
-import com.metrolist.innertubex.extraction.PlaybackTrackingData
-import com.metrolist.innertubex.extraction.generateClientPlaybackNonce
-import com.metrolist.innertubex.models.YouTubeClient
-import com.metrolist.innertubex.models.response.PlayerResponse
+import com.auvora.innertubex.InnerTube
+import com.auvora.innertubex.extraction.PlaybackTrackingData
+import com.auvora.innertubex.extraction.generateClientPlaybackNonce
+import com.auvora.innertubex.models.YouTubeClient
+import com.auvora.innertubex.models.response.PlayerResponse
 import com.auvora.shared.api.YouTubeRepository.PlaybackTrackingSession
 import com.auvora.shared.auth.supportedYouTubeAuthCredential
 import com.auvora.shared.settings.Settings

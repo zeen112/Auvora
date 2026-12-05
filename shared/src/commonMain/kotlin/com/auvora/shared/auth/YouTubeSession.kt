@@ -1,6 +1,6 @@
 package com.auvora.shared.auth
 
-import com.metrolist.innertubex.InnerTube
+import com.auvora.innertubex.InnerTube
 import com.auvora.shared.constants.DelegatedSessionDataSyncIdKey
 import com.auvora.shared.constants.DelegatedSessionIdKey
 import com.auvora.shared.playback.PendingYouTubePlaybackReportStore

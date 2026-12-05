@@ -2,6 +2,7 @@ package com.auvora.android.playback
 
 import androidx.media3.common.MimeTypes
 import androidx.media3.exoplayer.ExoPlaybackException
+import com.auvora.innertubex.extraction.ContentHints
 import com.auvora.shared.model.SongItem
 import com.auvora.shared.playback.PlaybackFailureCategory
 import com.auvora.shared.playback.PlaybackFailureClassifier
@@ -11,7 +12,6 @@ import com.auvora.shared.playback.PlaybackRecoveryPolicy
 import com.auvora.shared.youtube.playback.PlaybackNetworkStateStore
 import com.auvora.shared.youtube.playback.PlaybackResource
 import com.auvora.shared.youtube.playback.StreamResolver
-import com.metrolist.innertubex.extraction.ContentHints
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

@@ -5,7 +5,7 @@
 
 package com.auvora.shared.state
 
-import com.metrolist.innertubex.InnerTube
+import com.auvora.innertubex.InnerTube
 import com.auvora.shared.api.PlaylistPage
 import com.auvora.shared.api.SongVote
 import com.auvora.shared.api.YouTubeRepository

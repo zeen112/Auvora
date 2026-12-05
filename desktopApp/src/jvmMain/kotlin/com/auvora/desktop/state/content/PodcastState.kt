@@ -6,7 +6,7 @@ import androidx.compose.runtime.setValue
 import com.auvora.desktop.state.app.AppState
 import com.auvora.desktop.state.app.DesktopNavigation
 import com.auvora.desktop.state.playback.PlayerState
-import com.metrolist.innertubex.InnerTube
+import com.auvora.innertubex.InnerTube
 import com.auvora.shared.db.MusicDatabase
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.unable_to_load_podcast

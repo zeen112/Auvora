@@ -1,8 +1,8 @@
 package com.auvora.shared.youtube.playback
 
-import com.metrolist.innertubex.extraction.PlaybackTrackingData
-import com.metrolist.innertubex.extraction.StreamDiagnostics
-import com.metrolist.innertubex.sabr.SabrBootstrap
+import com.auvora.innertubex.extraction.PlaybackTrackingData
+import com.auvora.innertubex.extraction.StreamDiagnostics
+import com.auvora.innertubex.sabr.SabrBootstrap
 import com.auvora.shared.api.musicvideo.CounterpartPositionMap
 import com.auvora.shared.model.MUSIC_VIDEO_TYPE_LIVE
 import com.auvora.shared.model.SongItem

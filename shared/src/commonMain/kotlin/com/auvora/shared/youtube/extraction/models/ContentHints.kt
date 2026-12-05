@@ -1,7 +1,7 @@
 package com.auvora.shared.youtube.extraction.models
 
-import com.metrolist.innertubex.extraction.ContentHints
-import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
+import com.auvora.innertubex.extraction.ContentHints
+import com.auvora.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.auvora.shared.model.SongItem
 import com.auvora.shared.model.isLive
 import com.auvora.shared.model.isUploadedType

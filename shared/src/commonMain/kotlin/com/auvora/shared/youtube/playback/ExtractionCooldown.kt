@@ -1,7 +1,7 @@
 package com.auvora.shared.youtube.playback
 
-import com.metrolist.innertubex.InnerTubeHttpException
-import com.metrolist.innertubex.extraction.StreamResolveException
+import com.auvora.innertubex.InnerTubeHttpException
+import com.auvora.innertubex.extraction.StreamResolveException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.api.Send
 import io.ktor.client.plugins.api.createClientPlugin

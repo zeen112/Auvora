@@ -1,6 +1,6 @@
 package com.auvora.shared.utils
 
-import com.metrolist.innertubex.utils.YouTubeUrlParser
+import com.auvora.innertubex.utils.YouTubeUrlParser
 import com.auvora.shared.listentogether.parseListenTogetherInvitation
 import com.auvora.shared.settings.Settings
 import com.auvora.shared.ui.mobile.resolveMobileDeepLink

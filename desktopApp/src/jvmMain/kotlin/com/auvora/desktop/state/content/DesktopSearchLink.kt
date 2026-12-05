@@ -1,6 +1,6 @@
 package com.auvora.desktop.state.content
 
-import com.metrolist.innertubex.utils.YouTubeUrlParser
+import com.auvora.innertubex.utils.YouTubeUrlParser
 import com.auvora.shared.utils.parseYouTubePodcastId
 import com.auvora.shared.utils.parseYouTubeUrl
 

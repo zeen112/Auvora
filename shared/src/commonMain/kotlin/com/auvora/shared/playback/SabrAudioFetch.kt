@@ -1,9 +1,9 @@
 package com.auvora.shared.playback
 
-import com.metrolist.innertubex.sabr.ExperimentalSabrApi
-import com.metrolist.innertubex.sabr.SabrAudioStream
-import com.metrolist.innertubex.sabr.SabrChunk
-import com.metrolist.innertubex.sabr.SabrResponseDiagnostics
+import com.auvora.innertubex.sabr.ExperimentalSabrApi
+import com.auvora.innertubex.sabr.SabrAudioStream
+import com.auvora.innertubex.sabr.SabrChunk
+import com.auvora.innertubex.sabr.SabrResponseDiagnostics
 import com.auvora.shared.youtube.playback.PlaybackResource
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.currentCoroutineContext

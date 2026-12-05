@@ -1,6 +1,6 @@
 package com.auvora.shared.state
 
-import com.metrolist.innertubex.models.YouTubeClient
+import com.auvora.innertubex.models.YouTubeClient
 import com.auvora.shared.auth.YouTubeSyncState
 import com.auvora.shared.db.MusicDatabase
 import com.auvora.shared.db.syncRemoteLibraryItems

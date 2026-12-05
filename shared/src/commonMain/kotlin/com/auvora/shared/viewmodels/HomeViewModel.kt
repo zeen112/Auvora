@@ -1,7 +1,7 @@
 package com.auvora.shared.viewmodels
 
 import androidx.compose.runtime.snapshotFlow
-import com.metrolist.innertubex.InnerTube
+import com.auvora.innertubex.InnerTube
 import com.auvora.shared.auth.AuthManager
 import com.auvora.shared.db.MusicDatabase
 import com.auvora.shared.db.entities.Song

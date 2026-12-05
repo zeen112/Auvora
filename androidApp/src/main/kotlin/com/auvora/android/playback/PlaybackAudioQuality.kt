@@ -1,7 +1,7 @@
 package com.auvora.android.playback
 
+import com.auvora.innertubex.extraction.AudioQuality
 import com.auvora.shared.settings.Settings
-import com.metrolist.innertubex.extraction.AudioQuality
 
 internal fun playbackAudioQuality(): AudioQuality =
     try {

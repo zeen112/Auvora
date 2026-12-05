@@ -1,6 +1,6 @@
 package com.auvora.shared.viewmodels
 
-import com.metrolist.innertubex.utils.YouTubeUrlParser
+import com.auvora.innertubex.utils.YouTubeUrlParser
 import com.auvora.shared.api.YouTubeRepository
 import com.auvora.shared.auth.isDelegationInstallationOf
 import com.auvora.shared.auth.isVisitorPublicationOf

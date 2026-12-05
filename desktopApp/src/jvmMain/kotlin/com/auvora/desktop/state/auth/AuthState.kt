@@ -12,8 +12,8 @@ import com.auvora.desktop.state.app.UiState
 import com.auvora.desktop.state.content.HomeState
 import com.auvora.desktop.state.content.LibraryContentState
 import com.auvora.desktop.state.playback.PlayerState
-import com.metrolist.innertubex.models.AccountInfo
-import com.metrolist.innertubex.utils.sanitizeCookieString
+import com.auvora.innertubex.models.AccountInfo
+import com.auvora.innertubex.utils.sanitizeCookieString
 import com.auvora.shared.auth.AuthManager
 import com.auvora.shared.auth.YouTubeSyncState
 import com.auvora.shared.model.HomePageData

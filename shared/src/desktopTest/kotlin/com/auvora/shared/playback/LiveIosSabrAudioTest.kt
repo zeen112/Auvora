@@ -1,10 +1,10 @@
 package com.auvora.shared.playback
 
-import com.metrolist.innertubex.InnerTube
-import com.metrolist.innertubex.models.YouTubeClient
-import com.metrolist.innertubex.models.response.PlayerResponse
-import com.metrolist.innertubex.sabr.ExperimentalSabrApi
-import com.metrolist.innertubex.sabr.toSabrBootstrap
+import com.auvora.innertubex.InnerTube
+import com.auvora.innertubex.models.YouTubeClient
+import com.auvora.innertubex.models.response.PlayerResponse
+import com.auvora.innertubex.sabr.ExperimentalSabrApi
+import com.auvora.innertubex.sabr.toSabrBootstrap
 import com.auvora.shared.network.createHttpClient
 import com.auvora.shared.playback.opus.OpusMp4Remuxer
 import com.auvora.shared.playback.opus.opusWebmFixture

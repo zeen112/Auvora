@@ -1,8 +1,8 @@
 package com.auvora.shared.youtube.playback
 
-import com.metrolist.innertubex.extraction.StreamResolveException
-import com.metrolist.innertubex.sabr.SabrFailureKind
-import com.metrolist.innertubex.sabr.findSabrProtocolException
+import com.auvora.innertubex.extraction.StreamResolveException
+import com.auvora.innertubex.sabr.SabrFailureKind
+import com.auvora.innertubex.sabr.findSabrProtocolException
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.playback_error_age_restricted
 import com.auvora.shared.generated.resources.playback_error_explicit_sign_in

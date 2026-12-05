@@ -1,6 +1,6 @@
 package com.auvora.shared.api
 
-import com.metrolist.innertubex.models.response.BrowseResponse
+import com.auvora.innertubex.models.response.BrowseResponse
 import com.auvora.shared.api.YouTubeResponseParser.browseId
 import com.auvora.shared.api.YouTubeResponseParser.descriptionRunsToTextWithUrls
 import com.auvora.shared.api.YouTubeResponseParser.parseItem

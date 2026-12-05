@@ -1,6 +1,6 @@
 package com.auvora.shared.playback
 
-import com.metrolist.innertubex.sabr.findSabrProtocolException
+import com.auvora.innertubex.sabr.findSabrProtocolException
 import java.io.IOException
 
 fun Throwable.isMediaTransportFailure(): Boolean {
