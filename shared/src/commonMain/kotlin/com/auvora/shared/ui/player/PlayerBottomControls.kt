@@ -503,7 +503,7 @@ internal fun PlayerVolumeRow(
         if (volume > 0.01f) lastAudibleVolume = volume
     }
     val hapticManager = rememberAuvoraHaptics()
-    val toggleMute = {
+    val toggleMute: () -> Unit = {
         hapticManager.perform(HapticEvent.PRESS)
         if (volume > 0.01f) {
             playerConnection?.setVolume(0f)

@@ -38,6 +38,7 @@ import com.auvora.shared.state.GlobalYouTube
 import org.jetbrains.compose.resources.Font
 
 /** Satu instance variable Plus Jakarta Sans pada [weight] tertentu. */
+@Composable
 private fun jakartaSans(weight: Int) =
     Font(
         Res.font.plus_jakarta_sans_variable,
@@ -46,7 +47,8 @@ private fun jakartaSans(weight: Int) =
     )
 
 /** Keluarga teks UI: Plus Jakarta Sans (Regular/Medium/SemiBold/Bold). */
-val AuvoraFontFamily: FontFamily =
+@Composable
+fun AuvoraFontFamily(): FontFamily =
     FontFamily(
         jakartaSans(FontWeight.Normal.weight),
         jakartaSans(FontWeight.Medium.weight),
@@ -55,7 +57,8 @@ val AuvoraFontFamily: FontFamily =
     )
 
 /** Keluarga display: Poppins (Regular/Medium/SemiBold/Bold). */
-val AuvoraDisplayFontFamily: FontFamily =
+@Composable
+fun AuvoraDisplayFontFamily(): FontFamily =
     FontFamily(
         Font(Res.font.poppins_regular, FontWeight.Normal),
         Font(Res.font.poppins_medium, FontWeight.Medium),
@@ -88,8 +91,8 @@ expect fun localeAwareSystemFontFamily(languageTag: String): FontFamily
 
 @Composable
 fun AuvoraTypography(localeList: LocaleList = currentAppLocaleList()): Typography {
-    val font = AuvoraFontFamily
-    val displayFont = AuvoraDisplayFontFamily
+    val font = AuvoraFontFamily()
+    val displayFont = AuvoraDisplayFontFamily()
 
     return Typography(
         fontFamily = font,

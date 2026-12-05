@@ -36,6 +36,7 @@ import com.auvora.shared.generated.resources.forgotten_favorites
 import com.auvora.shared.generated.resources.grid_view
 import com.auvora.shared.generated.resources.history_sort_listening_time
 import com.auvora.shared.generated.resources.home_unavailable
+import com.auvora.shared.generated.resources.kamu_spotify
 import com.auvora.shared.generated.resources.keep_listening
 import com.auvora.shared.generated.resources.library_cached_songs
 import com.auvora.shared.generated.resources.library_empty
@@ -99,6 +100,7 @@ import com.auvora.shared.generated.resources.sort_by_name
 import com.auvora.shared.generated.resources.sort_by_year
 import com.auvora.shared.generated.resources.sort_options
 import com.auvora.shared.generated.resources.speed_dial
+import com.auvora.shared.generated.resources.spotify_collection_subtitle
 import com.auvora.shared.generated.resources.start_typing_to_search_music
 import com.auvora.shared.generated.resources.stored_search_songs
 import com.auvora.shared.generated.resources.stored_sort_last_used

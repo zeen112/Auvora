@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.auvora.shared.settings.Settings
 
-val AuvoraShapes =
+val AuvoraMaterialShapes =
     Shapes(
         extraSmall = RoundedCornerShape(AuvoraRadii.tile),
         small = RoundedCornerShape(AuvoraRadii.card),

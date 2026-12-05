@@ -197,13 +197,14 @@ fun SpotifyCollectionScreen(
                                     },
                                 ).joinToString(" • "),
                             onClick = { onOpenPlaylist(playlist) },
-                        ) {
-                            SpotifyCover(
-                                url = playlist.coverUrl,
-                                contentDescription = playlist.name,
-                                modifier = Modifier.size(56.dp),
-                            )
-                        }
+                            leading = {
+                                SpotifyCover(
+                                    url = playlist.coverUrl,
+                                    contentDescription = playlist.name,
+                                    modifier = Modifier.size(56.dp),
+                                )
+                            },
+                        )
                     }
                     if (playlists.isEmpty()) {
                         item(key = "spotify_empty") {

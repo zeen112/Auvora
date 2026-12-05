@@ -2084,6 +2084,20 @@ fun PlayerScreen(
                                                         }
                                                     }
 
+                                                    // Pill Audio | Video spek: opsi aktif
+                                                    // kapsul putih dengan ikon hitam.
+                                                    val pillColors =
+                                                        ToggleButtonDefaults.colors(
+                                                            containerColor = textBackgroundColor.copy(alpha = 0.12f),
+                                                            contentColor = textBackgroundColor,
+                                                            checkedContainerColor = Color.White,
+                                                            checkedContentColor = Color.Black,
+                                                            disabledContainerColor =
+                                                                textBackgroundColor.copy(alpha = 0.12f),
+                                                            disabledContentColor =
+                                                                textBackgroundColor.copy(alpha = 0.6f),
+                                                        )
+
                                                     if (showVideoButton && playerType != PlayerType.CLASSIC) {
                                                         Box(
                                                             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
@@ -2100,19 +2114,6 @@ fun PlayerScreen(
                                                                 modifier = Modifier.height(40.dp),
                                                             ) {
                                                                 val songSelected = !isVideoActive
-                                                                // Pill Audio | Video spek: opsi aktif
-                                                                // kapsul putih dengan ikon hitam.
-                                                                val pillColors =
-                                                                    ToggleButtonDefaults.colors(
-                                                                        containerColor = textBackgroundColor.copy(alpha = 0.12f),
-                                                                        contentColor = textBackgroundColor,
-                                                                        checkedContainerColor = Color.White,
-                                                                        checkedContentColor = Color.Black,
-                                                                        disabledContainerColor =
-                                                                            textBackgroundColor.copy(alpha = 0.12f),
-                                                                        disabledContentColor =
-                                                                            textBackgroundColor.copy(alpha = 0.6f),
-                                                                    )
                                                                 val songResolvingColor =
                                                                     if (songSelected) Color.Black else textBackgroundColor
                                                                 val videoResolvingColor =

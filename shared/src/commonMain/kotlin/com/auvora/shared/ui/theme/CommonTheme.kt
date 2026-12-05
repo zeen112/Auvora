@@ -118,7 +118,7 @@ fun AuvoraTheme(
             MaterialExpressiveTheme(
                 colorScheme = animatedColorScheme,
                 typography = AuvoraTypography(),
-                shapes = AuvoraShapes,
+                shapes = AuvoraMaterialShapes,
                 motionScheme = motionScheme,
                 content = { AuvoraHapticsProvider(content) },
             )
