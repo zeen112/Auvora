@@ -3,6 +3,7 @@ package com.auvora.shared.playback
 import com.auvora.innertubex.extraction.AudioQuality
 import com.auvora.innertubex.extraction.ContentHints
 import com.auvora.innertubex.extraction.StreamResolveException
+import com.auvora.shared.settings.Settings
 import com.auvora.shared.youtube.playback.PlaybackResource
 
 internal const val IOS_OPUS_MAX_INPUT_BYTES = 32L * 1024 * 1024
@@ -13,7 +14,9 @@ internal fun PlaybackResource.isWebmOpus(): Boolean =
         codecs?.trim()?.equals("opus", ignoreCase = true) == true
 
 internal fun iosPlaybackAudioQuality(setting: String): AudioQuality =
-    runCatching { AudioQuality.valueOf(setting) }.getOrDefault(AudioQuality.AUTO)
+    // Data saver forces the lowest tier, whatever the saved choice is.
+    runCatching { AudioQuality.valueOf(if (Settings.shared.dataSaverEnabled) "LOW" else setting) }
+        .getOrDefault(AudioQuality.AUTO)
 
 internal fun ContentHints.withIosAudioCapabilities(
     allowHls: Boolean = false,

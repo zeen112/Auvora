@@ -114,7 +114,10 @@ import com.auvora.shared.auth.YouTubeSessionState
 import com.auvora.shared.constants.MiniPlayerHeight
 import com.auvora.shared.constants.ModernMiniPlayerBottomSpacing
 import com.auvora.shared.constants.modernMiniPlayerHeight
+import com.auvora.shared.db.AuvoraStreakState
 import com.auvora.shared.db.MusicDatabase
+import com.auvora.shared.db.auvoraStreak
+import com.auvora.shared.db.historyChanges
 import com.auvora.shared.db.isHistoryPlaylistId
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.action_login
@@ -305,6 +308,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
@@ -312,11 +316,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
@@ -979,7 +986,12 @@ fun MobileApp(
                                             if (pureBlack) {
                                                 Color.Black
                                             } else {
-                                                MaterialTheme.colorScheme.surfaceContainer
+                                                // Bar atas harus opak: dalam mode Liquid Glass,
+                                                // surfaceContainer tembus pandang (alpha 0.78)
+                                                // sehingga kartu yang bergulir di bawahnya
+                                                // tembus dan judul "Beranda" tampak melukis
+                                                // di atas konten.
+                                                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 1f)
                                             },
                                         titleContentColor = MaterialTheme.colorScheme.onSurface,
                                         actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1007,13 +1019,16 @@ fun MobileApp(
                                         },
                                     ).padding(bottom = if (navigationCollapsedEffective) collapsedBottomInset else floatingContentInset)
                                     .padding(bottom = if (isModernMiniPlayer) ModernMiniPlayerBottomSpacing else 0.dp)
-                                    // Nav menciut: sisakan ruang di ujung untuk tombol bulat nav
-                                    // supaya mini player mengecil duduk di sebelahnya.
+                                    // Nav menciut: sisakan ruang di ujung selebar penuh
+                                    // baris tombol nav yang menciut (padding 16dp +
+                                    // lingkaran 56dp + padding 16dp) ditambah jarak
+                                    // 12dp, supaya slot mini player tidak masuk ke
+                                    // kotak tombol dan keduanya berdampingan.
                                     .padding(
                                         end =
                                             if (navigationCollapsedEffective) {
                                                 AuvoraDimensions.NavigationCollapsedSize +
-                                                    AuvoraDimensions.NavigationCollapsedGap + 16.dp
+                                                    AuvoraDimensions.NavigationCollapsedGap + 16.dp + 16.dp
                                             } else {
                                                 0.dp
                                             },
@@ -1367,6 +1382,17 @@ fun MobileApp(
 
                             MobileRoute.Kamu -> {
                                 val roomState by listenTogetherManager.roomState.collectAsState()
+                                var kamuStreak by remember { mutableStateOf<AuvoraStreakState?>(null) }
+                                LaunchedEffect(database) {
+                                    database.historyChanges().collectLatest {
+                                        val today =
+                                            Clock.System
+                                                .now()
+                                                .toLocalDateTime(TimeZone.currentSystemDefault())
+                                                .date
+                                        kamuStreak = database.auvoraStreak(today)
+                                    }
+                                }
                                 Box(
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
                                 ) {
@@ -1385,6 +1411,23 @@ fun MobileApp(
                                         // Pengelolaan layanan terhubung
                                         // (termasuk Spotify) di Integrasi.
                                         onManageSpotify = { open(MobileRoute.Integrations) },
+                                        streak = kamuStreak,
+                                        onSignInYouTube = { open(MobileRoute.Login(isSwitchingChannel = false)) },
+                                        // Belum ada layar login Spotify di
+                                        // shared UI (WebView-nya hanya ada
+                                        // di Android); sementara ini masuk
+                                        // ke Integrasi seperti Kelola.
+                                        onSignInSpotify = { open(MobileRoute.Integrations) },
+                                        onSignOutYouTube = {
+                                            scope.launch {
+                                                account.logout()
+                                                appRevision++
+                                                homeViewModel.refresh {}
+                                                libraryViewModel.refresh()
+                                            }
+                                        },
+                                        onOpenSettings = { open(MobileRoute.Settings()) },
+                                        onOpenAbout = { open(MobileRoute.About) },
                                         listenTogetherSession =
                                             if (inListenTogetherRoom) {
                                                 ListenTogetherSessionInfo(
@@ -1639,7 +1682,13 @@ fun MobileApp(
                                                 }
                                             }
                                         },
-                                        onOpenPage = { page -> if (page == SettingsPageId.ABOUT) open(MobileRoute.About) },
+                                        onOpenPage = { page ->
+                                            when (page) {
+                                                SettingsPageId.ABOUT -> open(MobileRoute.About)
+                                                SettingsPageId.INTEGRATIONS -> open(MobileRoute.Integrations)
+                                                else -> Unit
+                                            }
+                                        },
                                         hostChoices =
                                             mapOf(
                                                 SettingsHostChoice.APP_ICON to appIcons.choices,

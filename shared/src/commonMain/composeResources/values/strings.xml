@@ -5828,6 +5828,11 @@
     <string name="audio_quality_data_saver">Data saver</string>
     <string name="audio_quality_standard">Standard</string>
     <string name="audio_quality_ytm_limit">YouTube Music streams at most 256 kbps. There is no lossless or high-resolution audio from YouTube Music.</string>
+    <string name="audio_quality_low_description">Lowest bitrate available. Uses the least data, at a clear cost to detail — best when saving mobile data.</string>
+    <string name="audio_quality_standard_description">Best Opus stream available, up to 256 kbps, in the efficient WebM format. The recommended balance of sound and data use.</string>
+    <string name="audio_quality_high_description">Highest-bitrate stream available, in any format. Best sound YouTube Music offers — uses the most data, so best on Wi-Fi or an unlimited plan.</string>
+    <string name="data_saver">Data saver</string>
+    <string name="data_saver_description">Streams at the lowest audio quality and stops prefetching upcoming songs. Your audio quality choice is kept and applies again when data saver is off.</string>
     <!-- Auvora: playlist copy limit. -->
     <string name="playlist_copy_limit_warning">Only the first %1$d songs were copied. %2$d more songs were left out.</string>
     <string name="playlist_copy_limit_short">Limited to %1$d songs</string>

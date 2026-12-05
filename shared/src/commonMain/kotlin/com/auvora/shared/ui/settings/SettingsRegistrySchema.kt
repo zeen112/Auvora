@@ -65,6 +65,13 @@ enum class SettingsPageId {
     DEVICE_CONNECT,
     LISTEN_TOGETHER,
     EQUALIZER,
+
+    // Bukan halaman pengaturan terdaftar: baris "Integrasi" di home
+    // Pengaturan membuka layar Integrasi lewat host.onOpenPage. Keenam
+    // halaman integrasi (Discord, Last.fm, ListenBrainz, Device Connect,
+    // Dengar Bersama, Car Lights) tinggal di registry Integrasi, bukan di
+    // registry Pengaturan.
+    INTEGRATIONS,
 }
 
 enum class SettingsChangeEffect {

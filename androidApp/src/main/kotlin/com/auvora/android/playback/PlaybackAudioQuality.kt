@@ -5,7 +5,8 @@ import com.auvora.shared.settings.Settings
 
 internal fun playbackAudioQuality(): AudioQuality =
     try {
-        AudioQuality.valueOf(Settings.shared.audioQuality)
+        // Data saver forces the lowest tier; Settings maps it to LOW.
+        AudioQuality.valueOf(Settings.shared.effectiveAudioQuality)
     } catch (_: IllegalArgumentException) {
         AudioQuality.AUTO
     }

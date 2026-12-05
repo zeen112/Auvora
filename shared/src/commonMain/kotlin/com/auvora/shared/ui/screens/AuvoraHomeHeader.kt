@@ -153,7 +153,7 @@ fun AuvoraHomeHeader(
         // Kartu streak hanya tampil bila setting "Streak di Beranda" aktif;
         // streak tetap dihitung dari riwayat dan tetap tampil di Statistik.
         if (Settings.shared.showStreakOnHome) {
-            streak?.let { AuvoraStreakCard(it, onRecognizeClick) }
+            streak?.let { AuvoraStreakCard(it, onRecognizeClick, Modifier.padding(horizontal = 16.dp)) }
         }
         if (mix.isNotEmpty()) {
             AuvoraMixShelf(mix) { songs ->
@@ -183,9 +183,10 @@ private fun homeGreetingResource(): StringResource {
 }
 
 @Composable
-private fun AuvoraStreakCard(
+internal fun AuvoraStreakCard(
     streak: AuvoraStreakState,
     onRecognizeClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
 ) {
     val glass = rememberLiquidGlassColors()
     val progress = (streak.todayMs.toFloat() / AUVORA_STREAK_MIN_LISTEN_MS).coerceIn(0f, 1f)
@@ -194,8 +195,10 @@ private fun AuvoraStreakCard(
     // droplet berisi api yang hidup — apinya tetap ciri khas kartu ini,
     // tapi tile dan gradasi apinya lebih kecil dan redup supaya kartu tidak
     // mendominasi Home. Progres memakai aksen Auvora; oranye hanya milik api.
+    // Dipakai ulang di tab Kamu tanpa tombol mikrofon (onRecognizeClick null)
+    // dan tanpa padding horizontal bawaan — pemanggil yang mengatur lebar.
     GlassPanel(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = modifier.fillMaxWidth(),
         shape = AuvoraShapes.hero,
         variant = AuvoraGlassVariant.FROSTED,
     ) {

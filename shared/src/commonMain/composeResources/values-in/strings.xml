@@ -2657,6 +2657,11 @@
     <string name="playlist_copy_limit_short">Terbatas hingga %1$d lagu</string>
     <string name="playlist_copy_limit_warning">Hanya %1$d lagu pertama yang disalin. %2$d lagu lainnya tidak ikut.</string>
     <string name="audio_quality_ytm_limit">YouTube Music maksimal streaming 256 kbps. Tidak ada audio lossless atau resolusi tinggi dari YouTube Music.</string>
+    <string name="audio_quality_low_description">Bitrate terendah yang tersedia. Paling hemat data, dengan penurunan detail yang jelas — paling cocok saat menghemat kuota.</string>
+    <string name="audio_quality_standard_description">Stream Opus terbaik yang tersedia, hingga 256 kbps, dalam format WebM yang efisien. Keseimbangan yang disarankan antara kualitas suara dan pemakaian data.</string>
+    <string name="audio_quality_high_description">Stream bitrate tertinggi yang tersedia, dalam format apa pun. Suara terbaik yang ditawarkan YouTube Music — paling boros data, jadi paling cocok di Wi-Fi atau paket tanpa batas.</string>
+    <string name="data_saver">Mode hemat data</string>
+    <string name="data_saver_description">Streaming memakai kualitas audio terendah dan prefetch lagu berikutnya dimatikan. Pilihan kualitas audio kamu tetap tersimpan dan berlaku lagi saat mode hemat data dimatikan.</string>
     <string name="theme_style">Gaya tema</string>
     <string name="theme_style_description">Liquid Glass memakai permukaan kaca tembus pandang; Material You memakai tema dinamis standar</string>
     <string name="theme_style_liquid_glass">Liquid Glass</string>

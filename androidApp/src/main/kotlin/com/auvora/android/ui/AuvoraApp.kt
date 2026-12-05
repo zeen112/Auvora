@@ -176,6 +176,8 @@ import com.auvora.android.playback.SongDownloadManager
 import com.auvora.android.playback.isRunnable
 import com.auvora.android.playback.resolveIncomingPlaybackSong
 import com.auvora.android.playback.voiceSearchRequest
+import com.auvora.android.spotifyimport.SpotifyLoginScreen
+import com.auvora.android.spotifyimport.androidSpotifyImportManager
 import com.auvora.android.ui.component.BottomSheetMenu
 import com.auvora.android.ui.component.FloatingTopAppBar
 import com.auvora.android.ui.component.LocalMenuState
@@ -247,8 +249,11 @@ import com.auvora.shared.constants.MiniPlayerHeight
 import com.auvora.shared.constants.ModernMiniPlayerBottomSpacing
 import com.auvora.shared.constants.WideNavigationRailCollapsedWidth
 import com.auvora.shared.constants.modernMiniPlayerHeight
+import com.auvora.shared.db.AuvoraStreakState
 import com.auvora.shared.db.MusicDatabase
+import com.auvora.shared.db.auvoraStreak
 import com.auvora.shared.db.entities.KIND_DOWNLOAD
+import com.auvora.shared.db.historyChanges
 import com.auvora.shared.db.isHistoryPlaylistId
 import com.auvora.shared.deviceconnect.DeviceConnectPairingHost
 import com.auvora.shared.generated.resources.Res
@@ -297,6 +302,7 @@ import com.auvora.shared.model.SongItem
 import com.auvora.shared.playback.LocalPlayerSession
 import com.auvora.shared.playlistimport.PlaylistImportProgressCard
 import com.auvora.shared.playlistimport.PlaylistImportStatusManager
+import com.auvora.shared.playlistimport.importErrorMessage
 import com.auvora.shared.scrobble.ScrobbleSessions
 import com.auvora.shared.settings.MiniPlayerType
 import com.auvora.shared.settings.ResumeOnOpenMode
@@ -387,16 +393,20 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import com.auvora.android.ui.screens.settings.IntegrationsScreen as SettingsIntegrationsScreen
@@ -2597,6 +2607,33 @@ fun getEntryProvider(
             )
         }
 
+        entry<Screen.SpotifyLogin>(metadata = navTabMetadata) {
+            var isAuthenticating by remember { mutableStateOf(false) }
+            var authenticationError by remember { mutableStateOf<String?>(null) }
+            val loginScope = rememberCoroutineScope()
+            SpotifyLoginScreen(
+                isAuthenticating = isAuthenticating,
+                authenticationError = authenticationError,
+                onClearAuthenticationError = { authenticationError = null },
+                onSessionCookie = { cookie ->
+                    if (!isAuthenticating) {
+                        isAuthenticating = true
+                        authenticationError = null
+                        loginScope.launch {
+                            val result = runCatching { androidSpotifyImportManager.authenticate(cookie) }
+                            if (result.isSuccess) {
+                                navigator.goBack()
+                            } else {
+                                authenticationError = importErrorMessage(result.exceptionOrNull())
+                                isAuthenticating = false
+                            }
+                        }
+                    }
+                },
+                onNavigateBack = { navigator.goBack() },
+            )
+        }
+
         entry<Screen.Album>(metadata = navTabMetadata + detailViewModelMetadata) { album ->
             CompositionLocalProvider(
                 LocalNavVisibilityScope provides LocalNavAnimatedContentScope.current,
@@ -2830,6 +2867,7 @@ fun getEntryProvider(
                 },
                 onNavigateToDownloads = { navigator.navigate(Screen.AutoPlaylist("downloaded")) },
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
+                onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
             )
         }
 
@@ -2844,6 +2882,17 @@ fun getEntryProvider(
             val inRoom by remember(manager) {
                 manager?.isInRoom ?: MutableStateFlow(false)
             }.collectAsState()
+            var kamuStreak by remember { mutableStateOf<AuvoraStreakState?>(null) }
+            LaunchedEffect(database) {
+                database.historyChanges().collectLatest {
+                    val today =
+                        Clock.System
+                            .now()
+                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                            .date
+                    kamuStreak = database.auvoraStreak(today)
+                }
+            }
             KamuScreen(
                 onOpenHistory = { navigator.navigate(Screen.History) },
                 onOpenStatistics = { navigator.navigate(Screen.Statistics) },
@@ -2854,6 +2903,17 @@ fun getEntryProvider(
                 onManageYouTube = { navigator.navigate(Screen.Settings) },
                 // Pengelolaan layanan terhubung (termasuk Spotify) di Integrasi.
                 onManageSpotify = { navigator.navigate(Screen.Integrations) },
+                streak = kamuStreak,
+                onSignInYouTube = { navigator.navigate(Screen.Login) },
+                onSignInSpotify = { navigator.navigate(Screen.SpotifyLogin) },
+                onSignOutYouTube = {
+                    coroutineScope.launch {
+                        authManager.clearAllCredentials()
+                        libraryViewModel.shared.refresh(force = true)
+                    }
+                },
+                onOpenSettings = { navigator.navigate(Screen.Settings) },
+                onOpenAbout = { navigator.navigate(Screen.About) },
                 listenTogetherSession =
                     if (inRoom) {
                         ListenTogetherSessionInfo(

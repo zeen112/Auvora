@@ -89,7 +89,6 @@ import com.auvora.shared.ui.components.WavyCircularProgressIndicator
 import com.auvora.shared.ui.components.currentSongArtworkShape
 import com.auvora.shared.ui.components.images.AsyncImage
 import com.auvora.shared.ui.components.rememberArtworkShapeRotation
-import com.auvora.shared.ui.components.rememberTrackMarquee
 import com.auvora.shared.ui.haptics.HapticEvent
 import com.auvora.shared.ui.haptics.rememberAuvoraHaptics
 import com.auvora.shared.ui.icons.AuvoraIcons
@@ -159,7 +158,6 @@ fun ExpressiveMiniPlayer(
     val containerColor = if (isLiquidGlass()) glassColors.surfaceTint else scheme.primaryContainer
     val onContainer = scheme.onPrimaryContainer
     val artworkShape = if (settings.expressiveMiniPlayerCookieArtwork) currentSongArtworkShape() else CircleShape
-    val marquee = rememberTrackMarquee(song.id, active, 3_000L)
     val layoutDirection = LocalLayoutDirection.current
     val scope = rememberCoroutineScope()
     val artworkMotionScale = scope.coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
@@ -328,7 +326,6 @@ fun ExpressiveMiniPlayer(
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = marquee,
                     )
                     Text(
                         text = song.artists.joinToString { it.displayName },
@@ -337,7 +334,6 @@ fun ExpressiveMiniPlayer(
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = marquee,
                     )
                 }
                 if (buttons.isNotEmpty()) {

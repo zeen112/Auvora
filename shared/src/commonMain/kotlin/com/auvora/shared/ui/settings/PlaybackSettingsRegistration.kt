@@ -32,14 +32,24 @@ import kotlin.math.roundToInt
 internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSettingsHost) {
     val settings = Settings.shared
     // Auvora: YouTube Music tops out at 256 kbps. LOW is the data-saver
-    // tier, AUTO lets the player choose, and HIGH is the best YouTube
-    // Music offers (up to 256 kbps). There is no lossless or
+    // tier (lowest bitrate), AUTO is the best Opus/WebM stream, and HIGH
+    // is the highest-bitrate stream in any format. There is no lossless or
     // high-resolution tier from YouTube Music, so none is offered here.
+    // Each tier shows its own description under the row, followed by the
+    // YouTube Music limit note.
     val audioQualityChoices =
         listOf(
-            SettingsChoice("LOW", stringResource(Res.string.audio_quality_data_saver)),
+            SettingsChoice("LOW", stringResource(Res.string.audio_quality_low)),
             SettingsChoice("AUTO", stringResource(Res.string.audio_quality_standard)),
             SettingsChoice("HIGH", stringResource(Res.string.audio_quality_high)),
+        )
+    val audioQualityTierDescription =
+        stringResource(
+            when (settings.audioQuality) {
+                "LOW" -> Res.string.audio_quality_low_description
+                "HIGH" -> Res.string.audio_quality_high_description
+                else -> Res.string.audio_quality_standard_description
+            },
         )
     val loudnessLevelChoices =
         LoudnessLevel.entries.map { level ->
@@ -94,9 +104,19 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 valueLabel = audioQualityChoices.firstOrNull { it.id == settings.audioQuality }?.label,
                 choices = audioQualityChoices,
                 selectedChoiceId = settings.audioQuality,
-                description = stringResource(Res.string.audio_quality_ytm_limit),
+                enabled = !settings.dataSaverEnabled,
+                description = audioQualityTierDescription + "\n\n" + stringResource(Res.string.audio_quality_ytm_limit),
             ) {
                 settings.audioQuality = it
+                host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
+            }
+            switch(
+                id = "dataSaverEnabled",
+                title = stringResource(Res.string.data_saver),
+                description = stringResource(Res.string.data_saver_description),
+                checked = settings.dataSaverEnabled,
+            ) {
+                settings.dataSaverEnabled = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
             if (host.platform != SettingsPlatform.IOS) {

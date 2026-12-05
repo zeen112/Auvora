@@ -418,7 +418,8 @@ internal class IosPlaybackController(
     private var recommendationsSongsOnly = false
     private val canAutoLoadMore: Boolean
         get() =
-            Settings.shared.autoLoadMore &&
+            !Settings.shared.dataSaverEnabled &&
+                Settings.shared.autoLoadMore &&
                 repeatMode.value != RepeatMode.ONE &&
                 !(repeatMode.value == RepeatMode.ALL && Settings.shared.disableLoadMoreWhenRepeatAll)
     private var preResolveKey: String? = null

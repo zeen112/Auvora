@@ -148,7 +148,6 @@ fun MiniPlayer(
     val haptics = rememberAuvoraHaptics()
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val active = isActive && lifecycleState == Lifecycle.State.RESUMED
-    val marqueeModifier = rememberTrackMarquee(song.id, active, 3_000L)
     if (Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE) {
         val pixelSensitivity = (173f - Settings.shared.swipeSensitivity.coerceIn(0f, 100f)) / 100f
         ExpressiveMiniPlayer(
@@ -452,6 +451,9 @@ fun MiniPlayer(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.Center,
                     ) {
+                        // Judul + artis tidak memakai marquee: teks panjang
+                        // dipotong rapi dengan elipsis, bukan digulir
+                        // sehingga potongan tengah string tampak terbelah.
                         Text(
                             text = song.title,
                             color = contentColor,
@@ -460,7 +462,6 @@ fun MiniPlayer(
                             fontWeight = FontWeight.Medium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = marqueeModifier,
                         )
 
                         Text(
@@ -470,7 +471,6 @@ fun MiniPlayer(
                             lineHeight = 14.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = marqueeModifier,
                         )
                     }
 
@@ -521,6 +521,8 @@ fun MiniPlayer(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.Center,
                     ) {
+                        // Tanpa marquee, seperti varian modern di atas:
+                        // judul + artis satu baris dengan elipsis.
                         Text(
                             text = song.title,
                             color = contentColor,
@@ -528,7 +530,6 @@ fun MiniPlayer(
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = marqueeModifier,
                         )
                         Text(
                             text = song.artists.joinToString { it.displayName }.takeIf { it.isNotBlank() } ?: "",
@@ -536,7 +537,6 @@ fun MiniPlayer(
                             fontSize = 11.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = marqueeModifier,
                         )
                     }
 

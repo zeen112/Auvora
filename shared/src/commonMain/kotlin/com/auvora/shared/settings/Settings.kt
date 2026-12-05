@@ -71,6 +71,7 @@ import com.auvora.shared.constants.CastEnabledKey
 import com.auvora.shared.constants.CastVolumeStepKey
 import com.auvora.shared.constants.ClassicRecommendationsKey
 import com.auvora.shared.constants.CollectionCoversKey
+import com.auvora.shared.constants.DataSaverEnabledKey
 import com.auvora.shared.constants.DatabaseLikesRecoveryVersionKey
 import com.auvora.shared.constants.DefaultOpenTabKey
 import com.auvora.shared.constants.DelegatedSessionDataSyncIdKey
@@ -511,6 +512,11 @@ class Settings(
         get() = isCanvasEnabled || enableAnimatedCovers
 
     var audioQuality by preference("AUTO")
+    var dataSaverEnabled by preference(DataSaverEnabledKey, false)
+
+    /** Quality actually used for streaming: data saver forces the lowest tier. */
+    val effectiveAudioQuality: String
+        get() = if (dataSaverEnabled) "LOW" else audioQuality
     var audioNormalization by preference(false)
     var loudnessLevel by preference(LoudnessLevelKey, LoudnessLevel.BALANCED)
     var volume by preference(0.7f)

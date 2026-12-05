@@ -61,6 +61,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.mandatorySystemGestures
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
@@ -1742,6 +1743,40 @@ fun PlayerScreen(
                         }
                     }
 
+                    // Scrim atas pemutar penuh: pada gaya thumbnail
+                    // FULLSCREEN cover memenuhi layar sampai ke balik header,
+                    // jadi teks "Sedang diputar" + judul antrean menimpa teks
+                    // di dalam cover (cacat yang sama seperti di referensi).
+                    // Gradien hitam di atas latar, di bawah konten, memisahkan
+                    // header dari cover; hanya saat cover full-bleed, bukan
+                    // saat lirik tampil (latarnya sudah gelap sendiri) atau
+                    // video yang diputar.
+                    if (
+                        isPlayerContentVisible &&
+                        !isInPipMode &&
+                        !isFullscreen &&
+                        !useLandscapeLayout &&
+                        usesFullscreenThumbnail &&
+                        currentSong?.displayThumbnail != null &&
+                        !uiState.isLyricsVisible &&
+                        !showVideoSurface
+                    ) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .align(Alignment.TopCenter)
+                                    .fillMaxWidth()
+                                    .height(144.dp)
+                                    .background(
+                                        Brush.verticalGradient(
+                                            0f to Color.Black.copy(alpha = 0.55f),
+                                            0.6f to Color.Black.copy(alpha = 0.25f),
+                                            1f to Color.Black.copy(alpha = 0f),
+                                        ),
+                                    ),
+                        )
+                    }
+
                     SharedTransitionLayout(
                         modifier =
                             Modifier
@@ -1967,8 +2002,11 @@ fun PlayerScreen(
 
                                                     // Baris atas pemutar penuh: tutup, label
                                                     // "Sedang diputar" + sumber/antrean, dan cast.
+                                                    // Tinggi minimum, bukan tetap: label + judul
+                                                    // dua baris tidak boleh terpotong saat skala
+                                                    // font sistem diperbesar.
                                                     Row(
-                                                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                                                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                                                         verticalAlignment = Alignment.CenterVertically,
                                                     ) {
                                                         FilledIconButton(
@@ -2010,6 +2048,8 @@ fun PlayerScreen(
                                                                     fontWeight = FontWeight.Bold,
                                                                     color = textBackgroundColor,
                                                                     maxLines = 1,
+                                                                    softWrap = false,
+                                                                    overflow = TextOverflow.Ellipsis,
                                                                     modifier =
                                                                         Modifier.playbackMarquee(
                                                                             iterations = if (LocalPlayerContentActive.current) 1 else 0,

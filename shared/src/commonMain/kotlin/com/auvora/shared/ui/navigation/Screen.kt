@@ -74,6 +74,9 @@ sealed class Screen : NavKey {
     data object TokenLogin : Screen()
 
     @Serializable
+    data object SpotifyLogin : Screen()
+
+    @Serializable
     data object SwitchChannel : Screen()
 
     @Serializable

@@ -3049,7 +3049,8 @@ object PlayerState {
     private fun playbackAudioQuality(): AudioQuality =
         try {
             AudioQuality
-                .valueOf(Settings.shared.audioQuality)
+                // Data saver forces the lowest tier; Settings maps it to LOW.
+                .valueOf(Settings.shared.effectiveAudioQuality)
         } catch (_: Exception) {
             AudioQuality.AUTO
         }

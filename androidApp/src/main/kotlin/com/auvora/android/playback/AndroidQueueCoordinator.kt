@@ -1010,12 +1010,14 @@ internal class AndroidQueueCoordinator(
                         scheduleAutoLoadMore(trigger)
                     } else if (
                         trigger.currentSongId != null &&
+                        !Settings.shared.dataSaverEnabled &&
                         isAutomixQueue() &&
                         needsAutomixTopUp(player.songQueue.value, trigger.currentIndex)
                     ) {
                         // Top up eagerly, before the promoted songs run out: the
                         // plain auto-load trigger only fires once nothing real is
                         // left ahead, which is too late for a 10-deep buffer.
+                        // Data saver disables this prefetch entirely.
                         scheduleAutomixTopUp(trigger)
                     }
                 }
@@ -1024,6 +1026,7 @@ internal class AndroidQueueCoordinator(
 
     fun scheduleAutoLoadMore(trigger: AutoLoadMoreTrigger) {
         if (!PlaybackNetworkStateStore.current.connected) return
+        if (Settings.shared.dataSaverEnabled) return
         if (!trigger.shouldLoadMore) return
         val currentSongId = trigger.currentSongId ?: return
         if (lastAutoLoadedSongId == currentSongId) return
@@ -1049,6 +1052,7 @@ internal class AndroidQueueCoordinator(
 
     fun scheduleAutomixTopUp(trigger: AutoLoadMoreTrigger) {
         if (!PlaybackNetworkStateStore.current.connected) return
+        if (Settings.shared.dataSaverEnabled) return
         if (autoLoadMoreJob?.isActive == true) return
         val sessionId = trigger.sessionId
         if (sessionId != queueSessionId) return
@@ -1073,6 +1077,7 @@ internal class AndroidQueueCoordinator(
      */
     private suspend fun topUpAutomixQueue(sessionId: Long): Boolean {
         if (!PlaybackNetworkStateStore.current.connected) return false
+        if (Settings.shared.dataSaverEnabled) return false
         if (!Settings.shared.autoLoadMore || repeatMode.value != Player.REPEAT_MODE_OFF) return false
         if (recommendationLockedSessionId == sessionId || radioSeedLockedSessionId == sessionId) return false
         val seedId = player.currentSong.value?.id ?: recommendationSeedSongId ?: return false
@@ -1120,6 +1125,7 @@ internal class AndroidQueueCoordinator(
         if (!PlaybackNetworkStateStore.current.connected) return false
         recommendationBootstrapJob?.join()
         if (!PlaybackNetworkStateStore.current.connected || sessionId != queueSessionId) return false
+        if (Settings.shared.dataSaverEnabled) return false
         if (!Settings.shared.autoLoadMore || repeatMode.value != Player.REPEAT_MODE_OFF) return false
         if (recommendationLockedSessionId == sessionId || radioSeedLockedSessionId == sessionId) return false
 

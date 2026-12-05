@@ -207,7 +207,12 @@ internal fun SharedSettingsRegistryScreen(
         parentPageId: SettingsPageId? = null,
         highlightedId: String? = null,
     ) {
-        if (registry[pageId] == null) return
+        if (registry[pageId] == null) {
+            // Id navigasi eksternal (mis. INTEGRATIONS): bukan halaman
+            // terdaftar di registry ini, teruskan ke host.
+            host.onOpenPage(pageId)
+            return
+        }
         val nextStack = registry.settingsPageStackOnNavigate(pageStack, pageId, parentPageId, host.externalPages)
         if (nextStack == null) {
             host.onOpenPage(pageId)
@@ -606,6 +611,15 @@ private fun SettingsNavigationPane(
                         }
                     }
                 }
+                // Jalan masuk ke layar Integrasi (lihat SettingsHomeList):
+                // halaman integrasi tinggal di registry Integrasi.
+                item("integrations") {
+                    NavigationPaneExternalRow(
+                        title = stringResource(Res.string.integrations),
+                        icon = AuvoraIcons.Outlined.Api,
+                        onClick = { onPageSelected(SettingsPageId.INTEGRATIONS) },
+                    )
+                }
             }
         } else {
             SettingsSearchResults(
@@ -647,6 +661,21 @@ private fun SettingsHomeList(
             registry.rootGroups.filter { it.pages.isNotEmpty() }.forEach { group ->
                 item(group.title) {
                     SettingsRootGroup(group, registry, customPageIcons, onPageSelected)
+                }
+            }
+            // Jalan masuk ke layar Integrasi (Discord, Last.fm,
+            // ListenBrainz, Device Connect, Dengar Bersama, Car Lights):
+            // halaman-halaman itu tinggal di registry Integrasi, jadi
+            // baris ini membuka layarnya lewat host.onOpenPage.
+            item("integrations") {
+                Box(Modifier.padding(horizontal = 16.dp)) {
+                    SettingsNavigationRow(
+                        title = stringResource(Res.string.integrations),
+                        icon = AuvoraIcons.Outlined.Api,
+                        first = true,
+                        last = true,
+                        onClick = { onPageSelected(SettingsPageId.INTEGRATIONS) },
+                    )
                 }
             }
         } else if (searchResults.isNotEmpty()) {
@@ -1422,6 +1451,49 @@ private fun NavigationPaneItem(
                 )
             }
         }
+    }
+}
+
+/**
+ * Baris pane navigasi untuk tujuan eksternal (bukan halaman terdaftar):
+ * tampilannya meniru [NavigationPaneItem], tanpa status terpilih.
+ */
+@Composable
+private fun NavigationPaneExternalRow(
+    title: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .clip(connectedShape(first = true, last = true, outer = AuvoraRadii.card, inner = 5.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(modifier = Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+        Spacer(Modifier.width(16.dp))
+        Text(
+            title,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            AuvoraIcons.Outlined.ChevronRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
