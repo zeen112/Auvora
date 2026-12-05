@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -171,6 +170,7 @@ import com.auvora.shared.ui.navigation.navigationPopupSource
 import com.auvora.shared.ui.playback.LocalPlaybackController
 import com.auvora.shared.ui.playback.retainPlaybackKeyFocus
 import com.auvora.shared.ui.settings.LocalSettingsPageBottomPadding
+import com.auvora.shared.ui.theme.AuvoraShapes
 import com.auvora.shared.ui.utils.DragScrollableColumn
 import com.auvora.shared.ui.utils.carouselScroll
 import com.auvora.shared.ui.utils.verticalScrollWithDrag
@@ -309,7 +309,7 @@ private fun ProfilesPage(
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            shape = RoundedCornerShape(20.dp),
+            shape = AuvoraShapes.card,
             color = MaterialTheme.colorScheme.surfaceContainer,
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -413,7 +413,7 @@ private fun ProfilesPage(
         PreampControl(meter.gainReductionDb)
         Surface(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            shape = RoundedCornerShape(20.dp),
+            shape = AuvoraShapes.card,
             color = MaterialTheme.colorScheme.surfaceContainer,
         ) {
             Row(
@@ -741,7 +741,7 @@ private fun EqualizerGraph(
 
     Surface(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        shape = RoundedCornerShape(20.dp),
+        shape = AuvoraShapes.card,
         color = backgroundColor,
     ) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1076,7 +1076,7 @@ private fun PreampControl(reduction: Float) {
     preampSliderState.value = preamp
     Surface(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        shape = RoundedCornerShape(20.dp),
+        shape = AuvoraShapes.card,
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

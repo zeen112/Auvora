@@ -412,8 +412,7 @@ class App :
         }
     }
 
-    fun completeOnboarding(sendCrashReports: Boolean) {
-        if (isCrashReportingAvailable()) Settings.shared.sentryEnabled = sendCrashReports
+    fun completeOnboarding() {
         onboardingManager.complete()
         setPlaybackServicesEnabled(true)
         SentryManager.initialize(this)

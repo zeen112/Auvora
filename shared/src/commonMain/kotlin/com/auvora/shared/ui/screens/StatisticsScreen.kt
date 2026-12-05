@@ -55,6 +55,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -104,10 +105,26 @@ import com.auvora.shared.constants.CarouselItemCornerRadius
 import com.auvora.shared.constants.GridTileSpacing
 import com.auvora.shared.constants.ListThumbnailSize
 import com.auvora.shared.constants.currentGridThumbnailHeight
+import com.auvora.shared.db.AUVORA_STREAK_MIN_LISTEN_MS
+import com.auvora.shared.db.AuvoraStreakState
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.albums
 import com.auvora.shared.generated.resources.artists
+import com.auvora.shared.generated.resources.auvora_streak_days
+import com.auvora.shared.generated.resources.auvora_streak_hint
+import com.auvora.shared.generated.resources.auvora_streak_today
 import com.auvora.shared.generated.resources.back
+import com.auvora.shared.generated.resources.kamu_recap_empty
+import com.auvora.shared.generated.resources.kamu_recap_title
+import com.auvora.shared.generated.resources.kamu_recap_top_artist
+import com.auvora.shared.generated.resources.kamu_recap_top_song
+import com.auvora.shared.generated.resources.kamu_streak_longest
+import com.auvora.shared.generated.resources.kamu_streak_recovery
+import com.auvora.shared.generated.resources.kamu_streak_recovery_restart
+import com.auvora.shared.generated.resources.kamu_streak_recovery_safe
+import com.auvora.shared.generated.resources.kamu_streak_recovery_today
+import com.auvora.shared.generated.resources.kamu_streak_title
+import com.auvora.shared.generated.resources.kamu_streak_total_days
 import com.auvora.shared.generated.resources.more_options_for
 import com.auvora.shared.generated.resources.n_album
 import com.auvora.shared.generated.resources.n_artist
@@ -141,11 +158,13 @@ import com.auvora.shared.generated.resources.statistics_plays_label
 import com.auvora.shared.generated.resources.statistics_time
 import com.auvora.shared.generated.resources.wrapped
 import com.auvora.shared.generated.resources.wrapped_short
+import com.auvora.shared.ui.components.AuvoraFlame
 import com.auvora.shared.ui.components.ExpressiveFilterChip
 import com.auvora.shared.ui.components.HeaderPlaybackButtons
 import com.auvora.shared.ui.components.LoadingScreen
 import com.auvora.shared.ui.components.RefreshIndicator
 import com.auvora.shared.ui.components.ScrollingFabState
+import com.auvora.shared.ui.components.SegmentedToggle
 import com.auvora.shared.ui.components.images.AsyncImage
 import com.auvora.shared.ui.components.rememberScrollingFabState
 import com.auvora.shared.ui.components.withStaticCorners
@@ -164,7 +183,11 @@ import com.auvora.shared.ui.statistics.StatisticsShareDialog
 import com.auvora.shared.ui.statistics.calendarRange
 import com.auvora.shared.ui.statistics.canExportStatistics
 import com.auvora.shared.ui.statistics.statisticsDateRangeLabel
+import com.auvora.shared.ui.theme.AuvoraDesign
+import com.auvora.shared.ui.theme.AuvoraGlassVariant
+import com.auvora.shared.ui.theme.AuvoraShapes
 import com.auvora.shared.ui.theme.ComponentShapes
+import com.auvora.shared.ui.theme.GlassPanel
 import com.auvora.shared.ui.tv.tvFocusHighlight
 import com.auvora.shared.ui.utils.DragScrollableColumn
 import com.auvora.shared.ui.utils.carouselCaption
@@ -232,6 +255,10 @@ data class StatisticsUiState(
     val isLoading: Boolean = false,
     val hasLoaded: Boolean = !isLoading,
     val errorMessage: String? = null,
+    // Streak harian dari riwayat asli (AuvoraStreak); null sebelum dimuat.
+    val streak: AuvoraStreakState? = null,
+    val longestStreakDays: Int = 0,
+    val totalQualifiedDays: Int = 0,
 )
 
 @Composable
@@ -438,6 +465,24 @@ fun StatisticsScreen(
                                         }
                                     }
                                     item { PeriodButtons(state, onPeriodSelected, onModeSelected, onDateRangeSelected) }
+                                    if (state.streak != null) {
+                                        item {
+                                            StreakCard(
+                                                streak = state.streak,
+                                                longestDays = state.longestStreakDays,
+                                                totalDays = state.totalQualifiedDays,
+                                                modifier = Modifier.padding(horizontal = 16.dp),
+                                            )
+                                        }
+                                    }
+                                    item {
+                                        RecapCard(
+                                            state = state,
+                                            onOpenWrapped = onOpenWrapped,
+                                            modifier = Modifier.padding(horizontal = 16.dp),
+                                        )
+                                    }
+                                    item { QuickRangeFilter(state.period, onPeriodSelected) }
                                     if (state.isLoading && !state.hasLoaded) {
                                         item { LoadingScreen(Modifier.fillMaxWidth().height(160.dp)) }
                                     } else {
@@ -656,6 +701,190 @@ private fun PeriodButtons(
             }
         }
     }
+}
+
+@Composable
+private fun StreakCard(
+    streak: AuvoraStreakState,
+    longestDays: Int,
+    totalDays: Int,
+    modifier: Modifier = Modifier,
+) {
+    val progress = (streak.todayMs.toFloat() / AUVORA_STREAK_MIN_LISTEN_MS).coerceIn(0f, 1f)
+    val recoveryText =
+        when {
+            streak.todayQualified -> stringResource(Res.string.kamu_streak_recovery_safe)
+            streak.currentDays > 0 -> stringResource(Res.string.kamu_streak_recovery_today)
+            else -> stringResource(Res.string.kamu_streak_recovery_restart)
+        }
+    GlassPanel(
+        modifier = modifier.fillMaxWidth(),
+        shape = AuvoraShapes.hero,
+        variant = AuvoraGlassVariant.LIQUID,
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                stringResource(Res.string.kamu_streak_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { heading() },
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(56.dp)
+                        .background(AuvoraDesign.FlameLight.copy(alpha = 0.20f), AuvoraShapes.droplet),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AuvoraFlame(Modifier.size(32.dp))
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            streak.currentDays.toString(),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            pluralStringResource(Res.plurals.auvora_streak_days, streak.currentDays, streak.currentDays),
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 1,
+                        )
+                    }
+                    Text(
+                        if (streak.todayQualified) {
+                            stringResource(
+                                Res.string.auvora_streak_today,
+                                statisticsDuration(streak.todayMs),
+                                statisticsDuration(AUVORA_STREAK_MIN_LISTEN_MS),
+                            )
+                        } else {
+                            stringResource(Res.string.auvora_streak_hint)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(8.dp)
+                                .clip(CircleShape),
+                        color = AuvoraDesign.Accent,
+                        trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                    )
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StreakMiniStat(stringResource(Res.string.kamu_streak_longest), longestDays.toString(), Modifier.weight(1f))
+                StreakMiniStat(stringResource(Res.string.kamu_streak_total_days), totalDays.toString(), Modifier.weight(1f))
+                StreakMiniStat(stringResource(Res.string.kamu_streak_recovery), recoveryText, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun StreakMiniStat(
+    label: String,
+    value: String,
+    modifier: Modifier,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+    }
+}
+
+@Composable
+private fun RecapCard(
+    state: StatisticsUiState,
+    onOpenWrapped: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val year = Clock.System.todayIn(TimeZone.currentSystemDefault()).year
+    val topSong = state.tracks.firstOrNull()
+    val topArtist = state.artists.firstOrNull()
+    GlassPanel(
+        modifier = modifier.fillMaxWidth(),
+        shape = AuvoraShapes.card,
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(Res.string.kamu_recap_title, year),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { heading() },
+            )
+            if (topSong == null && topArtist == null) {
+                Text(
+                    stringResource(Res.string.kamu_recap_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                topSong?.let {
+                    Text(
+                        "${stringResource(Res.string.kamu_recap_top_song)}: ${it.title}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                topArtist?.let {
+                    Text(
+                        "${stringResource(Res.string.kamu_recap_top_artist)}: ${it.title}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (onOpenWrapped != null && (topSong != null || topArtist != null)) {
+                FilledTonalButton(
+                    onClick = onOpenWrapped,
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(stringResource(Res.string.wrapped))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickRangeFilter(
+    period: StatisticsPeriod,
+    onSelected: (StatisticsPeriod) -> Unit,
+) {
+    val labels =
+        listOf(
+            pluralStringResource(Res.plurals.n_week, 1, 1),
+            pluralStringResource(Res.plurals.n_month, 1, 1),
+            pluralStringResource(Res.plurals.n_month, 3, 3),
+        )
+    val selectedIndex =
+        when (period) {
+            StatisticsPeriod.WEEK -> 0
+            StatisticsPeriod.MONTH -> 1
+            StatisticsPeriod.THREE_MONTHS -> 2
+            else -> -1
+        }
+    SegmentedToggle(
+        selectedIndex = selectedIndex,
+        labels = labels,
+        modifier = Modifier.padding(horizontal = 16.dp),
+        onSelected = {
+            onSelected(
+                when (it) {
+                    0 -> StatisticsPeriod.WEEK
+                    1 -> StatisticsPeriod.MONTH
+                    else -> StatisticsPeriod.THREE_MONTHS
+                },
+            )
+        },
+    )
 }
 
 @Composable

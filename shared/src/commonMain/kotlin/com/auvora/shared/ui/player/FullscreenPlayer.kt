@@ -585,6 +585,8 @@ private fun FullscreenControlsOverlay(
                         isCasting = isCasting,
                         songId = currentSong?.id,
                         showTimers = false,
+                        // Overlay fullscreen gelap: isi progres putih.
+                        progressColor = Color.White,
                         isLive = viewModel.uiState.value.isLive,
                     )
 

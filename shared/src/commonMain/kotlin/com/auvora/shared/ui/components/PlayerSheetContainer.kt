@@ -4,7 +4,6 @@ import androidx.compose.animation.core.TargetBasedAnimation
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -30,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.auvora.shared.ui.design.expressive.theme.ExpressiveMiniPlayerShape
+import com.auvora.shared.ui.navigation.AuvoraMotion
 import com.auvora.shared.ui.utils.settled
 
 internal val LocalPlayerSheetContainer = staticCompositionLocalOf<PlayerSheetContainerState?> { null }
@@ -160,10 +160,8 @@ internal class PlayerSheetClipShape(
     }
 }
 
-internal class PlayerSheetMotion(
-    scheme: MotionScheme,
-) {
-    private val effects = TargetBasedAnimation(scheme.fastEffectsSpec(), Float.VectorConverter, 0f, 1f)
+internal class PlayerSheetMotion {
+    private val effects = TargetBasedAnimation(AuvoraMotion.effectsSpec(), Float.VectorConverter, 0f, 1f)
 
     private fun alpha(phase: Float): Float =
         effects.getValueFromNanos((phase.coerceIn(0f, 1f) * effects.durationNanos).toLong()).coerceIn(0f, 1f)

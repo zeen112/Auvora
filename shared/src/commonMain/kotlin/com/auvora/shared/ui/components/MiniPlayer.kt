@@ -9,9 +9,6 @@ package com.auvora.shared.ui.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -97,14 +94,19 @@ import com.auvora.shared.settings.Settings
 import com.auvora.shared.settings.displayName
 import com.auvora.shared.ui.components.images.AsyncImage
 import com.auvora.shared.ui.design.expressive.components.ExpressiveMiniPlayer
+import com.auvora.shared.ui.haptics.playPause
 import com.auvora.shared.ui.haptics.rememberAuvoraHaptics
 import com.auvora.shared.ui.icons.AuvoraIcons
+import com.auvora.shared.ui.navigation.AuvoraMotion
+import com.auvora.shared.ui.theme.AuvoraDesign
+import com.auvora.shared.ui.theme.AuvoraDimensions
 import com.auvora.shared.ui.theme.LiquidGlassCardRadius
 import com.auvora.shared.ui.theme.getGradientColors
 import com.auvora.shared.ui.theme.isLiquidGlass
 import com.auvora.shared.ui.theme.liquidGlassBorder
 import com.auvora.shared.ui.theme.rememberArtworkSeedColor
 import com.auvora.shared.ui.theme.rememberLiquidGlassColors
+import com.auvora.shared.ui.theme.rememberReducedMotion
 import com.auvora.shared.ui.utils.artworkBlur
 import com.auvora.shared.ui.utils.supportsNativeBlur
 import kotlinx.coroutines.Job
@@ -136,6 +138,12 @@ fun MiniPlayer(
     error: String? = null,
     isActive: Boolean = true,
     playbackEnabled: Boolean = true,
+    /**
+     * Varian mengecil untuk dipakai saat nav bawah menciut: pill 48dp,
+     * cover bulat 36dp, judul + artis, dan hanya tombol play/pause
+     * lingkaran putih + next. Aksi suka/langganan disembunyikan.
+     */
+    compact: Boolean = false,
 ) {
     val haptics = rememberAuvoraHaptics()
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
@@ -168,11 +176,20 @@ fun MiniPlayer(
             onLike = onLike,
             onSubscribeToggle = onSubscribeToggle.takeIf { !artistId.isNullOrBlank() },
             onAddToPlaylist = onAddToPlaylist,
+            compact = compact,
         )
         return
     }
     val isModern = Settings.shared.miniPlayerType == MiniPlayerType.MODERN
     val isVideoSong = song.isVideoSong
+    // Cover bulat berputar seperti piringan saat lagu diputar; berhenti
+    // (snap ke sudut simetri) saat jeda atau saat reduced motion aktif.
+    // Video memakai sampul persegi statis, jadi rotasi hanya untuk lagu.
+    val coverRotation =
+        rememberArtworkShapeRotation(
+            spinning = active && isPlaying,
+            motionEnabled = !rememberReducedMotion(),
+        )
     // In Liquid Glass mode the classic mini player floats like the modern one:
     // a slim glass card with side margins instead of a full-width bar.
     val liquidGlass = isLiquidGlass()
@@ -224,8 +241,15 @@ fun MiniPlayer(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(if (isModern) modernMiniPlayerHeight(LocalDensity.current) else MiniPlayerHeight)
-                .padding(horizontal = horizontalPadding)
+                .height(
+                    if (compact) {
+                        AuvoraDimensions.MiniPlayerCompactHeight
+                    } else if (isModern) {
+                        modernMiniPlayerHeight(LocalDensity.current)
+                    } else {
+                        MiniPlayerHeight
+                    },
+                ).padding(horizontal = horizontalPadding)
                 .graphicsLayer {
                     translationX = dragOffsetX
                 }.pointerInput(canSkipNext, canSkipPrevious, layoutDirection, swipeThreshold) {
@@ -246,11 +270,7 @@ fun MiniPlayer(
                                 coroutineScope.launch {
                                     Animatable(dragOffsetX).animateTo(
                                         targetValue = 0f,
-                                        animationSpec =
-                                            spring(
-                                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                stiffness = Spring.StiffnessLow,
-                                            ),
+                                        animationSpec = AuvoraMotion.miniPlayerReturnSpec(),
                                     ) {
                                         dragOffsetX = value
                                     }
@@ -260,7 +280,7 @@ fun MiniPlayer(
                             returnAnimation?.cancel()
                             returnAnimation =
                                 coroutineScope.launch {
-                                    Animatable(dragOffsetX).animateTo(0f) { dragOffsetX = value }
+                                    Animatable(dragOffsetX).animateTo(0f, AuvoraMotion.miniPlayerReturnSpec()) { dragOffsetX = value }
                                 }
                         },
                         onHorizontalDrag = { change, dragAmount ->
@@ -271,7 +291,9 @@ fun MiniPlayer(
                 },
         onClick = onExpand,
         cornerRadius = cornerRadius,
-        elevation = 8.dp,
+        // Ronde 2: bayangan lebih tipis — miniplayer mengambang tenang,
+        // bukan lempeng yang menonjol.
+        elevation = 4.dp,
         color = backgroundColor,
         border =
             if (liquidGlass) {
@@ -319,15 +341,17 @@ fun MiniPlayer(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                            .padding(horizontal = 10.dp, vertical = if (compact) 0.dp else 8.dp),
                 ) {
                     val trackColor = buttonBorderColor.copy(alpha = 0.2f)
-                    val primaryColor = MaterialTheme.colorScheme.primary
+                    // Cincin progres memakai aksen Auvora dalam mode kaca —
+                    // progres adalah aksen aktif.
+                    val primaryColor = if (liquidGlass) AuvoraDesign.Accent else MaterialTheme.colorScheme.primary
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier =
                             Modifier
-                                .size(48.dp)
+                                .size(if (compact) 40.dp else 48.dp)
                                 .drawWithCache {
                                     val strokeWidthPx = 3.dp.toPx()
                                     val inset = strokeWidthPx / 2
@@ -386,7 +410,10 @@ fun MiniPlayer(
                                 if (isVideoSong) {
                                     Modifier.size(38.dp).clip(RoundedCornerShape(6.dp))
                                 } else {
-                                    Modifier.size(38.dp).clip(CircleShape)
+                                    Modifier
+                                        .size(if (compact) AuvoraDimensions.MiniPlayerCompactCoverSize else 38.dp)
+                                        .clip(CircleShape)
+                                        .graphicsLayer { rotationZ = coverRotation.value }
                                 },
                             contentScale = ContentScale.Crop,
                         )
@@ -449,28 +476,42 @@ fun MiniPlayer(
 
                     Spacer(modifier = Modifier.width(10.dp))
 
-                    MiniPlayerActions(
-                        isLiked = isLiked,
-                        isArtistSubscribed = isArtistSubscribed,
-                        onAddToPlaylist = onAddToPlaylist,
-                        onLike = onLike,
-                        onSubscribeToggle = onSubscribeToggle.takeIf { artistId != null },
-                        borderColor = buttonBorderColor,
-                        contentColor = secondaryContentColor,
-                    )
+                    // Varian mengecil menyembunyikan aksi suka/langganan:
+                    // hanya judul + artis dan tombol putar/next yang tersisa.
+                    if (!compact) {
+                        MiniPlayerActions(
+                            isLiked = isLiked,
+                            isArtistSubscribed = isArtistSubscribed,
+                            onAddToPlaylist = onAddToPlaylist,
+                            onLike = onLike,
+                            onSubscribeToggle = onSubscribeToggle.takeIf { artistId != null },
+                            borderColor = buttonBorderColor,
+                            contentColor = secondaryContentColor,
+                        )
+                    }
                 }
             } else {
                 Row(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                            .padding(horizontal = 10.dp, vertical = if (compact) 0.dp else 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    // Cover bulat yang berputar saat lagu diputar (piringan).
                     AsyncImage(
                         url = song.previewThumbnailUrl,
                         contentDescription = null,
-                        modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)),
+                        modifier =
+                            Modifier
+                                .size(
+                                    if (compact) {
+                                        AuvoraDimensions.MiniPlayerCompactCoverSize
+                                    } else {
+                                        AuvoraDimensions.MiniPlayerCoverSize
+                                    },
+                                ).clip(CircleShape)
+                                .graphicsLayer { rotationZ = if (isVideoSong) 0f else coverRotation.value },
                         contentScale = ContentScale.Crop,
                     )
 
@@ -503,25 +544,36 @@ fun MiniPlayer(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        // Tombol putar/jeda: lingkaran putih dengan ikon
+                        // gelap — tombol utama spek definitif.
                         IconButton(
                             onClick = {
-                                haptics.toggle(!isPlaying)
+                                haptics.playPause(isPlaying)
                                 onTogglePlay()
                             },
                             enabled = playbackEnabled,
-                            shapes = IconButtonDefaults.shapes(),
+                            modifier = Modifier.size(AuvoraDimensions.MiniPlayerPlayButtonSize),
+                            colors =
+                                IconButtonDefaults.iconButtonColors(
+                                    containerColor = Color.White,
+                                    contentColor = AuvoraDesign.Ink,
+                                    disabledContainerColor = Color.White.copy(alpha = 0.38f),
+                                    disabledContentColor = AuvoraDesign.Ink.copy(alpha = 0.38f),
+                                ),
+                            shapes = IconButtonDefaults.shapes(shape = CircleShape),
                         ) {
                             if (isLoading && active) {
                                 val loadingText = stringResource(Res.string.loading)
                                 LoadingIndicator(
                                     modifier = Modifier.size(24.dp).semantics { contentDescription = loadingText },
-                                    color = contentColor,
+                                    color = AuvoraDesign.Ink,
                                 )
                             } else {
                                 Icon(
                                     imageVector = if (isPlaying) AuvoraIcons.Rounded.Pause else AuvoraIcons.Rounded.PlayArrow,
                                     contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
-                                    tint = contentColor,
+                                    tint = AuvoraDesign.Ink,
+                                    modifier = Modifier.size(AuvoraDimensions.MiniPlayerPlayIconSize),
                                 )
                             }
                         }
@@ -545,13 +597,13 @@ fun MiniPlayer(
                     }
                 }
 
-                val progressColor = MaterialTheme.colorScheme.primary
+                val progressColor = if (liquidGlass) AuvoraDesign.Accent else MaterialTheme.colorScheme.primary
                 Box(
                     modifier =
                         Modifier
                             .align(Alignment.BottomStart)
                             .fillMaxWidth()
-                            .height(3.dp)
+                            .height(AuvoraDimensions.MiniPlayerProgressThickness)
                             .background(contentColor.copy(alpha = 0.1f))
                             .drawWithContent {
                                 drawContent()

@@ -58,28 +58,21 @@ internal val artworkBackgroundShader =
     uniform float4 treatment;
     uniform float2 mirror;
 
-    float2 unrotate(float2 p, float c, float s) {
-        return float2(c*p.x + s*p.y, -s*p.x + c*p.y);
-    }
     half4 over(half4 a, half4 b) { return a + b*(1.0-a.a); }
     half4 sampleArt(float2 uv, float old) {
         float2 p = uv*${ARTWORK_TEXTURE_SIZE}.0 + ${ARTWORK_TEXTURE_PADDING}.0;
         return old > 0.5 ? previous.eval(p) : artwork.eval(p);
     }
     half4 layers(float2 p, float ratio, float old, float alpha) {
+        // Ronde 2: satu sampel artwork statis di tengah, tanpa rotasi dan
+        // tanpa tumpukan tiga lapis yang berputar — latarnya tenang, hanya
+        // artwork blur + scrim gelap di bawahnya.
         float d = max(viewport.x, viewport.y)*1.3;
         float2 pivot = float2(d*0.5);
         float2 offset = (viewport-float2(d))*0.5;
         float2 dimensions = float2(d*ratio, d);
-        float2 a = (unrotate(p-offset-pivot, cosines.x, sines.x)+pivot)/dimensions;
-        float2 b = (unrotate(p-offset+viewport*float2(0.95,0.7)-pivot, cosines.y, sines.y)+pivot)/dimensions;
-        float2 q = unrotate(p-viewport*0.5, cosines.z, sines.z)+viewport*0.5;
-        float2 c = (unrotate(q-offset+viewport*float2(0.5,-0.7)-pivot, cosines.z, sines.z)+pivot)/dimensions;
-        // Keep child samples in separate temporaries for Skia's raster runtime.
-        half4 first = sampleArt(a,old)*alpha;
-        half4 second = sampleArt(b,old)*alpha;
-        half4 third = sampleArt(c,old)*alpha;
-        return third + (second + first*(1.0-second.a))*(1.0-third.a);
+        float2 a = (p-offset-pivot)/dimensions;
+        return sampleArt(a,old)*alpha;
     }
     half4 main(float2 p) {
         if (liquid > 0.5) {
@@ -87,7 +80,10 @@ internal val artworkBackgroundShader =
             half4 color = layers(p, ratios.x, 0.0, crossfade);
             if (crossfade < 1.0) color = over(color, layers(p, ratios.y, 1.0, 1.0-crossfade));
             color = over(half4(0.0,0.0,0.0,128.0/255.0), color);
-            return over(half4(13.0/255.0),color);
+            // Tint dasar spek definitif #0E0F12 (bukan abu netral): latar
+            // artwork selalu memudar ke tinta hitam kebiruan yang sama
+            // dengan gradien cover (coverGradientColors).
+            return over(half4(14.0/255.0, 15.0/255.0, 18.0/255.0, 13.0/255.0),color);
         }
         // Below the seam the artwork is mirrored. The reflection starts identical to the sharp edge, then blurs more
         // with distance and settles into the bottom edge's muted average colour, so elements seem to leave the frame.

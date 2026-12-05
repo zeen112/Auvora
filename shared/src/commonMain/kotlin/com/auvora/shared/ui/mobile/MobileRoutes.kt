@@ -28,6 +28,10 @@ internal sealed interface MobileRoute {
         val initialPage: SettingsPageId? = null,
     ) : MobileRoute
 
+    // Tab ke-4, "Kamu": akun, sinkron, dan jalan masuk ke Riwayat,
+    // Statistik, Dengar Bersama, Kenali musik, dan Ekualiser.
+    data object Kamu : MobileRoute
+
     data object History : MobileRoute
 
     data object Statistics : MobileRoute
@@ -264,6 +268,10 @@ internal fun resolveMobileDeepLink(callback: String): MobileDeepLink? {
             MobileDeepLink.Destination(MobileRoute.Settings())
         }
 
+        "kamu" -> {
+            MobileDeepLink.Tab(MobileRoute.Kamu)
+        }
+
         "about" -> {
             MobileDeepLink.Destination(MobileRoute.About)
         }
@@ -353,6 +361,7 @@ internal val MobileRoute.motionScreen: Screen
             MobileRoute.Library -> Screen.Library
             MobileRoute.EasterEgg -> Screen.EasterEgg
             is MobileRoute.Settings -> Screen.Settings
+            MobileRoute.Kamu -> Screen.Kamu
             MobileRoute.History -> Screen.History
             MobileRoute.Statistics -> Screen.Statistics
             MobileRoute.Wrapped -> Screen.Wrapped

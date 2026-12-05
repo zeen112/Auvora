@@ -7,6 +7,7 @@ package com.auvora.shared.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -86,6 +87,14 @@ fun HomeLoadingPlaceholder(
                     .loadingShimmer(),
             verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),
         ) {
+            // Momen pembuka identitas Auvora: logo gelombang "A" menggambar
+            // dirinya sendiri selagi Home memuat, bukan sekadar skeleton.
+            Box(
+                Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                AuvoraSplashMark()
+            }
             Row(
                 modifier =
                     Modifier

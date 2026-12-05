@@ -289,7 +289,6 @@ private class AndroidLiquidBlurCache(
     private val w = width.toFloat()
     private val h = height.toFloat()
     private val maxDim = (max(w, h) * 1.3f).roundToInt().toFloat()
-    private val pivot = maxDim / 2f
     private val offsetX = -(maxDim - w) / 2f
     private val offsetY = -(maxDim - h) / 2f
 
@@ -333,14 +332,12 @@ private class AndroidLiquidBlurCache(
             layerPaint.colorFilter = ColorMatrixColorFilter(colorMatrix)
         }
 
-        val curRotM = -360f * (rotationTimeMs % 130_000L) / 130_000f
-        val curRotN = 360f * (rotationTimeMs % 90_000L) / 90_000f
-        val curRotO = 360f * (rotationTimeMs % 70_000L) / 70_000f
-
+        // Ronde 2: latar statis — rotationTimeMs selalu 0 dari pemanggil,
+        // jadi tidak ada lagi tiga lapis artwork yang berputar.
         if (previousBitmap != null && crossfadeAlpha < 1f) {
-            drawLayers(targetCanvas, previousBitmap, 1f - crossfadeAlpha, curRotM, curRotN, curRotO)
+            drawLayers(targetCanvas, previousBitmap, 1f - crossfadeAlpha)
         }
-        drawLayers(targetCanvas, activeBitmap, crossfadeAlpha, curRotM, curRotN, curRotO)
+        drawLayers(targetCanvas, activeBitmap, crossfadeAlpha)
 
         scrimPaint.color = SCRIM_COLOR_1
         targetCanvas.drawPaint(scrimPaint)
@@ -354,13 +351,12 @@ private class AndroidLiquidBlurCache(
         return result
     }
 
+    // Satu lapis artwork statis di tengah (ronde 2): tanpa rotasi dan tanpa
+    // dua lapis offset tambahan seperti sebelumnya.
     private fun drawLayers(
         targetCanvas: AndroidCanvas,
         srcBitmap: Bitmap?,
         alpha: Float,
-        curRotM: Float,
-        curRotN: Float,
-        curRotO: Float,
     ) {
         if (alpha <= 0f || srcBitmap == null || srcBitmap.isRecycled) return
         val srcH = srcBitmap.height.toFloat()
@@ -371,19 +367,7 @@ private class AndroidLiquidBlurCache(
         val scale = maxDim / srcH
 
         workMatrix.setScale(scale, scale)
-        workMatrix.postRotate(curRotM, pivot, pivot)
         workMatrix.postTranslate(offsetX, offsetY)
-        targetCanvas.drawBitmap(srcBitmap, workMatrix, layerPaint)
-
-        workMatrix.setScale(scale, scale)
-        workMatrix.postRotate(curRotN, pivot, pivot)
-        workMatrix.postTranslate(offsetX - 0.95f * w, offsetY - 0.7f * h)
-        targetCanvas.drawBitmap(srcBitmap, workMatrix, layerPaint)
-
-        workMatrix.setScale(scale, scale)
-        workMatrix.postRotate(curRotO, pivot, pivot)
-        workMatrix.postTranslate(offsetX - 0.5f * w, offsetY + 0.7f * h)
-        workMatrix.postRotate(curRotO, w / 2f, h / 2f)
         targetCanvas.drawBitmap(srcBitmap, workMatrix, layerPaint)
     }
 }

@@ -1,9 +1,9 @@
 package com.auvora.shared.ui.components
 
 import androidx.compose.animation.core.snap
-import androidx.compose.material3.MotionScheme
 import com.auvora.shared.model.YTItem
 import com.auvora.shared.model.canonicalHomeItemId
+import com.auvora.shared.ui.navigation.AuvoraMotion
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -19,11 +19,10 @@ internal class SpeedDialRollSelection(
 }
 
 internal class SpeedDialRollMotion(
-    scheme: MotionScheme,
     private val enabled: Boolean,
 ) {
-    val spatialSpec = if (enabled) scheme.fastSpatialSpec<Float>() else snap<Float>()
-    val effectsSpec = scheme.fastEffectsSpec<Float>()
+    val spatialSpec = if (enabled) AuvoraMotion.spatialSpec<Float>() else snap<Float>()
+    val effectsSpec = if (enabled) AuvoraMotion.effectsSpec<Float>() else snap<Float>()
 
     fun frame(progress: Float): DiceRollFrame {
         if (!enabled) return DiceRollFrame()

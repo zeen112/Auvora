@@ -1754,6 +1754,11 @@ internal fun PlayerActionRow(
     onShareClick: () -> Unit,
     modifier: Modifier = Modifier,
     onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
+    // Spek pemutar penuh: di kanan judul ada dua tombol bulat translucent —
+    // suka dan menu titik tiga. Bila null, perilaku lama (grup bagikan +
+    // suka) dipertahankan.
+    onShowPlayerMenu: (() -> Unit)? = null,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     if (isLyricsVisible) {
         val colors =
@@ -1856,6 +1861,60 @@ internal fun PlayerActionRow(
                     )
                 },
             )
+        }
+    } else if (onShowPlayerMenu != null) {
+        // Spek pemutar penuh: suka + menu sebagai dua tombol bulat
+        // translucent di kanan judul; bagikan pindah ke baris bawah.
+        val likeDescription = stringResource(Res.string.action_like)
+        val unlikeDescription = stringResource(Res.string.unlike)
+        val menuDescription = stringResource(Res.string.more_options)
+        Row(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FilledIconButton(
+                onClick = onLikeClick,
+                shapes = IconButtonDefaults.shapes(shape = CircleShape),
+                colors =
+                    IconButtonDefaults.filledIconButtonColors(
+                        containerColor =
+                            if (isLiked) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                contentColor.copy(alpha = 0.12f)
+                            },
+                        contentColor =
+                            if (isLiked) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                contentColor
+                            },
+                    ),
+                modifier = Modifier.size(44.dp).playerControlBlend(),
+            ) {
+                Icon(
+                    if (isLiked) AuvoraIcons.Default.Favorite else AuvoraIcons.Outlined.FavoriteBorder,
+                    contentDescription = if (isLiked) unlikeDescription else likeDescription,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+            FilledIconButton(
+                onClick = onShowPlayerMenu,
+                shapes = IconButtonDefaults.shapes(shape = CircleShape),
+                colors =
+                    IconButtonDefaults.filledIconButtonColors(
+                        containerColor = contentColor.copy(alpha = 0.12f),
+                        contentColor = contentColor,
+                    ),
+                modifier = Modifier.size(44.dp).navigationPopupSource().playerControlBlend(),
+            ) {
+                Icon(
+                    AuvoraIcons.Default.MoreVert,
+                    contentDescription = menuDescription,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
         }
     } else {
         PlayerLikeShareButtons(

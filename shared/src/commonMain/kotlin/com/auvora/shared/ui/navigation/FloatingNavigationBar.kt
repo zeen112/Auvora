@@ -4,7 +4,6 @@ package com.auvora.shared.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -48,6 +47,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.auvora.shared.ui.components.focusOutline
+import com.auvora.shared.ui.theme.AuvoraDesign
+import com.auvora.shared.ui.theme.AuvoraDimensions
 import com.auvora.shared.ui.theme.isLiquidGlass
 import com.auvora.shared.ui.theme.liquidGlassBorder
 import com.auvora.shared.ui.theme.rememberLiquidGlassColors
@@ -56,7 +57,7 @@ val LocalFloatingNavBar = compositionLocalOf { false }
 
 private val FloatingBarHeight = 64.dp
 private val FloatingItemHeight = 48.dp
-private val FloatingBarShadow = 6.dp
+private val FloatingBarShadow = 2.dp
 
 @Composable
 internal fun <T> FloatingNavigation(
@@ -68,6 +69,11 @@ internal fun <T> FloatingNavigation(
     itemModifier: @Composable (T) -> Modifier,
     onBarHeightChanged: (Dp) -> Unit,
     modifier: Modifier = Modifier,
+    // Nav menciut: pil penuh diganti satu tombol bulat berisi ikon tab
+    // aktif. Pemilik state (MobileApp/AuvoraApp) yang memutuskan kapan
+    // menciut (scroll ke bawah) dan membuka lagi (scroll ke atas / ketuk).
+    collapsed: Boolean = false,
+    onCollapsedClick: () -> Unit = {},
 ) {
     val density = LocalDensity.current
     AnimatedVisibility(
@@ -75,12 +81,12 @@ internal fun <T> FloatingNavigation(
         modifier = modifier,
         enter =
             expandVertically(
-                animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
+                animationSpec = AuvoraMotion.spatialSpec(),
                 expandFrom = Alignment.Bottom,
             ),
         exit =
             shrinkVertically(
-                animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
+                animationSpec = AuvoraMotion.spatialSpec(),
                 shrinkTowards = Alignment.Bottom,
             ),
     ) {
@@ -90,6 +96,8 @@ internal fun <T> FloatingNavigation(
             onSelect = onSelect,
             separateKey = separateKey,
             itemModifier = itemModifier,
+            collapsed = collapsed,
+            onCollapsedClick = onCollapsedClick,
             modifier =
                 Modifier.onSizeChanged { size ->
                     onBarHeightChanged(with(density) { size.height.toDp() })
@@ -106,7 +114,40 @@ private fun <T> FloatingNavigationBar(
     separateKey: T?,
     itemModifier: @Composable (T) -> Modifier,
     modifier: Modifier = Modifier,
+    collapsed: Boolean = false,
+    onCollapsedClick: () -> Unit = {},
 ) {
+    val selectedItem = items.firstOrNull { it.key == selectedKey } ?: items.firstOrNull()
+    if (collapsed && selectedItem != null) {
+        // Nav menciut: satu tombol bulat putih berisi ikon tab aktif.
+        // Ketuk untuk mengembalikan pil nav penuh.
+        Row(
+            modifier =
+                modifier
+                    .wrapContentWidth()
+                    .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                onClick = onCollapsedClick,
+                modifier = Modifier.size(AuvoraDimensions.NavigationCollapsedSize).then(itemModifier(selectedItem.key)),
+                shape = CircleShape,
+                color = AuvoraDesign.Accent,
+                contentColor = AuvoraDesign.Ink,
+                shadowElevation = FloatingBarShadow,
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                    Icon(
+                        imageVector = selectedItem.selectedIcon,
+                        contentDescription = selectedItem.label,
+                    )
+                }
+            }
+        }
+        return
+    }
     val pillItems = items.filter { it.key != separateKey }
     val separateItem = items.firstOrNull { it.key == separateKey }
     val liquidGlass = isLiquidGlass()
@@ -149,7 +190,7 @@ private fun <T> FloatingNavigationBar(
             val selected = separateItem.key == selectedKey
             val container by animateColorAsState(
                 if (selected) {
-                    MaterialTheme.colorScheme.secondaryContainer
+                    AuvoraDesign.Accent
                 } else if (liquidGlass) {
                     glassColors.surface
                 } else {
@@ -158,7 +199,7 @@ private fun <T> FloatingNavigationBar(
                 label = "floatingSearchContainer",
             )
             val content by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                if (selected) AuvoraDesign.Ink else MaterialTheme.colorScheme.onSurface,
                 label = "floatingSearchContent",
             )
             Surface(
@@ -188,12 +229,16 @@ private fun <T> FloatingNavigationItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Indikator terpilih adalah aksen putih Auvora di atas tinta — bukan
+    // secondaryContainer sistem — supaya tab aktif langsung terbaca sebagai
+    // Auvora di mana pun bar mengambang ini muncul. Ikon + label di atas
+    // pil aksen memakai tinta gelap.
     val indicator by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0f),
+        if (selected) AuvoraDesign.Accent else AuvoraDesign.Accent.copy(alpha = 0f),
         label = "floatingItemIndicator",
     )
     val contentColor by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        if (selected) AuvoraDesign.Ink else MaterialTheme.colorScheme.onSurfaceVariant,
         label = "floatingItemContent",
     )
     Row(
@@ -215,8 +260,8 @@ private fun <T> FloatingNavigationItem(
     ) {
         AnimatedVisibility(
             visible = selected,
-            enter = fadeIn() + expandHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
-            exit = fadeOut() + shrinkHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
+            enter = fadeIn(AuvoraMotion.effectsSpec()) + expandHorizontally(AuvoraMotion.spatialSpec()),
+            exit = fadeOut(AuvoraMotion.effectsSpec()) + shrinkHorizontally(AuvoraMotion.spatialSpec()),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(imageVector = item.selectedIcon, contentDescription = null, tint = contentColor)
