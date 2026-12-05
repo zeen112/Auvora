@@ -4,7 +4,7 @@ import androidx.room3.RoomDatabase
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 
-internal const val DATA_REPAIRS_TABLE = "metrolist_data_repairs"
+internal const val DATA_REPAIRS_TABLE = "auvora_data_repairs"
 private const val PLAY_TIME_REPAIR_VERSION = 1L
 
 internal const val REPAIR_SONG_PLAY_TIMES_SQL = """

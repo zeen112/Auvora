@@ -129,7 +129,7 @@ private fun SQLiteConnection.copyLegacyTable(
 private fun SQLiteConnection.userTables(schema: String): List<String> =
     prepare(
         "SELECT name FROM $schema.sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' " +
-            "AND name NOT IN ('room_master_table','android_metadata','metrolist_data_repairs')",
+            "AND name NOT IN ('room_master_table','android_metadata','auvora_data_repairs')",
     ).use { statement ->
         buildList { while (statement.step()) add(statement.getText(0)) }
     }

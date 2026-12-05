@@ -389,7 +389,7 @@ class App :
 
     private fun migrateTelemetryConsent() {
         if (!isCrashReportingAvailable()) return
-        val preferences = getSharedPreferences("metrolist_security_migrations", MODE_PRIVATE)
+        val preferences = getSharedPreferences("auvora_security_migrations", MODE_PRIVATE)
         if (!preferences.getBoolean("telemetry_consent_v1", false)) {
             Settings.shared.sentryEnabled = false
             preferences.edit { putBoolean("telemetry_consent_v1", true) }
@@ -397,7 +397,7 @@ class App :
     }
 
     private fun applyTvContinuePlaybackDefault() {
-        val preferences = getSharedPreferences("metrolist_onboarding", MODE_PRIVATE)
+        val preferences = getSharedPreferences("auvora_onboarding", MODE_PRIVATE)
         val applied = preferences.getBoolean("tv_continue_playback_default_v1", false)
         if (
             shouldApplyTvContinuePlaybackDefault(

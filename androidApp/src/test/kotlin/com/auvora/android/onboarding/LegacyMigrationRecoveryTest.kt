@@ -70,7 +70,7 @@ class LegacyMigrationRecoveryTest {
                 assertTrue(OnboardingManager(context, hasLegacyInstallation = false).isComplete)
             } finally {
                 context.deleteDatabase("song.db")
-                context.deleteSharedPreferences("metrolist_onboarding")
+                context.deleteSharedPreferences("auvora_onboarding")
                 recoveryRoot.deleteRecursively()
                 Settings.replaceSharedForTest(null)
             }

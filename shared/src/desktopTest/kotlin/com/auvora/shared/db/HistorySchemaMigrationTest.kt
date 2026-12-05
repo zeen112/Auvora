@@ -191,7 +191,7 @@ class HistorySchemaMigrationTest {
             connection.invalidateSongPlayTimeRepair()
             connection.execSQL("UPDATE song SET totalPlayTime = 0 WHERE id = 'low'")
             connection.execSQL(
-                "CREATE TRIGGER reject_repair_marker BEFORE INSERT ON metrolist_data_repairs BEGIN SELECT RAISE(FAIL, 'Disk write failed'); END",
+                "CREATE TRIGGER reject_repair_marker BEFORE INSERT ON auvora_data_repairs BEGIN SELECT RAISE(FAIL, 'Disk write failed'); END",
             )
             assertFailsWith<Exception> { connection.recoverSongPlayTimes() }
             assertEquals(listOf(100L, 0L, 9L), totals())

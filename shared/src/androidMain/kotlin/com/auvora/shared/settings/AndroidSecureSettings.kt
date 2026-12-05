@@ -226,7 +226,7 @@ internal class AndroidSecureSettings(
 
         const val PREFERENCES_NAME = "secure_settings"
         const val KEYSTORE_PROVIDER = "AndroidKeyStore"
-        const val KEY_ALIAS = "metrolist.settings.secrets.v1"
+        const val KEY_ALIAS = "auvora.settings.secrets.v1"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val GCM_NONCE_BYTES = 12
         const val GCM_TAG_BITS = 128
