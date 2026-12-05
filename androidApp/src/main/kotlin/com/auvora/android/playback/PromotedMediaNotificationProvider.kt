@@ -9,7 +9,6 @@ import android.app.Notification
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
 import androidx.core.app.NotificationCompat
@@ -83,7 +82,7 @@ internal class PromotedMediaNotificationProvider(
 
     private fun MediaNotification.withAppLogoFallback(): MediaNotification {
         if (notification.largeIcon == null) {
-            notification.largeIcon = Icon.createWithBitmap(appLogoBitmap)
+            notification.largeIcon = appLogoBitmap
         }
         return this
     }
