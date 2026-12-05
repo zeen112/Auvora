@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Auvora launcher glyph: the cream wave "A" (see ic_splash_auvora.xml for
-     the same mark in splash cream). The stroke follows
+<!-- Auvora launcher glyph: the cream wave "A" (the same mark as the splash
+     screen and the notification glyph). The stroke follows
      @color/ic_launcher_glyph so widgets and themed placeholders keep
      tinting it to their own icon color. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"

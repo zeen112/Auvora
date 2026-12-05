@@ -7,9 +7,13 @@ package com.auvora.android.playback
 
 import android.app.Notification
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
@@ -59,6 +63,31 @@ internal class PromotedMediaNotificationProvider(
     @Volatile
     internal var notificationUpdatedListener: ((MediaNotification) -> Unit)? = null
 
+    // Fallback large icon: the app logo (launcher glyph on its black tile).
+    // Media3 leaves largeIcon null when the track has no artwork; without a
+    // fallback the notification shows an empty art slot. The small icon
+    // stays the white "A" glyph (Android tints small icons); the large icon
+    // is where the real logo belongs.
+    private val appLogoBitmap: Bitmap by lazy {
+        val size = 512
+        Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { bitmap ->
+            Canvas(bitmap).apply {
+                drawColor(ContextCompat.getColor(context, R.color.ic_launcher_background))
+                ContextCompat.getDrawable(context, R.drawable.ic_launcher_foreground)?.let { glyph ->
+                    glyph.setBounds(0, 0, size, size)
+                    glyph.draw(this)
+                }
+            }
+        }
+    }
+
+    private fun MediaNotification.withAppLogoFallback(): MediaNotification {
+        if (notification.largeIcon == null) {
+            notification.largeIcon = Icon.createWithBitmap(appLogoBitmap)
+        }
+        return this
+    }
+
     override fun createNotification(
         mediaSession: MediaSession,
         mediaButtonPreferences: ImmutableList<CommandButton>,
@@ -93,7 +122,7 @@ internal class PromotedMediaNotificationProvider(
         return delegate
             .createNotification(mediaSession, ImmutableList.copyOf(notificationButtons), actionFactory) { updated ->
                 if (generation == requestGeneration) {
-                    val promoted = updated.promoteIfPlaying(mediaSession)
+                    val promoted = updated.promoteIfPlaying(mediaSession).withAppLogoFallback()
                     cachedNotification = promoted
                     // Media3 posts its callback to the main thread and may demote the service there.
                     // Post the listener afterwards so room demand can restore foreground ownership.
@@ -101,6 +130,7 @@ internal class PromotedMediaNotificationProvider(
                     notificationUpdatedListener?.invoke(promoted)
                 }
             }.promoteIfPlaying(mediaSession)
+            .withAppLogoFallback()
             .also { cachedNotification = it }
     }
 

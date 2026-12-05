@@ -37,7 +37,8 @@ import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 //
 // The mark is the app icon's identity, drawn as vector paths instead of a
 // bitmap: two flowing legs joined by a wavy crossbar — the same geometry as
-// androidApp's ic_splash_auvora.xml (108dp space, central safe zone).
+// the launcher glyph in androidApp's ic_launcher_foreground.xml (108dp
+// space, central safe zone).
 // On appearance the strokes draw themselves once (a one-shot 900ms
 // entrance), then the tile breathes slowly. Both animations are local to
 // this composable — graphicsLayer scale plus one small Canvas redraw —

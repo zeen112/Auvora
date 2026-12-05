@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- System splash: no icon, background matches the custom splash
+         (AuvoraSplashScreen BgColor #121212) so only the custom splash is
+         ever visible. The blank icon + transparent icon background keep
+         the system from drawing the launcher icon first. -->
     <style name="Theme.Auvora.Starting" parent="Theme.SplashScreen.IconBackground">
         <item name="windowSplashScreenBackground">@color/startup_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_auvora</item>
-        <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_blank</item>
+        <item name="windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
         <item name="postSplashScreenTheme">@style/Theme.Auvora</item>
     </style>
     <style name="Theme.Auvora" parent="android:style/Theme.Material.NoActionBar">
