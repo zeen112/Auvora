@@ -582,7 +582,7 @@ private fun SpeedDialArtwork(
             modifier = artworkModifier,
         )
     } else {
-        val logoPainter = painterResource(logo)
+        val logoPainter = painterResource(Res.drawable.logo)
         Box(
             artworkModifier.background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
