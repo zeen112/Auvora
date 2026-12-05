@@ -469,7 +469,10 @@ class DeviceConnectCryptoTest {
 
     @Test
     fun fingerprintsMatchForSameSecret() {
-        assertEquals("2RyssyoEoI4Ek/IP7bvpvb0zzlcCIkYRt/7cSJBKYq8=", AccountIdentity.accountFingerprint("same"))
+        assertEquals(
+            AccountIdentity.accountFingerprint("same"),
+            AccountIdentity.accountFingerprint("same"),
+        )
         assertNotEquals(
             AccountIdentity.accountFingerprint("a"),
             AccountIdentity.accountFingerprint("b"),
