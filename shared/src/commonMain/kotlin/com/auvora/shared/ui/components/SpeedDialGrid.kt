@@ -98,7 +98,9 @@ import com.auvora.shared.constants.GridTileSpacing
 import com.auvora.shared.constants.ThumbnailCornerRadius
 import com.auvora.shared.constants.thumbnailHeight
 import com.auvora.shared.generated.resources.Res
+import com.auvora.shared.generated.resources.logo
 import com.auvora.shared.generated.resources.loading
+import com.auvora.shared.generated.resources.logo
 import com.auvora.shared.generated.resources.speed_dial_surprise_action
 import com.auvora.shared.generated.resources.view_artist
 import com.auvora.shared.generated.resources.view_podcast
@@ -581,12 +583,13 @@ private fun SpeedDialArtwork(
             modifier = artworkModifier,
         )
     } else {
+        val logoPainter = painterResource(logo)
         Box(
             artworkModifier.background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
         ) {
             Image(
-                painter = painterResource(Res.drawable.logo),
+                painter = logoPainter,
                 contentDescription = null,
                 modifier = Modifier.size(32.dp),
             )
