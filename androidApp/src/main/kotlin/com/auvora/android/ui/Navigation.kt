@@ -35,8 +35,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.auvora.shared.generated.resources.Res
-import com.auvora.shared.generated.resources.filter_library
 import com.auvora.shared.generated.resources.home
+import com.auvora.shared.generated.resources.library_tab
 import com.auvora.shared.generated.resources.listen_together
 import com.auvora.shared.generated.resources.menu_history
 import com.auvora.shared.generated.resources.mysterious_fourth_tab
@@ -70,7 +70,7 @@ val Screen.labelRes: StringResource?
     get() =
         when (this) {
             Screen.Home -> Res.string.home
-            Screen.Library -> Res.string.filter_library
+            Screen.Library -> Res.string.library_tab
             Screen.Search -> Res.string.search
             Screen.EasterEgg -> Res.string.mysterious_fourth_tab
             Screen.Settings -> Res.string.settings

@@ -22,12 +22,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -49,15 +47,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
@@ -78,6 +70,11 @@ import com.auvora.shared.generated.resources.devtools_enabled
 import com.auvora.shared.generated.resources.stands_with_palestine
 import com.auvora.shared.settings.Settings
 import com.auvora.shared.ui.icons.AuvoraIcons
+import com.auvora.shared.ui.icons.AuvoraIconsBrand
+import com.auvora.shared.ui.theme.AuvoraDesign
+import com.auvora.shared.ui.theme.AuvoraGlassVariant
+import com.auvora.shared.ui.theme.AuvoraShapes
+import com.auvora.shared.ui.theme.GlassPanel
 import com.auvora.shared.ui.utils.verticalScrollWithDrag
 import com.auvora.shared.utils.getAppArchitecture
 import kotlinx.coroutines.launch
@@ -149,7 +146,7 @@ fun AboutScreen(
                     },
                     colors =
                         TopAppBarDefaults.topAppBarColors(
-                            containerColor = colorScheme.surface,
+                            containerColor = Color.Transparent,
                             scrolledContainerColor = colorScheme.surfaceContainerHigh,
                         ),
                     scrollBehavior = scrollBehavior,
@@ -174,32 +171,18 @@ fun AboutScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            AppHeaderCard(
+            AboutHeroCard(
                 logo = logo,
                 appName = appName,
                 version = version,
                 architecture = architecture,
                 isDebug = isDebug,
-                colorScheme = colorScheme,
                 onLogoClick = ::handleLogoClick,
             )
 
-            CommunitySection(
+            CommunityLinksCard(
                 text = text,
                 onOpenLink = openCommunityLink,
-            )
-
-            Text(
-                text = text.licenseDescription,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                color = colorScheme.onSurfaceVariant,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(MaterialTheme.shapes.medium)
-                        .clickable(role = Role.Button, onClickLabel = text.license) { openCommunityLink(aboutLicenseLink) }
-                        .padding(16.dp),
             )
 
             Text(
@@ -213,19 +196,24 @@ fun AboutScreen(
     }
 }
 
+/**
+ * Hero Tentang: satu panel kaca LIQUID dengan tile logo krem — krem hanya
+ * untuk logo, sesuai DNA Auvora — nama aplikasi, dan pill versi/arsitektur/
+ * tipe build dari data asli aplikasi.
+ */
 @Composable
-private fun AppHeaderCard(
+private fun AboutHeroCard(
     logo: Painter,
     appName: String,
     version: String,
     architecture: String,
     isDebug: Boolean,
-    colorScheme: ColorScheme,
     onLogoClick: () -> Unit,
 ) {
-    Card(
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainer),
+    val colorScheme = MaterialTheme.colorScheme
+    GlassPanel(
+        variant = AuvoraGlassVariant.LIQUID,
+        shape = AuvoraShapes.hero,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -233,20 +221,19 @@ private fun AppHeaderCard(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .logoStripes(logo, colorScheme.primary.copy(alpha = 0.08f))
                     .padding(horizontal = 24.dp, vertical = 28.dp),
         ) {
             Surface(
                 onClick = onLogoClick,
-                shape = RoundedCornerShape(28.dp),
-                color = colorScheme.primaryContainer,
-                modifier = Modifier.size(112.dp),
+                shape = AuvoraShapes.hero,
+                color = AuvoraDesign.Cream,
+                modifier = Modifier.size(96.dp),
             ) {
                 Image(
                     painter = logo,
                     contentDescription = stringResource(Res.string.app_name),
-                    colorFilter = ColorFilter.tint(colorScheme.onPrimaryContainer, BlendMode.SrcIn),
-                    modifier = Modifier.padding(12.dp),
+                    colorFilter = ColorFilter.tint(AuvoraDesign.Ink, BlendMode.SrcIn),
+                    modifier = Modifier.padding(16.dp),
                 )
             }
 
@@ -264,53 +251,111 @@ private fun AppHeaderCard(
 
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 InfoBadge(
-                    version,
-                    colorScheme.surfaceContainerHighest,
-                    colorScheme.onSurfaceVariant,
+                    label = version,
+                    containerColor = colorScheme.surfaceContainerHighest,
+                    contentColor = colorScheme.onSurfaceVariant,
                 )
-                InfoBadge(architecture, colorScheme.surfaceContainerHighest, colorScheme.onSurfaceVariant)
                 InfoBadge(
-                    stringResource(if (isDebug) Res.string.build_type_debug else Res.string.build_type_release),
-                    colorScheme.secondaryContainer,
-                    colorScheme.onSecondaryContainer,
+                    label = architecture,
+                    containerColor = colorScheme.surfaceContainerHighest,
+                    contentColor = colorScheme.onSurfaceVariant,
+                )
+                InfoBadge(
+                    label = stringResource(if (isDebug) Res.string.build_type_debug else Res.string.build_type_release),
+                    containerColor = AuvoraDesign.Accent,
+                    contentColor = AuvoraDesign.Ink,
                 )
             }
         }
     }
 }
 
-private fun Modifier.logoStripes(
-    logo: Painter,
-    tint: Color,
-): Modifier =
-    drawWithCache {
-        val iconSize = 20.dp.toPx()
-        val columnSpacing = 36.dp.toPx()
-        val rowSpacing = 56.dp.toPx()
-        val colorFilter = ColorFilter.tint(tint, BlendMode.SrcIn)
-        val reach = size.width + size.height
-        onDrawBehind {
-            clipRect {
-                rotate(-45f) {
-                    var row = 0
-                    var y = center.y - reach
-                    while (y < center.y + reach) {
-                        var x = center.x - reach + if (row % 2 == 0) 0f else columnSpacing / 2
-                        while (x < center.x + reach) {
-                            translate(x, y) { with(logo) { draw(Size(iconSize, iconSize), colorFilter = colorFilter) } }
-                            x += columnSpacing
-                        }
-                        y += rowSpacing
-                        row++
+/** Tautan komunitas & lisensi sebagai baris kaca, bukan menu: judul + data asli sebagai subjudul. */
+@Composable
+private fun CommunityLinksCard(
+    text: AboutScreenText,
+    onOpenLink: (AboutCommunityLink) -> Unit,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    GlassPanel(
+        shape = AuvoraShapes.card,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(vertical = 8.dp)) {
+            val links = aboutCommunityLinks + aboutLicenseLink
+            links.forEachIndexed { index, link ->
+                if (index > 0) {
+                    HorizontalDivider(
+                        color = colorScheme.outlineVariant.copy(alpha = 0.5f),
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.Button, onClickLabel = text.communityLabel(link.kind)) { onOpenLink(link) }
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                ) {
+                    Surface(
+                        shape = AuvoraShapes.tile,
+                        color = colorScheme.surfaceContainerHighest,
+                        modifier = Modifier.size(40.dp),
+                    ) {
+                        Icon(
+                            imageVector =
+                                when (link.kind) {
+                                    AboutCommunityLinkKind.REPOSITORY -> AuvoraIconsBrand.Github
+                                    AboutCommunityLinkKind.LICENSE -> AuvoraIcons.Outlined.Info
+                                },
+                            contentDescription = null,
+                            tint = colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(10.dp),
+                        )
                     }
+
+                    Column(
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .padding(horizontal = 12.dp),
+                    ) {
+                        Text(
+                            text = text.communityLabel(link.kind),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text =
+                                when (link.kind) {
+                                    AboutCommunityLinkKind.REPOSITORY -> link.url.removePrefix("https://")
+                                    AboutCommunityLinkKind.LICENSE -> text.licenseDescription
+                                },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+
+                    Icon(
+                        imageVector = AuvoraIcons.Outlined.ChevronRight,
+                        contentDescription = null,
+                        tint = colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
     }
+}
 
 @Composable
 private fun InfoBadge(
@@ -318,7 +363,7 @@ private fun InfoBadge(
     containerColor: Color,
     contentColor: Color,
 ) {
-    Surface(shape = RoundedCornerShape(20.dp), color = containerColor, contentColor = contentColor) {
+    Surface(shape = AuvoraShapes.pill, color = containerColor, contentColor = contentColor) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,

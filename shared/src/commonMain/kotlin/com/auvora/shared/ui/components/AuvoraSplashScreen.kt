@@ -41,6 +41,12 @@ private val FgColor = Color(0xFFF5F4F0)
 private val TileColor = Color(0xFF1A1A1A)
 private const val TOTAL_MS = 5100f
 
+// Skala konten splash (logo + animasi) terhadap ukuran layar. Desain digambar
+// di ruang 360x640 lalu diskalakan agar muat; tanpa faktor ini squircle
+// 200dp memenuhi >50% lebar layar dan splash tampak kebesaran. 0.6 membuat
+// tile ~1/3 lebar layar, tetap jelas dan tidak terpotong di layar kecil.
+private const val CONTENT_SCALE = 0.6f
+
 // ---------- easing & helper timeline ----------
 private fun seg(
     t: Float,
@@ -109,7 +115,7 @@ fun AuvoraSplashScreen(
             .background(BgColor),
     ) {
         val t = time.value
-        val s = min(size.width / 360f, size.height / 640f)
+        val s = min(size.width / 360f, size.height / 640f) * CONTENT_SCALE
         val ox = (size.width - 360f * s) / 2f
         val oy = (size.height - 640f * s) / 2f
         val tex = FgColor

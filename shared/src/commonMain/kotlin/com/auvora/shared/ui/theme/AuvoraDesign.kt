@@ -344,10 +344,23 @@ fun GlassPanel(
     }
 }
 
-/** Translucent variant of a generated color scheme for Liquid Glass mode. */
+/** Translucent variant of a generated color scheme for Liquid Glass mode.
+ * Every container surface turns to glass — not just surfaceContainer*:
+ * primary/secondary/tertiaryContainer (chips, player buttons, selected
+ * controls) and surfaceDim/surfaceBright/inverseSurface were still opaque,
+ * so bars and cards built from them never looked like glass. The page
+ * background (background/surface) and all accent and text colors stay
+ * opaque so the window background and text contrast are unchanged. */
 fun ColorScheme.auvoraLiquidGlass(): ColorScheme =
     copy(
         surfaceVariant = surfaceVariant.copy(alpha = AuvoraGlassAlpha.SURFACE),
+        primaryContainer = primaryContainer.copy(alpha = AuvoraGlassAlpha.SURFACE),
+        secondaryContainer = secondaryContainer.copy(alpha = AuvoraGlassAlpha.SURFACE),
+        tertiaryContainer = tertiaryContainer.copy(alpha = AuvoraGlassAlpha.SURFACE),
+        errorContainer = errorContainer.copy(alpha = AuvoraGlassAlpha.SURFACE),
+        surfaceDim = surfaceDim.copy(alpha = AuvoraGlassAlpha.SURFACE),
+        surfaceBright = surfaceBright.copy(alpha = AuvoraGlassAlpha.SURFACE),
+        inverseSurface = inverseSurface.copy(alpha = AuvoraGlassAlpha.SURFACE),
         surfaceContainerLowest = surfaceContainerLowest.copy(alpha = AuvoraGlassAlpha.SURFACE_LOWEST),
         surfaceContainerLow = surfaceContainerLow.copy(alpha = AuvoraGlassAlpha.SURFACE_LOW),
         surfaceContainer = surfaceContainer.copy(alpha = AuvoraGlassAlpha.SURFACE),

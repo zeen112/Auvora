@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.wrapped_home_body
 import com.auvora.shared.generated.resources.wrapped_home_card_dismissed
@@ -110,10 +111,10 @@ private fun WrappedHomeCardContent(
     ) {
         Row(
             Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
                 // Lencana tahun statis berbentuk lingkaran aksen —
                 // tanpa putaran dan tanpa bentuk starburst yang ramai.
                 Box(
@@ -124,9 +125,12 @@ private fun WrappedHomeCardContent(
                 Text(year.takeLast(2), color = onBadge, style = wrappedLabelStyle())
             }
             Column(Modifier.weight(1f)) {
+                // Judul 20sp (bukan 24sp) + lencana/jarak yang lebih ramping:
+                // "Wrapped 2026-mu sudah tiba" muat 2 baris tanpa terpotong
+                // di tengah kata; elipsis tetap jadi pengaman di layar sempit.
                 Text(
                     stringResource(Res.string.wrapped_home_title, year),
-                    style = wrappedTitleStyle(),
+                    style = wrappedTitleStyle().copy(fontSize = 20.sp, lineHeight = 24.sp),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )

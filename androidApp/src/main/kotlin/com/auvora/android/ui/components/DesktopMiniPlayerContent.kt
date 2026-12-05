@@ -56,7 +56,6 @@ import com.auvora.shared.generated.resources.volume
 import com.auvora.shared.model.SongItem
 import com.auvora.shared.model.isLive
 import com.auvora.shared.playback.PendingSeekPosition
-import com.auvora.shared.settings.MiniPlayerType
 import com.auvora.shared.settings.Settings
 import com.auvora.shared.settings.displayName
 import com.auvora.shared.ui.components.LiveBadge
@@ -72,9 +71,10 @@ internal val DesktopMiniPlayerHeight = 112.dp
 internal fun shouldUseDesktopMiniPlayer(
     useDesktopUi: Boolean,
     smallestScreenWidthDp: Int,
-    miniPlayerType: MiniPlayerType,
 ): Boolean =
-    useDesktopUi && smallestScreenWidthDp >= WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND && miniPlayerType == MiniPlayerType.VINTAGE
+    // Layout desktop lebar adalah adaptasi layar (bukan mode pilihan user),
+    // jadi tidak lagi bergantung pada tipe mini player yang sudah dihapus.
+    useDesktopUi && smallestScreenWidthDp >= WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @UnstableApi

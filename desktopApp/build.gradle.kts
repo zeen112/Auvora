@@ -876,7 +876,7 @@ compose.desktop {
                                 <key>CFBundleURLSchemes</key>
                                 <array>
                                     <string>auvora</string>
-                                    <string>metrolist-auth</string>
+                                    <string>auvora-auth</string>
                                 </array>
                             </dict>
                         </array>

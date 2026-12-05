@@ -26,7 +26,7 @@ class AppRunTest(unittest.TestCase):
         (self.app / 'Auvora.desktop').write_text(
             '[Desktop Entry]\nType=Application\nName=Auvora\nExec=Auvora %u\n'
             'Icon=Auvora\nStartupWMClass=Auvora\nTerminal=false\n'
-            'MimeType=x-scheme-handler/auvora;x-scheme-handler/metrolist-auth;\n'
+            'MimeType=x-scheme-handler/auvora;x-scheme-handler/auvora-auth;\n'
         )
         (self.app / 'Auvora.png').write_bytes(b'icon')
         self.data = self.root / 'user data'

@@ -84,6 +84,8 @@
     <string name="search_library">Search your library</string>
     <!-- Translators: Label for filter library in the multiple app screens. -->
     <string name="filter_library">Library</string>
+    <!-- Translators: Label for the Library tab in the bottom navigation. -->
+    <string name="library_tab">Library</string>
     <!-- Translators: Search filter chip for downloaded results. -->
     <string name="filter_downloaded">Downloaded</string>
     <!-- Translators: Label for filter all in the Home and browse screens. -->
@@ -980,7 +982,7 @@
     <!-- Translators: Option or section label for app icon in the Appearance settings. -->
     <string name="appearance_app_icon">App icon</string>
     <!-- Translators: Option or section label for app icon credit in the Appearance settings. -->
-    <string name="appearance_app_icon_credit">Alternate icons by Kayé (@thy_k on Discord). Auvora icons designed by Zakya Nurussofa</string>
+    <string name="appearance_app_icon_credit">Auvora icons designed by Zakya Nurussofa</string>
     <!-- Translators: Option or section label for material you in the settings. -->
     <string name="material_you" translatable="false">Material You</string>
     <!-- Translators: Supporting text beneath the material you option in the settings. -->
@@ -1024,34 +1026,6 @@
     <string name="theme_palette_neutral">Neutral</string>
     <!-- Translators: Name of the app’s original icon in the icon picker. -->
     <string name="app_icon_original">Original</string>
-    <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_aurum_dark">Aurum Dark</string>
-    <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_aurum_light">Aurum Light</string>
-    <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_haze_dark">Haze Dark</string>
-    <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_haze_light">Haze Light</string>
-    <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_leap_dark">Leap Dark</string>
-    <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_leap_light">Leap Light</string>
-    <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_metromallow">Metromallow</string>
-    <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
-    <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_static">Static</string>
-    <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_zenith_dark">Zenith Dark</string>
-    <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_zenith_light">Zenith Light</string>
-    <string name="app_icon_gradient_dark">Gradient Dark</string>
-    <string name="app_icon_gradient_light">Gradient Light</string>
-    <string name="app_icon_train_black">Train Black</string>
-    <string name="app_icon_train_white">Train White</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_auvora_glass">Auvora Glass</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
@@ -6077,6 +6051,10 @@
     <string name="search_mode_phone">On this phone</string>
     <string name="search_most_played">Most played</string>
     <string name="search_favorite_artists">Favorite artists</string>
+    <string name="search_explore">Explore</string>
+    <string name="search_explore_charts">Charts</string>
+    <string name="search_explore_new_releases">New releases</string>
+    <string name="search_recently_played">Recently played</string>
     <string name="search_explore_all">Explore all</string>
     <string name="search_on_phone_empty">Search songs on this phone</string>
     <string name="search_local_unavailable">Local search isn't available</string>
@@ -6093,6 +6071,7 @@
     <string name="genre_jazz">Jazz</string>
     <string name="genre_koplo">Koplo</string>
     <string name="genre_focus">Focus</string>
+    <string name="genre_sleep">Sleep</string>
     <string name="kamu_title">You</string>
     <string name="kamu_youtube_music">YouTube Music</string>
     <string name="kamu_spotify">Spotify</string>

@@ -305,9 +305,9 @@ fun <T> AdaptiveNavigationScaffold(
     onFloatingNavigationHeightChanged: (Dp) -> Unit = {},
     onFloatingNavigationOccupiedHeightChanged: (Dp) -> Unit = {},
     // Nav menciut (spek definitif): pil penuh diganti satu tombol bulat
-    // berisi ikon tab aktif, diletakkan di ujung bawah supaya mini player
-    // yang mengecil muat di sebelahnya. Pemilik state yang memutuskan
-    // kapan menciut (scroll ke bawah) dan membuka lagi.
+    // berisi ikon tab aktif, diletakkan di ujung kiri bawah supaya berjejer
+    // satu baris dengan mini player yang mengecil di sebelahnya. Pemilik
+    // state yang memutuskan kapan menciut (scroll ke bawah) dan membuka lagi.
     floatingNavigationCollapsed: Boolean = false,
     onFloatingNavigationCollapsedClick: () -> Unit = {},
     navigationSuiteType: NavigationSuiteType = layout.navigationSuiteType,
@@ -420,7 +420,7 @@ fun <T> AdaptiveNavigationScaffold(
                             modifier =
                                 Modifier
                                     .align(
-                                        if (floatingNavigationCollapsed) Alignment.BottomEnd else Alignment.BottomCenter,
+                                        if (floatingNavigationCollapsed) Alignment.BottomStart else Alignment.BottomCenter,
                                     ).onSizeChanged { size ->
                                         onFloatingNavigationOccupiedHeightChanged(with(density) { size.height.toDp() })
                                     },
@@ -738,7 +738,8 @@ private fun <T> SlimNavigationBarContent(
             Modifier
                 .background(effectiveContainerColor)
                 .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-                .height(56.dp),
+                .height(56.dp)
+                .swipeToSwitchTab(items = items, selectedKey = selectedKey, onSelect = onSelect),
         containerColor = effectiveContainerColor,
         windowInsets = WindowInsets(0),
         arrangement =

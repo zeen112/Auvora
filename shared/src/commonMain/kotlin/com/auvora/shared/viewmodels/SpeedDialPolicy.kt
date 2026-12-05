@@ -16,6 +16,23 @@ fun shouldShowSpeedDialSurprise(
     isPinned: Boolean,
 ): Boolean = isPinned || mediaItemCount > 0
 
+/**
+ * Kunci dedup Speed Dial berdasarkan judul yang dinormalisasi (huruf kecil,
+ * spasi berlebih diratakan): dua rekaman berbeda dari lagu yang sama — mis.
+ * "Negoro Angin" oleh Niken Salindry dan Andy A — punya ID video berbeda,
+ * jadi distinctBy(canonicalHomeItemId) tidak menangkapnya dan keduanya
+ * tampil berdampingan. Satu judul hanya tampil sekali; kemunculan pertama
+ * dipertahankan. Item tanpa judul memakai ID supaya tidak saling menelan.
+ */
+internal fun speedDialTitleDedupKey(item: YTItem): String =
+    item.title
+        .trim()
+        .replace(Regex("\\s+"), " ")
+        .lowercase()
+        .takeIf { it.isNotBlank() } ?: canonicalHomeItemId(item)
+
+internal fun List<YTItem>.distinctBySpeedDialTitle(): List<YTItem> = distinctBy(::speedDialTitleDedupKey)
+
 internal fun speedDialRecommendations(
     quickPicks: List<SongItem>,
     otherShelves: List<List<YTItem>>,
@@ -31,7 +48,8 @@ internal fun speedDialRecommendations(
     return (quickPicks + balancedHomeItems)
         .filterNot { it is PlaylistItem && (it.isEditable || canonicalHomeItemId(it) in excludedPlaylistIds) }
         .distinctBy(::canonicalHomeItemId)
-        .ifEmpty { localFallback.distinctBy(::canonicalHomeItemId) }
+        .distinctBySpeedDialTitle()
+        .ifEmpty { localFallback.distinctBy(::canonicalHomeItemId).distinctBySpeedDialTitle() }
 }
 
 internal fun <T> personalizedSection(
@@ -44,10 +62,14 @@ internal fun mergeSpeedDialItems(
     pinned: List<YTItem>,
     recommendations: List<YTItem>,
 ): List<YTItem> {
-    val pins = enrichSpeedDialPins(pinned, recommendations.associateBy { it.id }).distinctBy(::canonicalHomeItemId)
+    val pins =
+        enrichSpeedDialPins(pinned, recommendations.associateBy { it.id })
+            .distinctBy(::canonicalHomeItemId)
+            .distinctBySpeedDialTitle()
     val mediaItemLimit = maxOf(SPEED_DIAL_ITEM_LIMIT - 1, pins.size)
     return (pins + recommendations)
         .distinctBy(::canonicalHomeItemId)
+        .distinctBySpeedDialTitle()
         .take(mediaItemLimit)
 }
 

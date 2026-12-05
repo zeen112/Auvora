@@ -17,12 +17,6 @@ object AuvoraDimensions {
     /** Tap target minimal spek definitif (WCAG): semua kontrol sentuh. */
     val TapTarget: Dp = 48.dp
 
-    /** Tinggi mini player penuh (pill mengambang). */
-    val MiniPlayerHeight: Dp = 64.dp
-
-    /** Tinggi mini player mengecil saat nav bawah menciut. */
-    val MiniPlayerCompactHeight: Dp = 48.dp
-
     /** Cover bulat mini player penuh; berputar saat lagu diputar. */
     val MiniPlayerCoverSize: Dp = 44.dp
 

@@ -424,12 +424,14 @@ class LegacySettingsMigrationTest {
     }
 
     @Test
-    fun migratesPureBlackClassicMiniPlayerToSolidBlackBackground() {
+    fun migratesPureBlackMiniPlayerToSolidBlackBackground() {
+        // Mini player hanya punya satu mode (kapsul): flag pure-black lama
+        // selalu dipetakan ke latar hitam solid, apa pun tipe lamanya.
         val classic = MapSettings("useNewMiniPlayerDesign" to false, "pureBlackMiniPlayer" to true)
         val modern = MapSettings("useNewMiniPlayerDesign" to true, "pureBlackMiniPlayer" to true)
 
         assertEquals("SOLID_BLACK", Settings(classic).miniPlayerBackgroundStyle)
-        assertEquals("DEFAULT", Settings(modern).miniPlayerBackgroundStyle)
+        assertEquals("SOLID_BLACK", Settings(modern).miniPlayerBackgroundStyle)
         assertFalse(classic.hasKey("pureBlackMiniPlayer"))
         assertFalse(modern.hasKey("pureBlackMiniPlayer"))
 
@@ -517,7 +519,7 @@ class LegacySettingsMigrationTest {
         assertEquals("SOLID_BLACK", settings.miniPlayerBackgroundStyle)
         assertEquals(SliderStyle.DEFAULT, settings.sliderStyle)
         assertEquals(PlayerType.VINTAGE, settings.playerType)
-        assertEquals(MiniPlayerType.MODERN, settings.miniPlayerType)
+        assertEquals(MiniPlayerType.EXPRESSIVE, settings.miniPlayerType)
         assertTrue(settings.hideShortSongs)
         assertEquals(0.42f, settings.volume)
         assertEquals("LRCLIB,PAXSENIX,UNISON", settings.lyricsEnabledProviders)
@@ -696,7 +698,7 @@ class LegacySettingsMigrationTest {
         assertEquals("LRCLIB,KUGOU,PAXSENIX,UNISON", portable.entries.single { it.key == "lyricsEnabledProviders" }.value)
         assertEquals(SliderStyle.SQUIGGLY.ordinal.toString(), portable.entries.single { it.key == "sliderStyle" }.value)
         assertEquals(PlayerType.VINTAGE.ordinal.toString(), portable.entries.single { it.key == "playerType" }.value)
-        assertEquals(MiniPlayerType.VINTAGE.ordinal.toString(), portable.entries.single { it.key == "miniPlayerType" }.value)
+        assertEquals(MiniPlayerType.EXPRESSIVE.ordinal.toString(), portable.entries.single { it.key == "miniPlayerType" }.value)
         assertFalse(portable.entries.any { it.key == "similarContent" })
     }
 

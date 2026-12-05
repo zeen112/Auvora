@@ -337,7 +337,7 @@ class PipelineTest(unittest.TestCase):
                 info = plistlib.loads(archive.read('Auvora.app/Contents/Info.plist'))
                 self.assertTrue(info['NSHighResolutionCapable'])
                 self.assertEqual(info['LSMinimumSystemVersion'], '14.0')
-                self.assertEqual(info['CFBundleURLTypes'][0]['CFBundleURLSchemes'], ['auvora', 'metrolist-auth'])
+                self.assertEqual(info['CFBundleURLTypes'][0]['CFBundleURLSchemes'], ['auvora', 'auvora-auth'])
                 self.assertEqual(info['NSBonjourServices'], ['_fcast._tcp', '_googlecast._tcp'])
                 self.assertEqual(archive.read('Auvora.app/Contents/Resources/config.txt'), b'resource')
                 self.assertEqual(archive.read('Auvora.app/Contents/Resources/fontconfig.properties'),

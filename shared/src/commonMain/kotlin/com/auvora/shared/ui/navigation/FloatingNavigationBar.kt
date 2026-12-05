@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,12 +40,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.auvora.shared.ui.components.focusOutline
 import com.auvora.shared.ui.theme.AuvoraDesign
@@ -58,6 +62,47 @@ val LocalFloatingNavBar = compositionLocalOf { false }
 private val FloatingBarHeight = 64.dp
 private val FloatingItemHeight = 48.dp
 private val FloatingBarShadow = 2.dp
+
+// Jarak geser minimum untuk pindah tab lewat nav bawah.
+private val TabSwipeThreshold = 48.dp
+
+/**
+ * Geser horizontal pada kontrol nav bawah untuk pindah tab: geser ke arah
+ * baca maju (kiri di LTR) ke tab berikut, sebaliknya ke tab sebelumnya.
+ * Ketuk tetap berfungsi seperti biasa — detektor hanya bereaksi pada
+ * gerakan yang melewati ambang — dan gerakan vertikal tidak dipakai,
+ * sehingga scroll daftar di belakangnya tidak terganggu.
+ */
+@Composable
+internal fun <T> Modifier.swipeToSwitchTab(
+    items: List<AdaptiveNavigationItem<T>>,
+    selectedKey: T?,
+    onSelect: (T) -> Unit,
+): Modifier {
+    if (items.size < 2) return this
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+    val thresholdPx = with(density) { TabSwipeThreshold.toPx() }
+    return pointerInput(items, selectedKey, layoutDirection) {
+        var totalDrag = 0f
+        detectHorizontalDragGestures(
+            onDragStart = { totalDrag = 0f },
+            onDragEnd = {
+                val currentIndex = items.indexOfFirst { it.key == selectedKey }.takeIf { it >= 0 } ?: 0
+                val forward = if (layoutDirection == LayoutDirection.Ltr) -totalDrag else totalDrag
+                val targetIndex =
+                    when {
+                        forward > thresholdPx -> (currentIndex + 1).coerceAtMost(items.lastIndex)
+                        forward < -thresholdPx -> (currentIndex - 1).coerceAtLeast(0)
+                        else -> currentIndex
+                    }
+                if (targetIndex != currentIndex) onSelect(items[targetIndex].key)
+            },
+            onDragCancel = { totalDrag = 0f },
+            onHorizontalDrag = { _, dragAmount -> totalDrag += dragAmount },
+        )
+    }
+}
 
 @Composable
 internal fun <T> FloatingNavigation(
@@ -120,13 +165,15 @@ private fun <T> FloatingNavigationBar(
     val selectedItem = items.firstOrNull { it.key == selectedKey } ?: items.firstOrNull()
     if (collapsed && selectedItem != null) {
         // Nav menciut: satu tombol bulat putih berisi ikon tab aktif.
-        // Ketuk untuk mengembalikan pil nav penuh.
+        // Ketuk untuk mengembalikan pil nav penuh; geser horizontal
+        // untuk pindah tab.
         Row(
             modifier =
                 modifier
                     .wrapContentWidth()
                     .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+                    .swipeToSwitchTab(items = items, selectedKey = selectedKey, onSelect = onSelect),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -158,7 +205,8 @@ private fun <T> FloatingNavigationBar(
             modifier
                 .wrapContentWidth()
                 .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+                .swipeToSwitchTab(items = items, selectedKey = selectedKey, onSelect = onSelect),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

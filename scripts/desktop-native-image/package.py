@@ -142,7 +142,7 @@ def package(image, target, destination, version, graal=None):
         (app / 'bin/Auvora').chmod(0o755)
         shutil.copy2(ROOT / 'scripts/linux-appimage-apprun.sh', app / 'AppRun')
         (app / 'AppRun').chmod(0o755)
-        (app / 'Auvora.desktop').write_text('[Desktop Entry]\nType=Application\nName=Auvora\nExec=Auvora %u\nIcon=Auvora\nStartupWMClass=Auvora\nComment=Auvora music client\nCategories=AudioVideo;Player;\nTerminal=false\nMimeType=x-scheme-handler/auvora;x-scheme-handler/metrolist-auth;\n')
+        (app / 'Auvora.desktop').write_text('[Desktop Entry]\nType=Application\nName=Auvora\nExec=Auvora %u\nIcon=Auvora\nStartupWMClass=Auvora\nComment=Auvora music client\nCategories=AudioVideo;Player;\nTerminal=false\nMimeType=x-scheme-handler/auvora;x-scheme-handler/auvora-auth;\n')
         shutil.copy2(ROOT / 'desktopApp/src/desktopMain/resources/logo.png', app / 'Auvora.png')
         (app / 'resources').symlink_to('lib/native/resources', target_is_directory=True)
         output = destination / (name + '.AppImage')
@@ -188,7 +188,7 @@ def package(image, target, destination, version, graal=None):
                 'CFBundleIconFile': 'logo.icns',
                 'NSHighResolutionCapable': True,
                 'LSMinimumSystemVersion': macos_minimum_version(binaries),
-                'CFBundleURLTypes': [{'CFBundleURLName': 'Auvora URL', 'CFBundleURLSchemes': ['auvora', 'metrolist-auth']}],
+                'CFBundleURLTypes': [{'CFBundleURLName': 'Auvora URL', 'CFBundleURLSchemes': ['auvora', 'auvora-auth']}],
                 'NSLocalNetworkUsageDescription': 'Auvora uses the local network to find and control casting devices.',
                 'NSBonjourServices': ['_fcast._tcp', '_googlecast._tcp'],
             }, stream)

@@ -119,7 +119,10 @@ data class PlayerControlAction(
 @Composable
 internal fun playerInactiveControlContainerColor(): Color {
     val darkTheme = Settings.shared.getCurrentThemeIsDark()
-    return MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f)
+    // Jangan menimpa alpha skema dengan 1f: dalam mode Liquid Glass
+    // secondaryContainer sudah translusen (kaca) dan harus tetap begitu.
+    val base = MaterialTheme.colorScheme.secondaryContainer
+    return base.copy(alpha = base.alpha * if (darkTheme) 0.5f else 1f)
 }
 
 internal val LocalPlayerControlBlendMode = compositionLocalOf<BlendMode?> { null }

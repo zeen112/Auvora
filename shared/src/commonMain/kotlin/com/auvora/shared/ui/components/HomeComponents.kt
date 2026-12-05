@@ -48,12 +48,15 @@ fun GenreCard(
     onClick: () -> Unit,
     shape: Shape,
     modifier: Modifier = Modifier,
+    // Varian besar untuk grid Jelajahi di Cari: kartu lebih tinggi dengan
+    // label lebih besar, seperti kartu genre di referensi Auvalys.
+    large: Boolean = false,
 ) {
     val liquidGlass = isLiquidGlass()
     val glassColors = rememberLiquidGlassColors()
     Surface(
         onClick = onClick,
-        modifier = modifier.height(52.dp),
+        modifier = modifier.height(if (large) 76.dp else 52.dp),
         shape = shape,
         color = if (liquidGlass) glassColors.surfaceStrong else MaterialTheme.colorScheme.secondaryContainer,
         tonalElevation = 1.dp,
@@ -66,8 +69,8 @@ fun GenreCard(
             Text(
                 text = title,
                 modifier = Modifier.padding(horizontal = 13.dp),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Medium,
+                style = if (large) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
+                fontWeight = if (large) FontWeight.SemiBold else FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

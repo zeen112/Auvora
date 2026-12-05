@@ -245,10 +245,8 @@ import com.auvora.android.widget.PlaylistWidgetReceiver
 import com.auvora.innertubex.utils.YouTubeUrlParser
 import com.auvora.shared.auth.AuthManager
 import com.auvora.shared.auth.YouTubeSessionState
-import com.auvora.shared.constants.MiniPlayerHeight
 import com.auvora.shared.constants.ModernMiniPlayerBottomSpacing
 import com.auvora.shared.constants.WideNavigationRailCollapsedWidth
-import com.auvora.shared.constants.modernMiniPlayerHeight
 import com.auvora.shared.db.AuvoraStreakState
 import com.auvora.shared.db.MusicDatabase
 import com.auvora.shared.db.auvoraStreak
@@ -304,7 +302,6 @@ import com.auvora.shared.playlistimport.PlaylistImportProgressCard
 import com.auvora.shared.playlistimport.PlaylistImportStatusManager
 import com.auvora.shared.playlistimport.importErrorMessage
 import com.auvora.shared.scrobble.ScrobbleSessions
-import com.auvora.shared.settings.MiniPlayerType
 import com.auvora.shared.settings.ResumeOnOpenMode
 import com.auvora.shared.settings.Settings
 import com.auvora.shared.settings.defaultOpenTabRoot
@@ -375,6 +372,7 @@ import com.auvora.shared.ui.screens.SpotifyPlaylistDetailScreen
 import com.auvora.shared.ui.screens.pageKey
 import com.auvora.shared.ui.screens.toHomeSection
 import com.auvora.shared.ui.settings.SettingsPageId
+import com.auvora.shared.ui.theme.AuvoraDimensions
 import com.auvora.shared.ui.theme.resolveThemeSeedColor
 import com.auvora.shared.ui.tv.tvFocusHighlight
 import com.auvora.shared.ui.utils.LocalMouseScrollFactors
@@ -845,7 +843,7 @@ fun AuvoraApp(
             ).withPointerInput(useDesktopLayout)
         val useDesktopUi = adaptiveLayout.formFactor == AdaptiveFormFactor.DESKTOP
         val useDesktopMiniPlayer =
-            shouldUseDesktopMiniPlayer(useDesktopUi, LocalConfiguration.current.smallestScreenWidthDp, Settings.shared.miniPlayerType)
+            shouldUseDesktopMiniPlayer(useDesktopUi, LocalConfiguration.current.smallestScreenWidthDp)
         val captionHeight = WindowInsets.captionBar.getTop(LocalDensity.current)
         val statusBarHeight = WindowInsets.statusBars.getTop(LocalDensity.current)
         val hasDesktopCaption = shouldUseDesktopCaption(Build.VERSION.SDK_INT, captionHeight, useDesktopLayout, statusBarHeight)
@@ -866,8 +864,12 @@ fun AuvoraApp(
         val shouldRenderMiniPlayer = shouldShowMiniPlayer && !shouldHideMiniPlayerForIme
 
         val topLevelScreens = remember { setOf(Screen.Home, Screen.Library, Screen.EasterEgg) }
+        // Beranda tidak memakai bar atas: sapaan besar adalah konten pertama,
+        // seperti referensi Auvalys. Riwayat, Dengar Bersama, dan Devtools
+        // tetap terjangkau lewat tab Kamu (dan Library untuk Riwayat).
         val shouldShowTopBar =
-            navigationState.topLevelRoute in topLevelScreens && currentRoute in topLevelScreens
+            navigationState.topLevelRoute in topLevelScreens && currentRoute in topLevelScreens &&
+                navigationState.topLevelRoute != Screen.Home
 
         val useFloatingTopBar = Settings.shared.floatingTopBar && !hasDesktopCaption
         val topAppBarScrollBehavior = appBarScrollBehavior()
@@ -920,14 +922,9 @@ fun AuvoraApp(
                 label = "navigationVisibility",
             )
         val hasBottomNavigation = navigationSuiteType.isNavigationBar
-        val isExpressiveMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE && !useDesktopMiniPlayer
-        val isModernMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.MODERN && !useDesktopMiniPlayer
+        val isExpressiveMiniPlayer = !useDesktopMiniPlayer
         val miniPlayerBottomSpacing =
-            when {
-                isExpressiveMiniPlayer -> ModernMiniPlayerBottomSpacing
-                isModernMiniPlayer -> ModernMiniPlayerBottomSpacing
-                else -> 0.dp
-            }
+            if (isExpressiveMiniPlayer) ModernMiniPlayerBottomSpacing else 0.dp
         val hiddenMiniPlayerBottomOffset = safeBottomPadding + miniPlayerBottomSpacing
         val navigationBottomInset =
             when {
@@ -939,12 +936,9 @@ fun AuvoraApp(
         val miniPlayerHeight =
             if (useDesktopMiniPlayer) {
                 DesktopMiniPlayerHeight
-            } else if (isExpressiveMiniPlayer) {
-                ExpressiveMiniPlayerHeight
-            } else if (isModernMiniPlayer) {
-                modernMiniPlayerHeight(LocalDensity.current)
             } else {
-                MiniPlayerHeight
+                // Kapsul satu-satunya mode mini player: tinggi tetap 64dp.
+                ExpressiveMiniPlayerHeight
             }
         val miniPlayerInsets =
             calculateMiniPlayerInsets(
@@ -954,9 +948,16 @@ fun AuvoraApp(
                 playerHeight = if (shouldRenderMiniPlayer) miniPlayerHeight else 0.dp,
                 playerBottomSpacing = if (shouldRenderMiniPlayer) miniPlayerBottomSpacing else 0.dp,
             )
+        // Saat nav menciut, mini player tidak lagi duduk DI ATAS pil nav,
+        // melainkan BERJEJER satu baris dengan tombol home di kiri: batas
+        // collapse-nya mengikuti tinggi kapsul + alas baris itu (inset bawah
+        // + padding 8dp lingkaran home), bukan tinggi pil nav.
+        val collapsedMiniPlayerBottomOffset = safeBottomPadding + 8.dp
         val miniPlayerCollapsedBound =
             if (!shouldRenderMiniPlayer) {
                 0.dp
+            } else if (navigationCollapsed && useFloatingNavBar) {
+                miniPlayerHeight + collapsedMiniPlayerBottomOffset
             } else {
                 miniPlayerHeight + miniPlayerInsets.bottomOffset
             }
@@ -1929,7 +1930,19 @@ fun AuvoraApp(
                                                         false
                                                     }
                                                 }.layout { measurable, constraints ->
-                                                    val start = miniPlayerRailPadding().roundToPx()
+                                                    // Baris collapse: lingkaran home di kiri
+                                                    // (padding tepi 16dp + lingkaran 56dp + jarak
+                                                    // 12dp); mini player mengisi sisa baris.
+                                                    val collapsedNavOffset =
+                                                        if (navigationCollapsed && useFloatingNavBar) {
+                                                            (
+                                                                16.dp + AuvoraDimensions.NavigationCollapsedSize +
+                                                                    AuvoraDimensions.NavigationCollapsedGap
+                                                            ).roundToPx()
+                                                        } else {
+                                                            0
+                                                        }
+                                                    val start = miniPlayerRailPadding().roundToPx() + collapsedNavOffset
                                                     val child = measurable.measure(constraints.offset(horizontal = -start))
                                                     layout(child.width + start, child.height) { child.placeRelative(start, 0) }
                                                 },

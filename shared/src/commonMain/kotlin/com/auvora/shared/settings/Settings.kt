@@ -496,7 +496,7 @@ class Settings(
     var multilineSongTitles by preference(MultilineSongTitlesKey, false)
     var forceBottomNavBar by preference(ForceBottomNavBarKey, false)
     var slimNavBar by preference(SlimNavBarKey, false)
-    var floatingNavBar by preference(FloatingNavBarKey, false)
+    var floatingNavBar by preference(FloatingNavBarKey, true)
     var floatingTopBar by preference(FloatingTopBarKey, false)
     var floatingSearch by preference(false)
     var voiceSearchEnabled by preference(VoiceSearchEnabledKey, true)
@@ -1366,13 +1366,13 @@ class Settings(
                             }
                         }
                         if (!legacy.containsKey("miniPlayerType")) {
-                            legacy["useNewMiniPlayerDesign"]?.let(::legacyBoolean)?.let { enabled ->
-                                legacy["miniPlayerType"] = if (enabled) MiniPlayerType.MODERN.name else MiniPlayerType.VINTAGE.name
+                            // Mini player hanya punya satu mode (kapsul):
+                            // nilai boolean lama apa pun dipetakan ke sana.
+                            legacy["useNewMiniPlayerDesign"]?.let(::legacyBoolean)?.let {
+                                legacy["miniPlayerType"] = MiniPlayerType.EXPRESSIVE.name
                             }
                         }
-                        if (legacy.remove("pureBlackMiniPlayer")?.let(::legacyBoolean) == true &&
-                            legacy["miniPlayerType"]?.toString() == MiniPlayerType.VINTAGE.name
-                        ) {
+                        if (legacy.remove("pureBlackMiniPlayer")?.let(::legacyBoolean) == true) {
                             legacy["miniPlayerBackgroundStyle"] = "SOLID_BLACK"
                         }
                         val similar = legacy.remove("similarContent")?.let { legacyBoolean(it) }

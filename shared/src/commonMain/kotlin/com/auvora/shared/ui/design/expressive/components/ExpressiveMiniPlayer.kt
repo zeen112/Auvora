@@ -151,11 +151,17 @@ fun ExpressiveMiniPlayer(
         } else {
             settings.expressiveMiniPlayerButtons
         }
-    val playerHeight = if (compact) AuvoraDimensions.MiniPlayerCompactHeight else ExpressiveMiniPlayerHeight
+    val playerHeight = ExpressiveMiniPlayerHeight
+    // Tinggi mini player tetap 64dp apa pun state-nya (judul panjang,
+    // tanpa artis, nav menciut): tidak menciut ke 48dp lagi. Varian
+    // `compact` hanya mengubah isi (tombol + cover lebih kecil), bukan tinggi.
     val haptics = rememberAuvoraHaptics()
     val scheme = MaterialTheme.colorScheme
     val glassColors = rememberLiquidGlassColors()
     val containerColor = if (isLiquidGlass()) glassColors.surfaceTint else scheme.primaryContainer
+    // Tombol sekunder di atas kapsul kaca ikut translusen; tombol
+    // putar/jeda utama tetap putih solid sesuai spek definitif.
+    val secondaryButtonBackground = if (isLiquidGlass()) glassColors.surfaceStrong else scheme.onPrimary
     val onContainer = scheme.onPrimaryContainer
     val artworkShape = if (settings.expressiveMiniPlayerCookieArtwork) currentSongArtworkShape() else CircleShape
     val layoutDirection = LocalLayoutDirection.current
@@ -349,7 +355,7 @@ fun ExpressiveMiniPlayer(
                                     ExpressiveMiniButton(
                                         icon = AuvoraIcons.Rounded.SkipPrevious,
                                         description = stringResource(Res.string.previous),
-                                        background = scheme.onPrimary,
+                                        background = secondaryButtonBackground,
                                         tint = scheme.primary,
                                         enabled = canSkipPrevious,
                                         onClick = onSkipPrevious,
@@ -377,7 +383,7 @@ fun ExpressiveMiniPlayer(
                                     ExpressiveMiniButton(
                                         icon = AuvoraIcons.Rounded.SkipNext,
                                         description = stringResource(Res.string.next),
-                                        background = scheme.onPrimary,
+                                        background = secondaryButtonBackground,
                                         tint = scheme.primary,
                                         enabled = canSkipNext,
                                         onClick = onSkipNext,
@@ -388,7 +394,7 @@ fun ExpressiveMiniPlayer(
                                     ExpressiveMiniButton(
                                         icon = AuvoraIcons.AutoMirrored.Outlined.PlaylistAdd,
                                         description = stringResource(Res.string.add_to_playlist),
-                                        background = scheme.onPrimary,
+                                        background = secondaryButtonBackground,
                                         tint = scheme.primary,
                                         enabled = onAddToPlaylist != null,
                                         onClick = {
@@ -414,7 +420,7 @@ fun ExpressiveMiniPlayer(
                                                     Res.string.mini_player_subscribe_artist
                                                 },
                                             ),
-                                        background = scheme.onPrimary,
+                                        background = secondaryButtonBackground,
                                         tint = scheme.primary,
                                         enabled = onSubscribeToggle != null,
                                         onClick = {
@@ -431,7 +437,7 @@ fun ExpressiveMiniPlayer(
                                             stringResource(
                                                 if (isLiked) Res.string.remove_from_favorites else Res.string.add_to_favorites,
                                             ),
-                                        background = scheme.onPrimary,
+                                        background = secondaryButtonBackground,
                                         tint = if (isLiked) scheme.error else scheme.primary,
                                         enabled = onLike != null,
                                         onClick = {

@@ -316,7 +316,9 @@ fun SearchBar(
                                 .focusRequester(focusRequester),
                         placeholder = { Text(text = placeholder, maxLines = 1, overflow = TextOverflow.Clip) },
                         leadingIcon = {
-                            if (isQuerySubmitted) {
+                            // Seperti referensi Auvalys: panah kembali selalu
+                            // tampil di depan ikon kaca pembesar.
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(onClick = onBack, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
                                     Icon(
                                         imageVector = AuvoraIcons.AutoMirrored.Filled.ArrowBack,
@@ -324,7 +326,6 @@ fun SearchBar(
                                         modifier = Modifier.size(24.dp),
                                     )
                                 }
-                            } else {
                                 Icon(
                                     imageVector = AuvoraIcons.Default.Search,
                                     contentDescription = null,
@@ -377,27 +378,26 @@ fun SearchBar(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (isQuerySubmitted) {
-                        IconButton(
-                            onClick = onBack,
-                            modifier = Modifier.size(barHeight).tvFocusHighlight(CircleShape, scale = 1f),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(
-                                imageVector = AuvoraIcons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = backLabel,
-                                modifier = Modifier.size(iconSize),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    } else {
+                    // Seperti referensi Auvalys: panah kembali selalu tampil
+                    // di depan ikon kaca pembesar.
+                    IconButton(
+                        onClick = onBack,
+                        modifier = Modifier.size(barHeight).tvFocusHighlight(CircleShape, scale = 1f),
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
                         Icon(
-                            imageVector = AuvoraIcons.Default.Search,
-                            contentDescription = null,
+                            imageVector = AuvoraIcons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = backLabel,
                             modifier = Modifier.size(iconSize),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    Icon(
+                        imageVector = AuvoraIcons.Default.Search,
+                        contentDescription = null,
+                        modifier = Modifier.size(iconSize),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
 
                     BasicTextField(
                         state = textFieldState,

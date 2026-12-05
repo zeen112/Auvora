@@ -187,9 +187,10 @@ enum class PlayerType {
     CLASSIC,
 }
 
+// Satu-satunya mode mini player: kapsul mengambang (Expressive, 64dp).
+// Mode lain (Modern, Vintage) dihapus 5 Des 2026: mode bawaan adalah
+// kapsul dan tidak ada lagi pilihan mode mini player.
 enum class MiniPlayerType {
-    MODERN,
-    VINTAGE,
     EXPRESSIVE,
 }
 

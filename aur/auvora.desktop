@@ -7,4 +7,4 @@ Icon=auvora
 Terminal=false
 StartupWMClass=Auvora
 Categories=AudioVideo;Player;
-MimeType=x-scheme-handler/auvora;x-scheme-handler/metrolist-auth;
+MimeType=x-scheme-handler/auvora;x-scheme-handler/auvora-auth;

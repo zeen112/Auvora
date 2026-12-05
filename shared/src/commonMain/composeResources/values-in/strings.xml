@@ -28,6 +28,7 @@
     <string name="search">Cari</string>
     <string name="search_library">Cari di koleksi Anda</string>
     <string name="filter_library">Koleksi</string>
+    <string name="library_tab">Pustaka</string>
     <string name="filter_downloaded">Diunduh</string>
     <string name="filter_all">Semua</string>
     <string name="filter_videos">Video</string>
@@ -1966,7 +1967,7 @@
     <plurals name="queued_songs">
         <item quantity="other">Antrean %1$d/%2$d lagu</item>
     </plurals>
-    <string name="cached_playlist">Tercache</string>
+    <string name="cached_playlist">Tersimpan di cache</string>
     <string name="seek_duration">Durasi lompat</string>
     <string name="seek_duration_description">Detik untuk lompat dengan tombol panah</string>
     <string name="foreign_import_unsupported">File ini bukan cadangan dari aplikasi musik yang didukung</string>
@@ -2684,6 +2685,10 @@
     <string name="search_mode_phone">Ponsel</string>
     <string name="search_most_played">Paling sering diputar</string>
     <string name="search_favorite_artists">Artis favorit</string>
+    <string name="search_explore">Jelajahi</string>
+    <string name="search_explore_charts">Tangga lagu</string>
+    <string name="search_explore_new_releases">Rilis baru</string>
+    <string name="search_recently_played">Terakhir diputar</string>
     <string name="search_explore_all">Jelajahi semua</string>
     <string name="search_on_phone_empty">Cari lagu di ponsel ini</string>
     <string name="search_local_unavailable">Pencarian lokal tidak tersedia</string>
@@ -2700,6 +2705,7 @@
     <string name="genre_jazz">Jazz</string>
     <string name="genre_koplo">Koplo</string>
     <string name="genre_focus">Fokus</string>
+    <string name="genre_sleep">Tidur</string>
     <string name="kamu_title">Kamu</string>
     <string name="kamu_youtube_music">YouTube Music</string>
     <string name="kamu_spotify">Spotify</string>

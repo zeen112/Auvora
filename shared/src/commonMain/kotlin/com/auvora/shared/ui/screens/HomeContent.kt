@@ -238,6 +238,12 @@ fun HomeContent(
     onLoadMore: (() -> Unit)? = null,
     speedDialSurpriseAtEndOfFirstPage: Boolean = false,
     header: (LazyListScope.(horizontalShelves: Boolean) -> Unit)? = null,
+    // Zona "hari ini" (kartu streak, chip feed, kartu Wrapped, Auvora Mix)
+    // yang tampil tepat setelah rak Speed Dial (quick-pick), supaya urutan
+    // Beranda mengikuti referensi Auvalys: sapaan → quick-pick → streak →
+    // chip → rak-rak YTM. Bila tidak ada rak Speed Dial, zona ini tampil
+    // sebelum rak pertama.
+    afterSpeedDial: (LazyListScope.() -> Unit)? = null,
     shelfCache: HomeShelfCache? = null,
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
 ) {
@@ -285,6 +291,7 @@ fun HomeContent(
                 isLandscape = horizontalShelves,
                 speedDialSurpriseAtEndOfFirstPage = speedDialSurpriseAtEndOfFirstPage,
                 isWide = isWide,
+                afterSpeedDial = afterSpeedDial,
             )
 
             if (uiState.isContentLoading || uiState.isLoadingMore) {
@@ -439,9 +446,10 @@ fun LazyListScope.renderHomeShelves(
     isWide: Boolean = false,
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
 ) {
-    // Urutan Home Auvora: Speed Dial bukan pembuka (tidak seperti layout
-    // Metrolist/YouTube Music) — rak pertama yang membuka, Speed Dial
-    // mengikuti sebagai baris akses cepat setelahnya.
+    // Urutan Home Auvora (referensi Auvalys): quick-pick (Speed Dial) adalah
+    // rak pertama setelah sapaan, lalu zona "hari ini" (streak, chip, Wrapped,
+    // Auvora Mix), baru rak-rak YTM. Tanpa Speed Dial, zona "hari ini" tetap
+    // tampil sebelum rak pertama.
     val orderedShelves =
         shelves.let { list ->
             val speedDialIndex = list.indexOfFirst { it.key == "speed_dial" }
@@ -449,10 +457,15 @@ fun LazyListScope.renderHomeShelves(
                 list
             } else {
                 val speedDial = list[speedDialIndex]
-                listOf(list[0], speedDial) +
-                    list.filterIndexed { index, _ -> index != 0 && index != speedDialIndex }
+                listOf(speedDial) +
+                    list.filterIndexed { index, _ -> index != speedDialIndex }
             }
         }
+    var quickPickZoneEmitted = false
+    if (orderedShelves.none { it.key == "speed_dial" }) {
+        afterSpeedDial?.invoke(this)
+        quickPickZoneEmitted = true
+    }
     orderedShelves.forEach { shelf ->
         shelf.chipTitle?.let { title ->
             item(key = "${shelf.key}_chip_header", contentType = "home_chip_header") {
@@ -585,6 +598,10 @@ fun LazyListScope.renderHomeShelves(
                 }
             }
         }
+        if (shelf.key == "speed_dial" && !quickPickZoneEmitted) {
+            afterSpeedDial?.invoke(this)
+            quickPickZoneEmitted = true
+        }
     }
 }
 
@@ -616,17 +633,21 @@ internal fun DefaultHomeShelf(
 ) {
     val isVideoShelf = shelf.style != HomeShelfStyle.SPEED_DIAL && !shelf.compactRows && shelf.items.isVideoShelf()
     Column(Modifier.fillMaxWidth()) {
-        HomeShelfHeader(
-            shelf,
-            shuffleLabel,
-            if (isVideoShelf) onVideoItemClick else onItemClick,
-            onShuffleSongs,
-            onLibraryClick,
-            onLocalShelfClick,
-            isItemEnabled,
-            isWide,
-            onPlaySongs,
-        )
+        // Quick-pick ala Auvalys tampil tanpa judul seksi "Speed dial" di
+        // atasnya — kartunya langsung mengikuti sapaan.
+        if (shelf.style != HomeShelfStyle.SPEED_DIAL) {
+            HomeShelfHeader(
+                shelf,
+                shuffleLabel,
+                if (isVideoShelf) onVideoItemClick else onItemClick,
+                onShuffleSongs,
+                onLibraryClick,
+                onLocalShelfClick,
+                isItemEnabled,
+                isWide,
+                onPlaySongs,
+            )
+        }
 
         if (isVideoShelf) {
             val state = rememberCarouselState { shelf.items.size }

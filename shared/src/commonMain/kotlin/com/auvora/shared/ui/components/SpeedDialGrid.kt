@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -68,6 +69,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -94,7 +96,6 @@ import androidx.graphics.shapes.rectangle
 import com.auvora.shared.constants.GridThumbnailHeight
 import com.auvora.shared.constants.GridTileSpacing
 import com.auvora.shared.constants.ThumbnailCornerRadius
-import com.auvora.shared.constants.speedDialLayout
 import com.auvora.shared.constants.thumbnailHeight
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.loading
@@ -133,6 +134,7 @@ import com.auvora.shared.ui.utils.artistArtworkShape
 import com.auvora.shared.ui.utils.carouselScroll
 import com.auvora.shared.utils.isDesktop
 import com.auvora.shared.viewmodels.shouldShowSpeedDialSurprise
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.floor
 
@@ -224,6 +226,7 @@ fun SpeedDialGrid(
         contentIndex: Int,
         surpriseIndex: Int,
         itemModifier: Modifier,
+        quickPickCard: Boolean = false,
     ) {
         if (showSurprise && contentIndex == surpriseIndex) {
             Dice(
@@ -235,6 +238,9 @@ fun SpeedDialGrid(
                 rollFrame = motion.frame(rollProgress.value),
                 isRolling = pendingRoll != null,
                 motion = motion,
+                // Kartu quick-pick lebar (bukan ubin persegi): muka dadu saja
+                // terbaca sebagai kartu rusak, jadi tampilkan label kejutan.
+                showLabel = quickPickCard,
                 onRoll = {
                     if (currentRootActive && pendingRoll == null) {
                         enabledItems.randomOrNull()?.let { item ->
@@ -249,22 +255,41 @@ fun SpeedDialGrid(
             val item = items[itemIndex]
             val enabled = isItemEnabled(item)
             val playback by rememberItemPlayback(item.id, currentSongId, isPlaying)
-            SpeedDialGridItem(
-                item = item,
-                isPinned = item.id in pinnedIds,
-                modifier = itemModifier,
-                onClick = {
-                    pendingRoll = null
-                    onItemClick(item)
-                },
-                onShowMenu = onShowSpeedDialMenu?.takeIf { enabled }?.let { menu -> { menu(item) } },
-                onShowSecondaryMenu =
-                    onShowSpeedDialSecondaryMenu?.takeIf { enabled }?.let { menu -> { menu(item) } },
-                isCurrent = playback.isCurrent,
-                isPlaying = playback.isPlaying,
-                enabled = enabled,
-                rollHighlight = if (canonicalHomeItemId(item) == highlightedItemKey) resultHighlight.value else 0f,
-            )
+            val onClick = {
+                pendingRoll = null
+                onItemClick(item)
+            }
+            val onShowMenu = onShowSpeedDialMenu?.takeIf { enabled }?.let { menu -> { menu(item) } }
+            val onShowSecondaryMenu =
+                onShowSpeedDialSecondaryMenu?.takeIf { enabled }?.let { menu -> { menu(item) } }
+            val rollHighlight = if (canonicalHomeItemId(item) == highlightedItemKey) resultHighlight.value else 0f
+            if (quickPickCard) {
+                SpeedDialQuickPickCard(
+                    item = item,
+                    isPinned = item.id in pinnedIds,
+                    modifier = itemModifier,
+                    onClick = onClick,
+                    onShowMenu = onShowMenu,
+                    onShowSecondaryMenu = onShowSecondaryMenu,
+                    isCurrent = playback.isCurrent,
+                    isPlaying = playback.isPlaying,
+                    enabled = enabled,
+                    rollHighlight = rollHighlight,
+                )
+            } else {
+                SpeedDialGridItem(
+                    item = item,
+                    isPinned = item.id in pinnedIds,
+                    modifier = itemModifier,
+                    onClick = onClick,
+                    onShowMenu = onShowMenu,
+                    onShowSecondaryMenu = onShowSecondaryMenu,
+                    isCurrent = playback.isCurrent,
+                    isPlaying = playback.isPlaying,
+                    enabled = enabled,
+                    rollHighlight = rollHighlight,
+                )
+            }
         }
     }
 
@@ -300,11 +325,14 @@ fun SpeedDialGrid(
         }
     } else {
         BoxWithConstraints(modifier) {
-            val layout = speedDialLayout(maxWidth, gridItemSize)
-            val itemsPerPage = layout.itemsPerPage
+            // Quick-pick ala Auvalys: kartu horizontal 2 kolom (thumbnail kiri,
+            // judul kanan, maks 2 baris + elipsis), 3 baris per halaman,
+            // dibaca baris demi baris (kiri-kanan, atas-bawah).
+            val columns = 2
+            val rows = 3
+            val itemsPerPage = columns * rows
             val surpriseIndex = if (surpriseAtEndOfFirstPage) items.size.coerceAtMost(itemsPerPage - 1) else 0
-            val tileSize = (maxWidth - itemGap * (layout.columns - 1)) / layout.columns
-            val pageHeight = tileSize * layout.rows + itemGap * (layout.rows - 1)
+            val pageHeight = QuickPickCardHeight * rows + itemGap * (rows - 1)
             val pagerState = rememberPagerState(pageCount = { (contentCount + itemsPerPage - 1) / itemsPerPage })
             val flingBehavior = PagerDefaults.flingBehavior(pagerState)
             Column {
@@ -322,7 +350,7 @@ fun SpeedDialGrid(
                                 .height(pageHeight),
                         verticalArrangement = Arrangement.spacedBy(itemGap),
                     ) {
-                        for (row in 0 until layout.rows) {
+                        for (row in 0 until rows) {
                             Row(
                                 modifier =
                                     Modifier
@@ -330,11 +358,16 @@ fun SpeedDialGrid(
                                         .weight(1f),
                                 horizontalArrangement = Arrangement.spacedBy(itemGap),
                             ) {
-                                for (col in 0 until layout.columns) {
-                                    val contentIndex = page * itemsPerPage + col * layout.rows + row
+                                for (col in 0 until columns) {
+                                    val contentIndex = page * itemsPerPage + row * columns + col
                                     if (contentIndex < contentCount) {
                                         key(contentKey(contentIndex, surpriseIndex)) {
-                                            Cell(contentIndex, surpriseIndex, Modifier.weight(1f).fillMaxHeight())
+                                            Cell(
+                                                contentIndex,
+                                                surpriseIndex,
+                                                Modifier.weight(1f).fillMaxHeight(),
+                                                quickPickCard = true,
+                                            )
                                         }
                                     } else {
                                         Spacer(Modifier.weight(1f).fillMaxHeight())
@@ -446,18 +479,7 @@ fun SpeedDialGridItem(
                 ).onSecondaryClick(onShowSecondaryMenu ?: onShowMenu)
                 .auvoraPress(pressSource),
     ) {
-        if (displayItem is PlaylistItem) {
-            PlaylistCoverImage(displayItem, Modifier.fillMaxSize().clip(artworkShape))
-        } else if (displayItem.thumbnail.isAutoPlaylistIcon()) {
-            AutoPlaylistThumbnail(displayItem.thumbnail, Modifier.fillMaxSize(), artworkShape)
-        } else if (displayItem.thumbnail != null) {
-            AsyncImage(
-                url = displayItem.displayThumbnailUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().clip(artworkShape),
-            )
-        }
+        SpeedDialArtwork(displayItem, Modifier.fillMaxSize(), artworkShape)
 
         Box(
             modifier =
@@ -531,8 +553,145 @@ fun SpeedDialGridItem(
     }
 }
 
+private val QuickPickCardHeight = 64.dp
+
+/**
+ * Artwork Speed Dial dari thumbnail asli item: cover playlist, ikon auto
+ * playlist, atau gambar YTM. Saat memuat, AsyncImage menampilkan placeholder
+ * shimmer; bila item tidak punya thumbnail sama sekali, tampil logo Auvora di
+ * atas secondaryContainer (pola yang sama dengan PlaylistCoverImage) — bukan
+ * gambar karangan, dan kartu tidak pernah berlubang gelap.
+ */
+@Composable
+private fun SpeedDialArtwork(
+    displayItem: YTItem,
+    modifier: Modifier,
+    artworkShape: Shape,
+) {
+    val artworkModifier = modifier.clip(artworkShape)
+    if (displayItem is PlaylistItem) {
+        PlaylistCoverImage(displayItem, artworkModifier)
+    } else if (displayItem.thumbnail.isAutoPlaylistIcon()) {
+        AutoPlaylistThumbnail(displayItem.thumbnail, artworkModifier, artworkShape)
+    } else if (displayItem.thumbnail != null) {
+        AsyncImage(
+            url = displayItem.displayThumbnailUrl,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = artworkModifier,
+        )
+    } else {
+        Box(
+            artworkModifier.background(MaterialTheme.colorScheme.secondaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                painter = painterResource(Res.drawable.logo),
+                contentDescription = null,
+                modifier = Modifier.size(32.dp),
+            )
+        }
+    }
+}
+
+/**
+ * Kartu quick-pick ala Auvalys: thumbnail persegi di kiri setinggi kartu,
+ * judul di kanan (maks 2 baris + elipsis). Interaksi sama dengan tile
+ * Speed Dial (ketuk, tahan untuk menu, klik sekunder, pin, dadu); lagu yang
+ * sedang diputar ditandai badge kecil di sudut artwork.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SpeedDialQuickPickCard(
+    item: YTItem,
+    isPinned: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onShowMenu: (() -> Unit)? = null,
+    onShowSecondaryMenu: (() -> Unit)? = null,
+    isCurrent: Boolean = false,
+    isPlaying: Boolean = false,
+    enabled: Boolean = true,
+    rollHighlight: Float = 0f,
+) {
+    val displayItem = if (item is PlaylistItem) localizedBuiltinPlaylist(item) else item
+    val shape = RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, AuvoraRadii.tile))
+    val liquidGlass = isLiquidGlass()
+    val glassColors = rememberLiquidGlassColors()
+    val pressSource = remember { MutableInteractionSource() }
+    Box(
+        modifier =
+            modifier
+                .navigationPopupSource(shape)
+                .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .then(if (liquidGlass) Modifier.border(liquidGlassBorder(glassColors), shape) else Modifier)
+                .focusedItemBorder(shape)
+                .onPreviewKeyEvent { event ->
+                    if (enabled && event.type == KeyEventType.KeyDown &&
+                        (event.key == Key.Menu || (event.key == Key.F10 && event.isShiftPressed)) &&
+                        (onShowSecondaryMenu ?: onShowMenu) != null
+                    ) {
+                        (onShowSecondaryMenu ?: onShowMenu)?.invoke()
+                        true
+                    } else {
+                        false
+                    }
+                }.combinedClickable(
+                    interactionSource = pressSource,
+                    enabled = enabled,
+                    onClick = {
+                        CollectionPreviews.record(item)
+                        onClick()
+                    },
+                    onLongClick = onShowMenu,
+                ).onSecondaryClick(onShowSecondaryMenu ?: onShowMenu)
+                .auvoraPress(pressSource),
+    ) {
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(QuickPickCardHeight)) {
+                SpeedDialArtwork(displayItem, Modifier.fillMaxSize(), RectangleShape)
+                if (item is SongItem || item is EpisodeItem) {
+                    SongThumbnailPlayingIndicator(
+                        isActive = isCurrent,
+                        isPlaying = isPlaying,
+                        shape = RectangleShape,
+                    )
+                }
+                if (isPinned) {
+                    SpeedDialPinBadge(Modifier.align(Alignment.TopEnd).padding(4.dp))
+                }
+            }
+            Text(
+                text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+            )
+        }
+        if (rollHighlight > 0f) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = rollHighlight * 0.2f))
+                    .border(3.dp, MaterialTheme.colorScheme.primary.copy(alpha = rollHighlight), shape),
+            )
+        }
+    }
+}
+
 private val DiceCornerRadius = 12.dp
 
+/**
+ * Sel dadu kejutan Speed Dial. Latar primaryContainer membedakannya dari
+ * kartu lagu (surfaceContainer); di kartu quick-pick yang lebar, muka dadu
+ * saja terbaca sebagai kartu rusak, jadi ditambah label "Buka item acak"
+ * (string yang sudah dipakai fitur ini) di samping dadu kecil.
+ */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Dice(
@@ -545,6 +704,7 @@ private fun Dice(
     motion: SpeedDialRollMotion,
     onRoll: () -> Unit,
     modifier: Modifier = Modifier,
+    showLabel: Boolean = false,
 ) {
     var diceWidthPx by remember { mutableIntStateOf(0) }
     val cornerPx = with(LocalDensity.current) { DiceCornerRadius.toPx() }
@@ -571,7 +731,7 @@ private fun Dice(
                 .onSizeChanged { diceWidthPx = it.width }
                 .navigationPopupSource(shape)
                 .clip(shape)
-                .background(MaterialTheme.colorScheme.secondaryContainer)
+                .background(MaterialTheme.colorScheme.primaryContainer)
                 .focusedItemBorder(shape)
                 .onPreviewKeyEvent { event ->
                     if (event.type == KeyEventType.KeyDown &&
@@ -598,26 +758,69 @@ private fun Dice(
         if (isPinned) {
             SpeedDialPinBadge(Modifier.align(Alignment.TopEnd).padding(6.dp))
         }
-        AnimatedContent(
-            targetState = face,
-            modifier =
-                Modifier.graphicsLayer {
-                    rotationZ = rollFrame.rotation
-                    scaleX = rollFrame.scaleX
-                    scaleY = rollFrame.scaleY
-                },
-            transitionSpec = {
-                fadeIn(motion.effectsSpec).togetherWith(fadeOut(motion.effectsSpec))
-            },
-            contentAlignment = Alignment.Center,
-            label = "diceFace",
-        ) { diceFace ->
-            DiceFace(
-                face = diceFace,
+        if (showLabel) {
+            Row(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                AnimatedDiceFace(
+                    face = face,
+                    rollFrame = rollFrame,
+                    motion = motion,
+                    modifier = Modifier.size(44.dp),
+                    dotColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                Text(
+                    text = surpriseLabel,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        } else {
+            AnimatedDiceFace(
+                face = face,
+                rollFrame = rollFrame,
+                motion = motion,
                 modifier = Modifier.fillMaxSize(),
-                dotColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                dotColor = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun AnimatedDiceFace(
+    face: Int,
+    rollFrame: DiceRollFrame,
+    motion: SpeedDialRollMotion,
+    modifier: Modifier = Modifier,
+    dotColor: Color,
+) {
+    AnimatedContent(
+        targetState = face,
+        modifier =
+            modifier.graphicsLayer {
+                rotationZ = rollFrame.rotation
+                scaleX = rollFrame.scaleX
+                scaleY = rollFrame.scaleY
+            },
+        transitionSpec = {
+            fadeIn(motion.effectsSpec).togetherWith(fadeOut(motion.effectsSpec))
+        },
+        contentAlignment = Alignment.Center,
+        label = "diceFace",
+    ) { diceFace ->
+        DiceFace(
+            face = diceFace,
+            modifier = Modifier.fillMaxSize(),
+            dotColor = dotColor,
+        )
     }
 }
 

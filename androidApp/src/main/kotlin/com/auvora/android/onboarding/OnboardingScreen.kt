@@ -79,11 +79,12 @@ internal fun OnboardingScreen(onComplete: (OnboardingDestination) -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
+                // Auvora wave "A": white glyph on dark surfaces, black glyph on light ones.
                 val iconRes =
                     if (isDark) {
-                        R.drawable.app_icon_zenith_white_foreground
+                        R.drawable.ic_launcher_foreground
                     } else {
-                        R.drawable.app_icon_zenith_black_foreground
+                        R.drawable.ic_launcher_monochrome
                     }
                 Image(
                     painter = painterResource(iconRes),

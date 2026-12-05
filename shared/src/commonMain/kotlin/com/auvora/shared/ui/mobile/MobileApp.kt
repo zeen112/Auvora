@@ -42,13 +42,12 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -57,6 +56,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -111,9 +111,6 @@ import coil3.compose.LocalPlatformContext
 import com.auvora.innertubex.utils.YouTubeUrlParser
 import com.auvora.shared.api.artwork.AnimatedArtworkService
 import com.auvora.shared.auth.YouTubeSessionState
-import com.auvora.shared.constants.MiniPlayerHeight
-import com.auvora.shared.constants.ModernMiniPlayerBottomSpacing
-import com.auvora.shared.constants.modernMiniPlayerHeight
 import com.auvora.shared.db.AuvoraStreakState
 import com.auvora.shared.db.MusicDatabase
 import com.auvora.shared.db.auvoraStreak
@@ -147,7 +144,7 @@ import com.auvora.shared.generated.resources.home
 import com.auvora.shared.generated.resources.home_load_failed
 import com.auvora.shared.generated.resources.lastfm_session_expired_description
 import com.auvora.shared.generated.resources.lastfm_session_expired_title
-import com.auvora.shared.generated.resources.library
+import com.auvora.shared.generated.resources.library_tab
 import com.auvora.shared.generated.resources.liked_songs
 import com.auvora.shared.generated.resources.listen_together
 import com.auvora.shared.generated.resources.loading
@@ -190,7 +187,6 @@ import com.auvora.shared.playlist.updateStoredPlaylist
 import com.auvora.shared.playlistimport.PlaylistImportProgressCard
 import com.auvora.shared.repository.LyricsRepository
 import com.auvora.shared.scrobble.ScrobbleSessions
-import com.auvora.shared.settings.MiniPlayerType
 import com.auvora.shared.settings.ResumeOnOpenMode
 import com.auvora.shared.settings.Settings
 import com.auvora.shared.settings.defaultOpenTabRoot
@@ -253,7 +249,9 @@ import com.auvora.shared.ui.player.LocalPlayerPlatform
 import com.auvora.shared.ui.player.PlayerScreen
 import com.auvora.shared.ui.player.collectWhilePlayerActive
 import com.auvora.shared.ui.screens.AboutScreen
-import com.auvora.shared.ui.screens.AuvoraHomeHeader
+import com.auvora.shared.ui.screens.AuvoraHomeGreeting
+import com.auvora.shared.ui.screens.AuvoraHomeMix
+import com.auvora.shared.ui.screens.AuvoraHomeStreak
 import com.auvora.shared.ui.screens.HomeContent
 import com.auvora.shared.ui.screens.KamuScreen
 import com.auvora.shared.ui.screens.ListenTogetherSessionInfo
@@ -286,7 +284,10 @@ import com.auvora.shared.ui.settings.rememberIosLogExportAction
 import com.auvora.shared.ui.theme.AuvoraDimensions
 import com.auvora.shared.ui.theme.AuvoraTheme
 import com.auvora.shared.ui.theme.MdSpacing
+import com.auvora.shared.ui.theme.isLiquidGlass
+import com.auvora.shared.ui.theme.liquidGlassBorder
 import com.auvora.shared.ui.theme.rememberArtworkSeedColor
+import com.auvora.shared.ui.theme.rememberLiquidGlassColors
 import com.auvora.shared.ui.theme.resolveThemeSeedColor
 import com.auvora.shared.ui.timecapsule.TimeCapsuleScreen
 import com.auvora.shared.ui.utils.rememberFileSizeFormatter
@@ -326,6 +327,10 @@ import org.koin.mp.KoinPlatform
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
+
+// Diameter lingkaran kaca tombol shuffle Beranda, sama seperti lingkaran
+// kaca di referensi Auvalys.
+private val HomeFloatingActionSize = 56.dp
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -817,7 +822,7 @@ fun MobileApp(
             ),
             AdaptiveNavigationItem<MobileRoute>(
                 MobileRoute.Library,
-                stringResource(Res.string.library),
+                stringResource(Res.string.library_tab),
                 AuvoraIcons.Outlined.LibraryMusic,
                 AuvoraIcons.Filled.LibraryMusic,
             ),
@@ -845,16 +850,14 @@ fun MobileApp(
     // Saat menciut, mini player turun ke strip bawah (sejajar tombol bulat
     // nav) — cukup sisakan inset aman bawah, bukan setinggi pil nav.
     val collapsedBottomInset = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()
+    // Lebar yang dipakai tombol home di kiri baris collapse: padding tepi
+    // 16dp + lingkaran 56dp + jarak 12dp ke mini player.
+    val collapsedRowStartWidth =
+        16.dp + AuvoraDimensions.NavigationCollapsedSize + AuvoraDimensions.NavigationCollapsedGap
     val miniPlayerHeight =
-        if (navigationCollapsedEffective && playerState.currentSong != null) {
-            AuvoraDimensions.MiniPlayerCompactHeight
-        } else {
-            when (Settings.shared.miniPlayerType) {
-                MiniPlayerType.MODERN -> modernMiniPlayerHeight(LocalDensity.current)
-                MiniPlayerType.EXPRESSIVE -> ExpressiveMiniPlayerHeight
-                else -> MiniPlayerHeight
-            }
-        }
+        // Tinggi mini player tetap 64dp (kapsul) apa pun state-nya,
+        // termasuk saat nav menciut: tidak menciut ke 48dp lagi.
+        ExpressiveMiniPlayerHeight
     var playerSheetSettled by remember { mutableStateOf(false) }
     val playbackState = playerState
     val artworkSeedColor =
@@ -923,7 +926,9 @@ fun MobileApp(
                     modifier = Modifier.consumeWindowInsets(PaddingValues(bottom = floatingContentInset)),
                     containerColor = MaterialTheme.colorScheme.surface,
                     topBar = {
-                        if (isTopLevelRoute) {
+                        // Beranda tidak memakai bar atas: sapaan besar adalah
+                        // konten pertama, seperti referensi Auvalys.
+                        if (isTopLevelRoute && selectedTab != MobileRoute.Home) {
                             TopAppBar(
                                 title = {
                                     Text(
@@ -1004,42 +1009,44 @@ fun MobileApp(
                         if (playbackState.currentSong == null || currentRoute == MobileRoute.Wrapped) {
                             Spacer(Modifier.fillMaxWidth().height(floatingContentInset))
                         } else {
-                            val isModernMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.MODERN
                             Box(
                                 Modifier
                                     .fillMaxWidth()
-                                    .then(
-                                        // Without a bar below it, the mini player keeps clear of the home indicator itself.
-                                        if (isModernMiniPlayer &&
-                                            (routeStack.isNotEmpty() || !adaptiveLayout.navigationSuiteType.isNavigationBar)
-                                        ) {
-                                            Modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
-                                        } else {
-                                            Modifier
-                                        },
-                                    ).padding(bottom = if (navigationCollapsedEffective) collapsedBottomInset else floatingContentInset)
-                                    .padding(bottom = if (isModernMiniPlayer) ModernMiniPlayerBottomSpacing else 0.dp)
-                                    // Nav menciut: sisakan ruang di ujung selebar penuh
-                                    // baris tombol nav yang menciut (padding 16dp +
-                                    // lingkaran 56dp + padding 16dp) ditambah jarak
-                                    // 12dp, supaya slot mini player tidak masuk ke
-                                    // kotak tombol dan keduanya berdampingan.
                                     .padding(
-                                        end =
+                                        bottom =
                                             if (navigationCollapsedEffective) {
-                                                AuvoraDimensions.NavigationCollapsedSize +
-                                                    AuvoraDimensions.NavigationCollapsedGap + 16.dp + 16.dp
+                                                // Alas mini player sejajar alas lingkaran home
+                                                // (padding bawah 8dp), supaya keduanya duduk
+                                                // satu baris horizontal.
+                                                collapsedBottomInset + 8.dp
                                             } else {
-                                                0.dp
+                                                floatingContentInset
                                             },
-                                    ).onGloballyPositioned { miniPlayerBounds = it.boundsInRoot() }
+                                    )
+                                    // Baris collapse: tombol home di kiri (padding tepi
+                                    // 16dp + lingkaran 56dp + jarak 12dp); slot mini
+                                    // player mulai setelahnya dan mengisi sisa baris.
+                                    .padding(start = if (navigationCollapsedEffective) collapsedRowStartWidth else 0.dp)
                                     .height(miniPlayerHeight),
-                            )
+                            ) {
+                                // Ukur kotak dalam, bukan slot luar yang masih menyertakan
+                                // padding start: onGloballyPositioned pada slot luar
+                                // melaporkan lebar penuh, sehingga BottomSheet menaruh
+                                // mini player di atas tombol home. Kotak dalam melaporkan
+                                // sisa baris yang sebenarnya.
+                                Box(Modifier.fillMaxSize().onGloballyPositioned { miniPlayerBounds = it.boundsInRoot() })
+                            }
                         }
                     },
                 ) { padding ->
                     val playerContentPadding =
-                        if (Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE && playbackState.currentSong != null) {
+                        if (navigationCollapsedEffective) {
+                            // Baris collapse (tombol home + mini player) tingginya
+                            // sudah dicadangkan penuh oleh bottomBar; jangan kurangi
+                            // lagi supaya daftar berakhir di atas baris itu, bukan
+                            // di bawahnya.
+                            0.dp
+                        } else if (playbackState.currentSong != null) {
                             minOf(miniPlayerHeight + floatingContentInset, padding.calculateBottomPadding())
                         } else {
                             minOf(floatingContentInset, padding.calculateBottomPadding())
@@ -1081,6 +1088,10 @@ fun MobileApp(
                                 val text = homeContentText()
                                 var isRefreshing by remember { mutableStateOf(false) }
                                 var showFloatingActions by remember { mutableStateOf(true) }
+                                // Tombol shuffle Beranda berupa lingkaran kaca gelap senada nav
+                                // pil dan mini player — bukan FAB biru solid.
+                                val liquidGlass = isLiquidGlass()
+                                val glassColors = rememberLiquidGlassColors()
                                 val fabNestedScrollConnection =
                                     remember {
                                         object : NestedScrollConnection {
@@ -1188,22 +1199,18 @@ fun MobileApp(
                                                             }
                                                         }
                                                     }
-                                                    // Urutan zona atas Home Auvora: kartu Wrapped
-                                                    // (promo musiman) dulu, lalu zona "hari ini"
-                                                    // (streak + Auvora Mix), dan chip feed paling
-                                                    // akhir — bukan chip di puncak seperti Metrolist.
-                                                    item(key = "wrapped_card") {
-                                                        WrappedHomeCard(
-                                                            onClick = { open(MobileRoute.Wrapped) },
-                                                            onDismissed = { scope.launch { snackbarHostState.showSnackbar(it) } },
-                                                        )
+                                                    // Sapaan adalah konten pertama Beranda (tanpa
+                                                    // bar atas); streak, chip, Wrapped, dan Mix
+                                                    // menyusul setelah quick-pick lewat
+                                                    // afterSpeedDial di bawah.
+                                                    item(key = "auvora_home_greeting") {
+                                                        AuvoraHomeGreeting()
                                                     }
-                                                    item(key = "auvora_home_header") {
-                                                        AuvoraHomeHeader(
+                                                },
+                                                afterSpeedDial = {
+                                                    item(key = "auvora_home_streak") {
+                                                        AuvoraHomeStreak(
                                                             database = database,
-                                                            onPlayMix = { songs ->
-                                                                songs.firstOrNull()?.let { playbackController.play(it, songs) }
-                                                            },
                                                             onRecognizeClick = onNavigateToRecognition,
                                                         )
                                                     }
@@ -1218,34 +1225,60 @@ fun MobileApp(
                                                             )
                                                         }
                                                     }
+                                                    item(key = "wrapped_card") {
+                                                        WrappedHomeCard(
+                                                            onClick = { open(MobileRoute.Wrapped) },
+                                                            onDismissed = { scope.launch { snackbarHostState.showSnackbar(it) } },
+                                                        )
+                                                    }
+                                                    item(key = "auvora_home_mix") {
+                                                        AuvoraHomeMix(database = database) { songs ->
+                                                            songs.firstOrNull()?.let { playbackController.play(it, songs) }
+                                                        }
+                                                    }
                                                 },
                                             )
                                         }
 
+                                        // Tombol shuffle di kiri: menu titik tiga baris lagu ada
+                                        // di tepi kanan, jadi tombol tidak lagi menutupinya saat
+                                        // daftar di-scroll. Fungsi dan ukuran tetap sama.
                                         AnimatedVisibility(
                                             visible = showFloatingActions,
                                             enter = fadeIn() + slideInVertically { it / 2 },
                                             exit = fadeOut() + slideOutVertically { it / 2 },
                                             modifier =
                                                 Modifier
-                                                    .align(Alignment.BottomEnd)
+                                                    .align(Alignment.BottomStart)
                                                     .padding(
-                                                        end = 16.dp,
+                                                        start = 16.dp,
                                                         bottom =
                                                             padding.calculateBottomPadding() + playerContentPadding + 16.dp,
                                                     ),
                                         ) {
-                                            FloatingActionButton(
+                                            Surface(
                                                 onClick = {
                                                     val songs = homeState.loadedHomeSongs().filter(isHomeItemEnabled)
                                                     playbackController.shuffleQueue(songs)
                                                 },
-                                                shape = RoundedCornerShape(16.dp),
+                                                modifier = Modifier.size(HomeFloatingActionSize),
+                                                shape = CircleShape,
+                                                color =
+                                                    if (liquidGlass) {
+                                                        glassColors.surface
+                                                    } else {
+                                                        MaterialTheme.colorScheme.surfaceContainer
+                                                    },
+                                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                                shadowElevation = 2.dp,
+                                                border = if (liquidGlass) liquidGlassBorder(glassColors) else null,
                                             ) {
-                                                Icon(
-                                                    AuvoraIcons.Rounded.Shuffle,
-                                                    contentDescription = stringResource(Res.string.shuffle),
-                                                )
+                                                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                                                    Icon(
+                                                        AuvoraIcons.Rounded.Shuffle,
+                                                        contentDescription = stringResource(Res.string.shuffle),
+                                                    )
+                                                }
                                             }
                                         }
                                     }

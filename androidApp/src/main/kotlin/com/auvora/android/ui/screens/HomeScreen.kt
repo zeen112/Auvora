@@ -9,31 +9,38 @@ package com.auvora.android.ui.screens
 
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateTopPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -57,6 +64,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -103,10 +112,16 @@ import com.auvora.shared.ui.components.RefreshIndicator
 import com.auvora.shared.ui.icons.AuvoraIcons
 import com.auvora.shared.ui.localizedYouTubeRequestError
 import com.auvora.shared.ui.navigation.LocalRootContentActive
-import com.auvora.shared.ui.screens.AuvoraHomeHeader
+import com.auvora.shared.ui.screens.AuvoraHomeGreeting
+import com.auvora.shared.ui.screens.AuvoraHomeMix
+import com.auvora.shared.ui.screens.AuvoraHomeStreak
 import com.auvora.shared.ui.screens.HomeContent
 import com.auvora.shared.ui.screens.HomeShelf
 import com.auvora.shared.ui.screens.homeContentText
+import com.auvora.shared.ui.theme.MdSpacing
+import com.auvora.shared.ui.theme.isLiquidGlass
+import com.auvora.shared.ui.theme.liquidGlassBorder
+import com.auvora.shared.ui.theme.rememberLiquidGlassColors
 import com.auvora.shared.ui.tv.RequestTvFocus
 import com.auvora.shared.ui.tv.tvFocusHighlight
 import com.auvora.shared.ui.wrapped.WrappedHomeCard
@@ -118,6 +133,10 @@ import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+
+// Diameter lingkaran kaca aksi Beranda (kenali musik + shuffle), sama
+// seperti lingkaran kaca di referensi Auvalys.
+private val HomeFloatingActionSize = 56.dp
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -208,7 +227,22 @@ fun HomeScreen(
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val enablePullToRefresh = !isTv
-    val topPadding = tabContentTopPadding()
+    // Beranda tanpa bar atas: sapaan adalah konten pertama, jadi padding
+    // atas hanya status bar, tanpa tinggi bar (64dp).
+    val topPadding = tabContentTopPadding(includeTopBar = false)
+
+    // Scrim di belakang status bar: saat daftar di-scroll, konten (mis.
+    // kartu Wrapped beserta lencana tahunnya) meluncur ke bawah status bar
+    // transparan dan menimpa teks jam/status bar. Gradien ini hanya muncul
+    // saat daftar sudah bergeser, supaya sapaan di posisi awal tidak redup.
+    val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val isHomeScrolled by remember {
+        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 }
+    }
+    val statusBarScrimAlpha by animateFloatAsState(
+        targetValue = if (isHomeScrolled) 1f else 0f,
+        label = "homeStatusBarScrim",
+    )
 
     val initialTvFocusRequester = remember { FocusRequester() }
     RequestTvFocus(initialTvFocusRequester, enabled = rootActive && !showTopRefreshIndicator)
@@ -345,30 +379,42 @@ fun HomeScreen(
                     }
 
                     else -> {
-                        item {
-                            ChipShelf(
-                                options = uiState.chips,
-                                selectedOption = selectedChip,
-                                onSelectionChange = viewModel.shared::toggleChip,
-                                label = { it.title },
-                                modifier = Modifier.padding(top = 1.dp),
-                            )
+                        // Sapaan adalah konten pertama Beranda (tanpa bar atas);
+                        // streak, chip, Wrapped, dan Mix menyusul setelah
+                        // quick-pick lewat afterSpeedDial di bawah.
+                        item(key = "auvora_home_greeting") {
+                            AuvoraHomeGreeting()
                         }
-                        item(key = "auvora_home_header") {
-                            AuvoraHomeHeader(
-                                database = database,
-                                onPlayMix = { songs ->
-                                    playerConnection?.playQueue(songs, queueTitle = auvoraMixTitle)
-                                },
-                                onRecognizeClick = onNavigateToRecognition,
-                            )
-                        }
-                        item(key = "wrapped_card") {
-                            WrappedHomeCard(
-                                onClick = onNavigateToWrapped,
-                                onDismissed = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
-                            )
-                        }
+                    }
+                }
+            },
+            afterSpeedDial = {
+                item(key = "auvora_home_streak") {
+                    AuvoraHomeStreak(
+                        database = database,
+                        onRecognizeClick = onNavigateToRecognition,
+                    )
+                }
+                if (uiState.chips.isNotEmpty()) {
+                    item(key = "home_chips") {
+                        ChipShelf(
+                            options = uiState.chips,
+                            selectedOption = selectedChip,
+                            onSelectionChange = viewModel.shared::toggleChip,
+                            label = { it.title },
+                            modifier = Modifier.padding(top = MdSpacing.xs + MdSpacing.xxs),
+                        )
+                    }
+                }
+                item(key = "wrapped_card") {
+                    WrappedHomeCard(
+                        onClick = onNavigateToWrapped,
+                        onDismissed = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
+                    )
+                }
+                item(key = "auvora_home_mix") {
+                    AuvoraHomeMix(database = database) { songs ->
+                        playerConnection?.playQueue(songs, queueTitle = auvoraMixTitle)
                     }
                 }
             },
@@ -405,6 +451,33 @@ fun HomeScreen(
             homeContent()
         }
 
+        // Gradien atas menutupi konten yang di-scroll di balik status bar;
+        // Box tanpa penangkap sentuhan, jadi ketukan tetap sampai ke daftar.
+        if (statusBarScrimAlpha > 0f) {
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .height(statusBarHeight + 12.dp)
+                        .graphicsLayer { alpha = statusBarScrimAlpha }
+                        .background(
+                            Brush.verticalGradient(
+                                colors =
+                                    listOf(
+                                        MaterialTheme.colorScheme.background,
+                                        MaterialTheme.colorScheme.background.copy(alpha = 0f),
+                                    ),
+                            ),
+                        ),
+            )
+        }
+
+        // Dua tombol aksi Beranda (kenali musik + shuffle) berupa lingkaran
+        // kaca gelap senada nav pil dan mini player — bukan FAB biru solid —
+        // supaya tidak menutupi kartu konten di tepi kanan.
+        val liquidGlass = isLiquidGlass()
+        val glassColors = rememberLiquidGlassColors()
         if (!isTv) {
             AnimatedVisibility(
                 visible = (LocalIsTv.current || showFloatingActions),
@@ -412,7 +485,7 @@ fun HomeScreen(
                 exit = fadeOut() + slideOutVertically { it / 2 },
                 modifier =
                     Modifier
-                        .align(Alignment.BottomEnd)
+                        .align(Alignment.BottomStart)
                         .padding(
                             bottom = floatingActionsBottomInset.value,
                         ),
@@ -422,25 +495,37 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    SmallFloatingActionButton(
+                    Surface(
                         onClick = onNavigateToRecognition,
-                        shape = RoundedCornerShape(8.dp),
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(HomeFloatingActionSize),
+                        shape = CircleShape,
+                        color = if (liquidGlass) glassColors.surface else MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        shadowElevation = 2.dp,
+                        border = if (liquidGlass) liquidGlassBorder(glassColors) else null,
                     ) {
-                        Icon(
-                            imageVector = AuvoraIcons.Outlined.AudioCapture,
-                            contentDescription = stringResource(Res.string.recognize_music),
-                        )
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                            Icon(
+                                imageVector = AuvoraIcons.Outlined.AudioCapture,
+                                contentDescription = stringResource(Res.string.recognize_music),
+                            )
+                        }
                     }
-                    FloatingActionButton(
+                    Surface(
                         onClick = ::shuffleHomeContent,
-                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.size(HomeFloatingActionSize),
+                        shape = CircleShape,
+                        color = if (liquidGlass) glassColors.surface else MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        shadowElevation = 2.dp,
+                        border = if (liquidGlass) liquidGlassBorder(glassColors) else null,
                     ) {
-                        Icon(
-                            imageVector = AuvoraIcons.Rounded.Shuffle,
-                            contentDescription = stringResource(Res.string.shuffle),
-                        )
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                            Icon(
+                                imageVector = AuvoraIcons.Rounded.Shuffle,
+                                contentDescription = stringResource(Res.string.shuffle),
+                            )
+                        }
                     }
                 }
             }

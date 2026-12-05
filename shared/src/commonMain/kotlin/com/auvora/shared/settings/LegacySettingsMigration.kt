@@ -371,16 +371,15 @@ internal fun migrateLegacySettings(settings: KmpSettings) {
     }
     migrateLegacyBooleanEnum(settings, "squigglySlider", "sliderStyle", SliderStyle.SQUIGGLY.ordinal, SliderStyle.DEFAULT.ordinal)
     migrateLegacyBooleanEnum(settings, "useNewPlayerDesign", "playerType", PlayerType.MODERN.ordinal, PlayerType.VINTAGE.ordinal)
-    migrateLegacyBooleanEnum(
-        settings,
-        "useNewMiniPlayerDesign",
-        "miniPlayerType",
-        MiniPlayerType.MODERN.ordinal,
-        MiniPlayerType.VINTAGE.ordinal,
-    )
-    if (settings.readBooleanOrNull("pureBlackMiniPlayer") == true &&
-        settings.readIntOrNull("miniPlayerType") == MiniPlayerType.VINTAGE.ordinal
-    ) {
+    // Mini player hanya punya satu mode (kapsul/Expressive): kunci boolean
+    // lama dibuang dan nilai tersimpan apa pun dinormalisasi ke sana.
+    if (settings.hasKey("useNewMiniPlayerDesign")) {
+        if (!isValidCurrent(settings, "miniPlayerType")) {
+            settings.putInt("miniPlayerType", MiniPlayerType.EXPRESSIVE.ordinal)
+        }
+        settings.remove("useNewMiniPlayerDesign")
+    }
+    if (settings.readBooleanOrNull("pureBlackMiniPlayer") == true) {
         settings.putString("miniPlayerBackgroundStyle", "SOLID_BLACK")
     }
     settings.remove("pureBlackMiniPlayer")

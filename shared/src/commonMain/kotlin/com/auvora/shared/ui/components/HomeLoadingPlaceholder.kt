@@ -39,7 +39,6 @@ import com.auvora.shared.constants.GridThumbnailHeight
 import com.auvora.shared.constants.GridTileSpacing
 import com.auvora.shared.constants.ThumbnailCornerRadius
 import com.auvora.shared.constants.currentGridThumbnailHeight
-import com.auvora.shared.constants.speedDialLayout
 import com.auvora.shared.constants.thumbnailHeight
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.loading
@@ -74,10 +73,9 @@ fun HomeLoadingPlaceholder(
         val tile = currentGridThumbnailHeight()
         val tileShape = RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp))
         val availableWidth = maxWidth.coerceAtMost(ContentMaxWidth) - horizontalPadding * 2
-        val speedDial = speedDialLayout(availableWidth, Settings.shared.gridItemSize)
         val landscapeTile = (if (isWide) 170.dp else 136.dp) * (Settings.shared.gridItemSize.thumbnailHeight / GridThumbnailHeight)
-        val speedDialColumns = if (isLandscape) (availableWidth / (landscapeTile + GridTileSpacing)).toInt() + 1 else speedDial.columns
-        val speedDialRows = if (isLandscape) 3 else speedDial.rows
+        val speedDialColumns = if (isLandscape) (availableWidth / (landscapeTile + GridTileSpacing)).toInt() + 1 else 2
+        val speedDialRows = 3
         val carouselCount = ((maxWidth - horizontalPadding) / (tile + 12.dp)).toInt().coerceAtLeast(2) + 1
         Column(
             modifier =
@@ -110,7 +108,8 @@ fun HomeLoadingPlaceholder(
             }
 
             Column(Modifier.padding(horizontal = horizontalPadding).padding(bottom = if (isWide) 24.dp else 16.dp).clipToBounds()) {
-                ShelfTitlePlaceholder(isWide)
+                // Quick-pick ala Auvalys: kartu horizontal 2 kolom tanpa judul
+                // seksi — skeleton-nya kartu 64dp, bukan tile persegi.
                 repeat(speedDialRows) { row ->
                     Row(
                         modifier =
@@ -122,7 +121,7 @@ fun HomeLoadingPlaceholder(
                     ) {
                         repeat(speedDialColumns) {
                             SkeletonBlock(
-                                if (isLandscape) Modifier.size(landscapeTile) else Modifier.weight(1f).aspectRatio(1f),
+                                if (isLandscape) Modifier.size(landscapeTile) else Modifier.weight(1f).height(64.dp),
                                 tileShape,
                             )
                         }

@@ -10,10 +10,12 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -24,21 +26,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ButtonGroup
-import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SplitButtonDefaults
@@ -46,7 +48,6 @@ import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
@@ -64,6 +65,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -72,8 +74,12 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -89,10 +95,13 @@ import com.auvora.shared.constants.currentGridCells
 import com.auvora.shared.constants.gridTileColumns
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.display_density
+import com.auvora.shared.generated.resources.filter_all
 import com.auvora.shared.generated.resources.filter_downloaded
 import com.auvora.shared.generated.resources.filter_library
+import com.auvora.shared.generated.resources.library
 import com.auvora.shared.generated.resources.library_albums_liked_empty
 import com.auvora.shared.generated.resources.library_load_failed
+import com.auvora.shared.generated.resources.library_tab
 import com.auvora.shared.generated.resources.liked
 import com.auvora.shared.generated.resources.playlist_direction_ascending
 import com.auvora.shared.generated.resources.playlist_direction_descending
@@ -152,8 +161,6 @@ import com.auvora.shared.ui.navigation.LocalRootContentActive
 import com.auvora.shared.ui.navigation.LocalUseDesktopUi
 import com.auvora.shared.ui.navigation.blockInput
 import com.auvora.shared.ui.navigation.widthBreakpoint
-import com.auvora.shared.ui.player.staticConnectedLeadingButtonShapes
-import com.auvora.shared.ui.player.staticConnectedTrailingButtonShapes
 import com.auvora.shared.ui.tv.tvFocusHighlight
 import com.auvora.shared.ui.utils.DragScrollableGrid
 import com.auvora.shared.ui.utils.desktopArrowScroll
@@ -506,6 +513,17 @@ fun LibraryContent(
                         horizontalArrangement = Arrangement.spacedBy(layout.horizontalGap),
                         verticalArrangement = Arrangement.spacedBy(layout.verticalGap),
                     ) {
+                        // Judul besar seperti referensi Auvalys (dan pola
+                        // yang sama dengan tab Kamu): tanpa top bar.
+                        item(key = "library_title", contentType = "title", span = { GridItemSpan(maxLineSpan) }) {
+                            Text(
+                                text = stringResource(Res.string.library_tab),
+                                style = MaterialTheme.typography.headlineLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.fillMaxWidth().semantics { heading() }.padding(top = 4.dp),
+                            )
+                        }
                         item(key = "library_header", contentType = "header", span = { GridItemSpan(maxLineSpan) }) {
                             LibraryHeader(
                                 text = text,
@@ -542,31 +560,10 @@ fun LibraryContent(
                                 }
                             }
                         }
-                        items(
-                            count = searchedAutoPlaylists.size,
-                            key = { "auto_${searchedAutoPlaylists[it].type}" },
-                            contentType = { "auto_playlist" },
-                            span = { GridItemSpan(if (isGridView) 1 else maxLineSpan) },
-                        ) { index ->
-                            val playlist = searchedAutoPlaylists[index]
-                            Box(Modifier.animateItem()) {
-                                AuvoraStaggerItem(index) {
-                                    itemContainer(
-                                        HiddenLibraryItem(
-                                            HiddenLibraryItemType.AUTO,
-                                            playlist.type,
-                                            playlist.title,
-                                            subtitle = playlist.subtitle,
-                                        ),
-                                        null,
-                                        isGridView,
-                                        { onAutoPlaylistClick(playlist.type) },
-                                    ) {
-                                        AutoPlaylistItem(playlist, isGridView, sharedArtwork("auto_${playlist.type}"))
-                                    }
-                                }
-                            }
-                        }
+                        // Koleksi otomatis (Disukai, Diunduh, Spotify, ...)
+                        // tidak lagi menjadi tile grid di atas, melainkan
+                        // seksi "Koleksi" berupa baris-baris di bawah grid,
+                        // seperti referensi Auvalys.
                         if (searchedItems.isEmpty() && searchedAutoPlaylists.isEmpty() && !error) {
                             item(key = "library_empty", contentType = "status", span = { GridItemSpan(maxLineSpan) }) {
                                 Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
@@ -666,6 +663,15 @@ fun LibraryContent(
                                 }
                             }
                         }
+                        if (searchedAutoPlaylists.isNotEmpty()) {
+                            item(key = "library_collections", contentType = "collections", span = { GridItemSpan(maxLineSpan) }) {
+                                LibraryCollectionsSection(
+                                    playlists = searchedAutoPlaylists,
+                                    onAutoPlaylistClick = onAutoPlaylistClick,
+                                    itemContainer = itemContainer,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -727,13 +733,11 @@ private fun LibraryHeader(
     val sorting = Settings.shared.librarySorting(sortingFilter)
     val ascending = sorting.direction == SortDirection.ASCENDING
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ChipShelf(
-            options = LibraryFilter.entries.filterNot { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts },
-            selectedOption = selectedFilter,
-            onSelectionChange = onFilterChange,
-            label = { text.filterLabels.getValue(it) },
+        LibraryFilterTabs(
+            selectedFilter = selectedFilter,
+            filterLabels = text.filterLabels,
+            onFilterChange = onFilterChange,
             modifier = Modifier.padding(top = 1.dp),
-            contentPadding = PaddingValues(horizontal = 2.dp),
         )
         if (selectedFilter == LibraryFilter.ALBUMS) {
             ChipShelf(
@@ -854,29 +858,18 @@ private fun LibraryHeader(
                         },
                     )
                 }
-                FilledTonalIconButton(
+                // Ikon polos seperti referensi Auvalys (bukan tombol tonal
+                // berisi): kaca pembesar dan ikon tampilan di kanan baris.
+                IconButton(
                     onClick = onSearchToggle,
                     modifier = Modifier.size(40.dp).tvFocusHighlight(CircleShape),
-                    colors =
-                        IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor =
-                                if (isSearchOpen) {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.secondaryContainer
-                                },
-                            contentColor =
-                                if (isSearchOpen) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSecondaryContainer
-                                },
-                        ),
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
                         if (isSearchOpen) AuvoraIcons.Default.Close else AuvoraIcons.Default.Search,
                         contentDescription = text.search,
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(24.dp),
                     )
                 }
             }
@@ -900,41 +893,93 @@ private fun LibraryHeader(
                     )
                 }
             }
-            ButtonGroup(
-                overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
-                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            // Satu ikon tampilan seperti referensi Auvalys: ikon
+            // menunjukkan tampilan aktif, ketukan menggantinya.
+            IconButton(
+                onClick = { onGridViewChange(!isGridView) },
+                modifier = Modifier.size(40.dp).tvFocusHighlight(CircleShape),
+                shapes = IconButtonDefaults.shapes(),
             ) {
-                listOf(false, true).forEachIndexed { index, grid ->
-                    val icon = if (grid) AuvoraIcons.Default.GridView else AuvoraIcons.AutoMirrored.Outlined.List
-                    val label = if (grid) text.grid else text.list
-                    customItem(
-                        buttonGroupContent = {
-                            val interactionSource = remember { MutableInteractionSource() }
-                            val shapes = if (index == 0) staticConnectedLeadingButtonShapes() else staticConnectedTrailingButtonShapes()
-                            ToggleButton(
-                                checked = isGridView == grid,
-                                interactionSource = interactionSource,
-                                onCheckedChange = { onGridViewChange(grid) },
-                                modifier = Modifier.size(40.dp).animateWidth(interactionSource, 12.dp).tvFocusHighlight(shapes.shape),
-                                shapes = shapes,
-                                contentPadding = PaddingValues(0.dp),
-                            ) {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    Icon(icon, contentDescription = label, modifier = Modifier.size(20.dp))
-                                }
-                            }
-                        },
-                        menuContent = {
-                            DropdownMenuItem(
-                                leadingIcon = { Icon(icon, contentDescription = null) },
-                                text = { Text(label) },
-                                onClick = { onGridViewChange(grid) },
-                            )
-                        },
-                    )
-                }
+                Icon(
+                    if (isGridView) AuvoraIcons.Default.GridView else AuvoraIcons.AutoMirrored.Outlined.List,
+                    contentDescription = if (isGridView) text.grid else text.list,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(24.dp),
+                )
             }
         }
+    }
+}
+
+/**
+ * Tab filter teks dengan garis bawah pada tab terpilih, seperti tab
+ * Semua/Playlist/Lagu/Album/Artis/Podcast di referensi Auvalys —
+ * bukan chip pil. Urutan tab mengikuti referensi.
+ */
+@Composable
+private fun LibraryFilterTabs(
+    selectedFilter: LibraryFilter?,
+    filterLabels: Map<LibraryFilter, String>,
+    onFilterChange: (LibraryFilter?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scrollState = rememberScrollState()
+    val filters =
+        listOf(
+            LibraryFilter.PLAYLISTS,
+            LibraryFilter.TRACKS,
+            LibraryFilter.ALBUMS,
+            LibraryFilter.ARTISTS,
+            LibraryFilter.PODCASTS,
+        ).filterNot { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts }
+    Row(
+        modifier = modifier.fillMaxWidth().horizontalScroll(scrollState),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LibraryFilterTab(
+            label = stringResource(Res.string.filter_all),
+            selected = selectedFilter == null,
+            onClick = { onFilterChange(null) },
+        )
+        filters.forEach { filter ->
+            LibraryFilterTab(
+                label = filterLabels.getValue(filter),
+                selected = selectedFilter == filter,
+                onClick = { onFilterChange(if (selectedFilter == filter) null else filter) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun LibraryFilterTab(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics { this.selected = selected }
+                .padding(horizontal = 2.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+        Box(
+            Modifier
+                .size(width = 28.dp, height = 3.dp)
+                .clip(RoundedCornerShape(50))
+                .background(if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent),
+        )
     }
 }
 
@@ -963,46 +1008,99 @@ private fun LibrarySortType.isAvailableFor(filter: LibraryFilter?): Boolean =
         }
     }
 
+/**
+ * Urutan baris Koleksi seperti referensi Auvalys. "Di ponsel" tidak ada
+ * karena aplikasi tidak punya koleksi lagu ponsel tersendiri.
+ */
+private val collectionRowOrder = listOf("spotify", "liked", "downloaded", "cached", "top100", "uploaded")
+
+/**
+ * Seksi "Koleksi" di bawah grid pustaka: baris-baris berikon dengan
+ * chevron, seperti referensi Auvalys. Baris tetap dibungkus
+ * [itemContainer] supaya menu sembunyikan (tekan lama) tetap ada.
+ */
 @Composable
-private fun AutoPlaylistItem(
-    playlist: LibraryAutoPlaylist,
-    isGridView: Boolean,
-    artworkModifier: Modifier,
+private fun LibraryCollectionsSection(
+    playlists: List<LibraryAutoPlaylist>,
+    onAutoPlaylistClick: (String) -> Unit,
+    itemContainer: @Composable (HiddenLibraryItem, YTItem?, Boolean, () -> Unit, @Composable () -> Unit) -> Unit,
 ) {
-    if (isGridView) {
-        Box(Modifier.fillMaxWidth()) {
-            GridCard(
-                cover = libraryCover(playlist.type).takeIf { Settings.shared.collectionCovers[playlist.type] == null },
-                title = playlist.title,
-                subtitle = playlist.subtitle,
-                thumbnail = Settings.shared.collectionCovers[playlist.type],
-                icon = playlist.icon,
-                artworkModifier = artworkModifier,
-            )
-            playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.TopEnd).padding(8.dp)) }
+    val ordered =
+        remember(playlists) {
+            playlists.sortedBy { playlist ->
+                collectionRowOrder.indexOf(playlist.type).takeIf { it >= 0 } ?: Int.MAX_VALUE
+            }
         }
-    } else {
-        Box(Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) {
-                    ListCard(
-                        cover = libraryCover(playlist.type).takeIf { Settings.shared.collectionCovers[playlist.type] == null },
-                        title = playlist.title,
-                        subtitle = playlist.subtitle,
-                        thumbnail = Settings.shared.collectionCovers[playlist.type],
-                        icon = playlist.icon,
-                        artworkModifier = artworkModifier,
-                    )
-                }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = stringResource(Res.string.library),
+            style = MaterialTheme.typography.headlineMediumEmphasized,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.fillMaxWidth().padding(start = 2.dp, top = 16.dp, bottom = 8.dp),
+        )
+        ordered.forEach { playlist ->
+            itemContainer(
+                HiddenLibraryItem(
+                    HiddenLibraryItemType.AUTO,
+                    playlist.type,
+                    playlist.title,
+                    subtitle = playlist.subtitle,
+                ),
+                null,
+                true,
+                { onAutoPlaylistClick(playlist.type) },
+            ) {
+                CollectionRow(playlist)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CollectionRow(playlist: LibraryAutoPlaylist) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 4.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        if (playlist.type == "spotify") {
+            // Logo Spotify tidak ada sebagai vektor di aplikasi; dipakai
+            // pola yang sama dengan kartu akun Spotify di Kamu: not balok
+            // hijau di dalam lingkaran hijau muda.
+            Box(
+                Modifier.size(40.dp).clip(CircleShape).background(Color(0xFF1DB954).copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center,
+            ) {
                 Icon(
-                    imageVector = AuvoraIcons.Outlined.ChevronRight,
+                    AuvoraIcons.Outlined.MusicNote,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
+                    tint = Color(0xFF1DB954),
+                    modifier = Modifier.size(24.dp),
                 )
             }
-            playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.CenterEnd).padding(end = 32.dp)) }
+        } else {
+            Icon(
+                playlist.icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(26.dp),
+            )
         }
+        Text(
+            text = playlist.title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        playlist.badge?.let { AutoPlaylistBadge(it, Modifier) }
+        Icon(
+            AuvoraIcons.Outlined.ChevronRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp),
+        )
     }
 }
 

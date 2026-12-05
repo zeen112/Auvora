@@ -118,26 +118,32 @@ import com.auvora.shared.generated.resources.genre_kpop
 import com.auvora.shared.generated.resources.genre_pop
 import com.auvora.shared.generated.resources.genre_rock
 import com.auvora.shared.generated.resources.genre_sad
+import com.auvora.shared.generated.resources.genre_sleep
 import com.auvora.shared.generated.resources.loading
+import com.auvora.shared.generated.resources.mood_and_genres
 import com.auvora.shared.generated.resources.more_options
 import com.auvora.shared.generated.resources.new_releases
 import com.auvora.shared.generated.resources.playlist
-import com.auvora.shared.generated.resources.recently_played
 import com.auvora.shared.generated.resources.retry
 import com.auvora.shared.generated.resources.saved
+import com.auvora.shared.generated.resources.search_explore
 import com.auvora.shared.generated.resources.search_explore_all
+import com.auvora.shared.generated.resources.search_explore_charts
+import com.auvora.shared.generated.resources.search_explore_new_releases
 import com.auvora.shared.generated.resources.search_favorite_artists
 import com.auvora.shared.generated.resources.search_load_more_failed
 import com.auvora.shared.generated.resources.search_local_unavailable
 import com.auvora.shared.generated.resources.search_most_played
 import com.auvora.shared.generated.resources.search_on_phone_empty
 import com.auvora.shared.generated.resources.search_online_failed
+import com.auvora.shared.generated.resources.search_recently_played
 import com.auvora.shared.generated.resources.song_type
 import com.auvora.shared.generated.resources.track
 import com.auvora.shared.generated.resources.youtube_request_failed
 import com.auvora.shared.model.AlbumItem
 import com.auvora.shared.model.ArtistItem
 import com.auvora.shared.model.ArtistTiny
+import com.auvora.shared.model.BrowseItem
 import com.auvora.shared.model.EpisodeItem
 import com.auvora.shared.model.PlaylistItem
 import com.auvora.shared.model.PodcastItem
@@ -446,7 +452,7 @@ private fun SearchEmptyState(
     var confirmClearRecent by remember { mutableStateOf(false) }
 
     // Seksi berbasis riwayat lokal: dimuat langsung dari database seperti
-    // AuvoraHomeHeader (streak + Mix) — tanpa mengubah viewmodel. Bila
+    // AuvoraHomeStreak/AuvoraHomeMix — tanpa mengubah viewmodel. Bila
     // database null, seksi-seksi ini disembunyikan (bukan data karangan).
     var stats by remember { mutableStateOf<HistoryStatisticsSnapshot?>(null) }
     LaunchedEffect(database) {
@@ -648,7 +654,7 @@ private fun SearchEmptyState(
             item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
-                        SectionHeader(title = stringResource(Res.string.recently_played), isWide = isWide)
+                        SectionHeader(title = stringResource(Res.string.search_recently_played), isWide = isWide)
                         val recentState = rememberLazyListState()
                         val recentFling = rememberGalleryFlingBehavior()
                         LazyRow(
@@ -732,7 +738,7 @@ private fun SearchEmptyState(
                                 Column(
                                     Modifier
                                         .width(cardSize)
-                                        .clip(artistArtworkShape(artist.id.orEmpty()))
+                                        .clip(CircleShape)
                                         .clickable {
                                             val id = artist.id
                                             if (!id.isNullOrBlank()) {
@@ -748,7 +754,7 @@ private fun SearchEmptyState(
                                         modifier =
                                             Modifier
                                                 .size(cardSize)
-                                                .clip(artistArtworkShape(artist.id.orEmpty()))
+                                                .clip(CircleShape)
                                                 .background(MaterialTheme.colorScheme.secondaryContainer),
                                         contentAlignment = Alignment.Center,
                                     ) {
@@ -769,6 +775,57 @@ private fun SearchEmptyState(
                                         textAlign = TextAlign.Center,
                                     )
                                 }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Jelajahi: tiga kartu besar seperti referensi Auvalys. Masing-masing
+        // membuka halaman browse YTM nyata (bukan pajangan): mood & genre,
+        // tangga lagu, dan rilis baru.
+        item {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
+                    SectionHeader(title = stringResource(Res.string.search_explore), isWide = isWide)
+                    val exploreCards =
+                        listOf(
+                            stringResource(Res.string.mood_and_genres) to
+                                BrowseItem(
+                                    id = "FEmusic_moods_and_genres",
+                                    title = stringResource(Res.string.mood_and_genres),
+                                ),
+                            stringResource(Res.string.search_explore_charts) to
+                                BrowseItem(
+                                    id = "FEmusic_charts",
+                                    title = stringResource(Res.string.search_explore_charts),
+                                ),
+                            stringResource(Res.string.search_explore_new_releases) to
+                                BrowseItem(
+                                    id = "FEmusic_new_releases",
+                                    title = stringResource(Res.string.search_explore_new_releases),
+                                ),
+                        )
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        exploreCards.chunked(2).forEach { row ->
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                row.forEach { (label, destination) ->
+                                    GenreCard(
+                                        title = label,
+                                        onClick = { onRecentItemClick(destination) },
+                                        shape = AuvoraShapes.tile,
+                                        modifier = Modifier.weight(1f),
+                                        large = true,
+                                    )
+                                }
+                                if (row.size < 2) Spacer(Modifier.weight(1f))
                             }
                         }
                     }
@@ -828,6 +885,7 @@ private fun SearchEmptyState(
                             stringResource(Res.string.genre_jazz),
                             stringResource(Res.string.genre_koplo),
                             stringResource(Res.string.genre_focus),
+                            stringResource(Res.string.genre_sleep),
                         )
                     Column(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -844,6 +902,7 @@ private fun SearchEmptyState(
                                         onClick = { onHistoryItemClick(label) },
                                         shape = AuvoraShapes.tile,
                                         modifier = Modifier.weight(1f),
+                                        large = true,
                                     )
                                 }
                                 if (row.size < 2) Spacer(Modifier.weight(1f))
@@ -1064,7 +1123,7 @@ private fun RecentSectionTitle(
         Text(
             text = title,
             style = MaterialTheme.typography.headlineMediumEmphasized,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
         if (clearing) {
@@ -2641,7 +2700,7 @@ private fun SectionHeader(
         Text(
             text = title,
             style = titleStyle,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )
     }

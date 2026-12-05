@@ -117,19 +117,32 @@ private suspend fun loadAuvoraMix(
 }
 
 /**
- * Streak card + Auvora Mix shelf for the top of Home. [onRecognizeClick] is
- * null on platforms without a recognition screen, and the microphone button
- * is hidden then.
+ * Sapaan Beranda mengikuti jam sistem — judul besar tebal di puncak Beranda,
+ * konten pertama sebelum quick-pick (referensi Auvalys: tanpa bar atas).
  */
 @Composable
-fun AuvoraHomeHeader(
+fun AuvoraHomeGreeting(modifier: Modifier = Modifier) {
+    Text(
+        stringResource(homeGreetingResource()),
+        style = MaterialTheme.typography.headlineLarge,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
+    )
+}
+
+/**
+ * Kartu streak "hari ini" untuk zona setelah quick-pick. Streak dihitung dari
+ * riwayat yang sudah tersimpan; kartu hanya tampil bila setting "Streak di
+ * Beranda" aktif — streak tetap dihitung dan tetap tampil di Statistik.
+ */
+@Composable
+fun AuvoraHomeStreak(
     database: MusicDatabase,
-    onPlayMix: (List<SongItem>) -> Unit,
     onRecognizeClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     var streak by remember { mutableStateOf<AuvoraStreakState?>(null) }
-    var mix by remember { mutableStateOf<List<SongItem>>(emptyList()) }
     LaunchedEffect(database) {
         database.historyChanges().collectLatest {
             val today =
@@ -138,28 +151,39 @@ fun AuvoraHomeHeader(
                     .toLocalDateTime(TimeZone.currentSystemDefault())
                     .date
             streak = database.auvoraStreak(today)
+        }
+    }
+    if (Settings.shared.showStreakOnHome) {
+        streak?.let { AuvoraStreakCard(it, onRecognizeClick, modifier.padding(horizontal = 16.dp)) }
+    }
+}
+
+/**
+ * Rak Auvora Mix untuk zona setelah quick-pick: lagu yang paling sering
+ * didengar 30 hari terakhir, diacak stabil per hari. Hanya tampil bila ada
+ * riwayat yang cukup.
+ */
+@Composable
+fun AuvoraHomeMix(
+    database: MusicDatabase,
+    onPlayMix: (List<SongItem>) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var mix by remember { mutableStateOf<List<SongItem>>(emptyList()) }
+    LaunchedEffect(database) {
+        database.historyChanges().collectLatest {
+            val today =
+                Clock.System
+                    .now()
+                    .toLocalDateTime(TimeZone.currentSystemDefault())
+                    .date
             mix = loadAuvoraMix(database, today)
         }
     }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        // Sapaan mengikuti jam sistem — judul besar tebal di puncak Beranda.
-        Text(
-            stringResource(homeGreetingResource()),
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        )
-        // Kartu streak hanya tampil bila setting "Streak di Beranda" aktif;
-        // streak tetap dihitung dari riwayat dan tetap tampil di Statistik.
-        if (Settings.shared.showStreakOnHome) {
-            streak?.let { AuvoraStreakCard(it, onRecognizeClick, Modifier.padding(horizontal = 16.dp)) }
-        }
-        if (mix.isNotEmpty()) {
-            AuvoraMixShelf(mix) { songs ->
-                applyAutomixCrossfade()
-                onPlayMix(songs)
-            }
+    if (mix.isNotEmpty()) {
+        AuvoraMixShelf(mix, modifier) { songs ->
+            applyAutomixCrossfade()
+            onPlayMix(songs)
         }
     }
 }
@@ -296,11 +320,12 @@ internal fun AuvoraStreakCard(
 @Composable
 private fun AuvoraMixShelf(
     mix: List<SongItem>,
+    modifier: Modifier = Modifier,
     onPlayMix: (List<SongItem>) -> Unit,
 ) {
     val glass = rememberLiquidGlassColors()
     val liquidGlass = isLiquidGlass()
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,

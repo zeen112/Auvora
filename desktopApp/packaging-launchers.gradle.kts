@@ -52,7 +52,7 @@ StartupWMClass=Auvora
 Comment=Auvora music client
 Categories=AudioVideo;Player;
 Terminal=false
-MimeType=x-scheme-handler/auvora;x-scheme-handler/metrolist-auth;
+MimeType=x-scheme-handler/auvora;x-scheme-handler/auvora-auth;
             """.trimIndent(),
         )
 

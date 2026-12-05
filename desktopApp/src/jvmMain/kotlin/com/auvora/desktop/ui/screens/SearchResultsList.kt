@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.auvora.desktop.state.app.AppState
 import com.auvora.desktop.state.content.ArtistState
+import com.auvora.desktop.state.content.BrowseState
 import com.auvora.desktop.state.content.PlaylistAlbumState
 import com.auvora.desktop.state.content.PodcastState
 import com.auvora.desktop.state.content.SearchState
@@ -38,6 +39,7 @@ import com.auvora.shared.generated.resources.search
 import com.auvora.shared.generated.resources.songs
 import com.auvora.shared.model.AlbumItem
 import com.auvora.shared.model.ArtistItem
+import com.auvora.shared.model.BrowseItem
 import com.auvora.shared.model.EpisodeItem
 import com.auvora.shared.model.PlaylistItem
 import com.auvora.shared.model.PodcastItem
@@ -208,11 +210,21 @@ private fun openSearchItem(
 ) {
     when (item) {
         is SongItem -> PlayerState.playTrack(item, songs.ifEmpty { null })
+
         is EpisodeItem -> PlayerState.playTrack(item.toSongItem())
+
         is PodcastItem -> PodcastState.fetch(item.id)
+
         is AlbumItem -> PlaylistAlbumState.fetchAlbumData(item.id)
+
         is ArtistItem -> ArtistState.fetchArtistData(item)
+
         is PlaylistItem -> PlaylistAlbumState.fetchPlaylistData(item.id, item.thumbnail)
+
+        // Kartu Jelajahi di Cari memakai BrowseItem (mis. FEmusic_charts);
+        // tanpa cabang ini ketukannya mati di desktop.
+        is BrowseItem -> BrowseState.fetchBrowseData(item.id, item.params, item.title)
+
         else -> Unit
     }
 }

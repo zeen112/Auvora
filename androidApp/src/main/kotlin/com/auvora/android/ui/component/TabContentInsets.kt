@@ -14,8 +14,8 @@ val TabTopBarHeight = 64.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun tabContentTopPadding(): Dp =
+fun tabContentTopPadding(includeTopBar: Boolean = true): Dp =
     TopAppBarDefaults.windowInsets
         .exclude(WindowInsets.captionBar)
         .asPaddingValues()
-        .calculateTopPadding() + TabTopBarHeight
+        .calculateTopPadding() + if (includeTopBar) TabTopBarHeight else 0.dp
