@@ -75,9 +75,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
-import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -133,6 +130,8 @@ import com.auvora.shared.generated.resources.copy_logs
 import com.auvora.shared.generated.resources.edit
 import com.auvora.shared.generated.resources.invalid_room_code
 import com.auvora.shared.generated.resources.join_room
+import com.auvora.shared.generated.resources.kamu_create_meetup
+import com.auvora.shared.generated.resources.kamu_join_with_code
 import com.auvora.shared.generated.resources.kick_user
 import com.auvora.shared.generated.resources.listen_together
 import com.auvora.shared.generated.resources.listen_together_add_custom_server
@@ -161,14 +160,12 @@ import com.auvora.shared.generated.resources.listen_together_enter_code_title
 import com.auvora.shared.generated.resources.listen_together_entry_subtitle
 import com.auvora.shared.generated.resources.listen_together_error
 import com.auvora.shared.generated.resources.listen_together_host
-import com.auvora.shared.generated.resources.listen_together_host_action
 import com.auvora.shared.generated.resources.listen_together_host_card_desc
 import com.auvora.shared.generated.resources.listen_together_host_card_title
 import com.auvora.shared.generated.resources.listen_together_how_it_works
 import com.auvora.shared.generated.resources.listen_together_how_it_works_body
 import com.auvora.shared.generated.resources.listen_together_how_it_works_bullets
 import com.auvora.shared.generated.resources.listen_together_invitation_leave_message
-import com.auvora.shared.generated.resources.listen_together_join_tab
 import com.auvora.shared.generated.resources.listen_together_leave
 import com.auvora.shared.generated.resources.listen_together_lobby_code
 import com.auvora.shared.generated.resources.listen_together_log_host_changed
@@ -947,7 +944,7 @@ private fun ListenTogetherCreateJoinScreen(
                     HeroHeader(compact = compact, onIconDoubleTap = onDebugUpload)
                 }
                 item {
-                    HostJoinTabs(
+                    MeetupHeroButtons(
                         joinSelected = joinMode,
                         onSelectHost = { joinMode = false },
                         onSelectJoin = { joinMode = true },
@@ -1286,71 +1283,50 @@ private fun JoinStatusText(
 }
 
 @Composable
-private fun HostJoinTabs(
+private fun MeetupHeroButtons(
     joinSelected: Boolean,
     onSelectHost: () -> Unit,
     onSelectJoin: () -> Unit,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(32.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        ExpressiveTab(
-            text = stringResource(Res.string.listen_together_host_action),
-            selected = !joinSelected,
-            onClick = onSelectHost,
-            modifier = Modifier.weight(1f),
-        )
-        ExpressiveTab(
-            text = stringResource(Res.string.listen_together_join_tab),
-            selected = joinSelected,
-            onClick = onSelectJoin,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun ExpressiveTab(
-    text: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    ToggleButton(
-        checked = selected,
-        onCheckedChange = { onClick() },
-        shapes =
-            ToggleButtonShapes(
-                shape = ToggleButtonDefaults.shape,
-                pressedShape = ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight).pressedShape,
-                checkedShape = ToggleButtonDefaults.shape,
-            ),
-        colors =
-            ToggleButtonDefaults.colors(
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-        modifier =
-            modifier
-                .heightIn(
-                    min = ButtonDefaults.MediumContainerHeight,
-                ).tvFocusHighlight(CircleShape)
-                .clip(ToggleButtonDefaults.shape),
+    // Titik Temu: dua tombol besar di tengah layar — Buat (putih) dan Gabung
+    // (outline) — yang memilih mode host/gabung untuk formulir di bawah.
+    // Keduanya memanggil alur room yang sudah ada (createRoom / joinRoom
+    // lewat ListenTogetherManager); tidak ada sistem room/kode baru.
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = text,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
-            maxLines = 1,
+            text = stringResource(Res.string.listen_together_description),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 16.dp),
         )
+        ExpressiveButton(
+            onClick = onSelectHost,
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = Color.White,
+                    contentColor = Color.Black,
+                ),
+        ) {
+            Text(
+                stringResource(Res.string.kamu_create_meetup),
+                fontWeight = if (!joinSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
+            )
+        }
+        ExpressiveOutlinedButton(
+            onClick = onSelectJoin,
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+        ) {
+            Text(
+                stringResource(Res.string.kamu_join_with_code),
+                fontWeight = if (joinSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
+            )
+        }
     }
 }
 

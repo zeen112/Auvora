@@ -2,7 +2,6 @@ package com.auvora.shared.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -22,6 +21,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.auvora.shared.ui.navigation.AuvoraMotion
 import kotlinx.coroutines.launch
 
 private val SheetBackEasing = CubicBezierEasing(0.1f, 0.1f, 0f, 1f)
@@ -60,7 +60,7 @@ internal fun rememberSheetBackProgress(
         },
     )
     val gesture = back.transitionState as? NavigationEventTransitionState.InProgress
-    val returnSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val returnSpec = AuvoraMotion.swipeBackSpec<Float>()
     LaunchedEffect(gesture, completing) {
         if (!completing) {
             if (gesture != null) {

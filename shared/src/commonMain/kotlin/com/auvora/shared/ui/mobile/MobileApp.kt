@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.absolutePadding
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -41,7 +42,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -117,7 +117,6 @@ import com.auvora.shared.constants.modernMiniPlayerHeight
 import com.auvora.shared.db.MusicDatabase
 import com.auvora.shared.db.isHistoryPlaylistId
 import com.auvora.shared.generated.resources.Res
-import com.auvora.shared.generated.resources.account
 import com.auvora.shared.generated.resources.action_login
 import com.auvora.shared.generated.resources.action_not_now
 import com.auvora.shared.generated.resources.added_songs_to_playlist
@@ -168,6 +167,7 @@ import com.auvora.shared.generated.resources.settings_storage_summary
 import com.auvora.shared.generated.resources.share
 import com.auvora.shared.generated.resources.shuffle
 import com.auvora.shared.generated.resources.subscribed_to_artist
+import com.auvora.shared.generated.resources.you_tab
 import com.auvora.shared.generated.resources.youtube_session_expired_message
 import com.auvora.shared.generated.resources.youtube_session_expired_title
 import com.auvora.shared.listentogether.ListenTogetherManager
@@ -202,7 +202,6 @@ import com.auvora.shared.storage.isAvailableCachedAudio
 import com.auvora.shared.storage.isAvailableDownload
 import com.auvora.shared.ui.TokenLoginScreen
 import com.auvora.shared.ui.YouTubeSyncSnackbar
-import com.auvora.shared.ui.components.AccountPopupDialog
 import com.auvora.shared.ui.components.AlertDialog
 import com.auvora.shared.ui.components.BottomSheet
 import com.auvora.shared.ui.components.COLLAPSED_ANCHOR
@@ -217,7 +216,6 @@ import com.auvora.shared.ui.components.RefreshIndicator
 import com.auvora.shared.ui.components.SongSwipeActions
 import com.auvora.shared.ui.components.SwipeBackLayout
 import com.auvora.shared.ui.components.UnavailableSongSnackbar
-import com.auvora.shared.ui.components.images.AsyncImage
 import com.auvora.shared.ui.components.isLikedAsState
 import com.auvora.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.auvora.shared.ui.components.rememberBottomSheetState
@@ -242,7 +240,6 @@ import com.auvora.shared.ui.navigation.NavigationContentProvider
 import com.auvora.shared.ui.navigation.NavigationDestination
 import com.auvora.shared.ui.navigation.currentAdaptiveLayout
 import com.auvora.shared.ui.navigation.isNavigationBar
-import com.auvora.shared.ui.navigation.navigationPopupSource
 import com.auvora.shared.ui.navigation.rememberNavigationMotion
 import com.auvora.shared.ui.playback.LocalPlaybackController
 import com.auvora.shared.ui.playback.PlaybackController
@@ -254,6 +251,8 @@ import com.auvora.shared.ui.player.collectWhilePlayerActive
 import com.auvora.shared.ui.screens.AboutScreen
 import com.auvora.shared.ui.screens.AuvoraHomeHeader
 import com.auvora.shared.ui.screens.HomeContent
+import com.auvora.shared.ui.screens.KamuScreen
+import com.auvora.shared.ui.screens.ListenTogetherSessionInfo
 import com.auvora.shared.ui.screens.SearchScreen
 import com.auvora.shared.ui.screens.homeContentText
 import com.auvora.shared.ui.screens.pageKey
@@ -278,6 +277,7 @@ import com.auvora.shared.ui.settings.applyIosAppLanguage
 import com.auvora.shared.ui.settings.rememberIosAppIconActions
 import com.auvora.shared.ui.settings.rememberIosFontActions
 import com.auvora.shared.ui.settings.rememberIosLogExportAction
+import com.auvora.shared.ui.theme.AuvoraDimensions
 import com.auvora.shared.ui.theme.AuvoraTheme
 import com.auvora.shared.ui.theme.MdSpacing
 import com.auvora.shared.ui.theme.rememberArtworkSeedColor
@@ -382,7 +382,6 @@ fun MobileApp(
     val clipboard = LocalClipboard.current
     val likedSongsName = stringResource(Res.string.liked_songs)
     val account = remember { MobileAccountWorkflow() }
-    val authManager = account.authManager
     remember(systemCountry, systemLanguage) {
         GlobalYouTube.applyContentRegion(
             contentCountry = Settings.shared.contentCountry,
@@ -425,11 +424,20 @@ fun MobileApp(
     val inListenTogetherRoom by listenTogetherManager.isInRoom.collectAsState()
     val isListenTogetherGuest = inListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST
     val homeListState = rememberLazyListState()
+    // Nav menciut (spek definitif): scroll ke bawah di Beranda menciutkan
+    // pil nav jadi satu tombol bulat dan mengecilkan mini player; scroll
+    // ke atas, ganti tab, atau ketuk tombol bulat mengembalikannya.
+    // Mekanismenya memakai NestedScrollConnection yang sudah ada untuk FAB
+    // Beranda (fabNestedScrollConnection) — tidak ada pelacak scroll baru.
+    var navigationCollapsed by remember { mutableStateOf(false) }
     val visibleTabRoutes =
         buildList {
             if (Settings.shared.showBottomNavHome) add(MobileRoute.Home)
             if (Settings.shared.showBottomNavSearch) add(MobileRoute.Search)
             if (Settings.shared.showBottomNavLibrary) add(MobileRoute.Library)
+            // Tab Kamu selalu ada — jalan masuk akun/login/logout dan ke
+            // Riwayat, Statistik, Dengar Bersama, Kenali musik, Ekualiser.
+            add(MobileRoute.Kamu)
             if (isEmpty()) add(MobileRoute.EasterEgg)
         }
     val defaultTab =
@@ -452,6 +460,10 @@ fun MobileApp(
         }
     val containers = remember { NavigationContainerState() }
     val currentRoute = routeStack.lastOrNull()?.route ?: selectedTab
+    // Ganti tab atau pindah rute mengembalikan nav yang menciut.
+    LaunchedEffect(selectedTab, currentRoute) {
+        navigationCollapsed = false
+    }
     val detailSession by GlobalYouTube.innerTube.sessionFlow.collectAsState()
     val detailStates = remember(scope, detailSession) { MobileDetailStateStore(scope) }
     DisposableEffect(detailStates) { onDispose { detailStates.close() } }
@@ -489,7 +501,6 @@ fun MobileApp(
             if (songs.isNotEmpty()) playbackController.play(songs.first(), songs)
         }
     }
-    var showAccountMenu by remember { mutableStateOf(false) }
 
     var menuItem by remember { mutableStateOf<Pair<YTItem, (() -> Unit)?>?>(null) }
     var menuRemoveLabel by remember { mutableStateOf<String?>(null) }
@@ -794,6 +805,12 @@ fun MobileApp(
                 AuvoraIcons.Filled.LibraryMusic,
             ),
             AdaptiveNavigationItem<MobileRoute>(
+                MobileRoute.Kamu,
+                stringResource(Res.string.you_tab),
+                AuvoraIcons.Outlined.Person,
+                AuvoraIcons.Filled.Person,
+            ),
+            AdaptiveNavigationItem<MobileRoute>(
                 MobileRoute.EasterEgg,
                 stringResource(Res.string.mysterious_fourth_tab),
                 AuvoraIcons.Filled.QuestionMark,
@@ -805,11 +822,21 @@ fun MobileApp(
     var floatingNavBarHeight by remember { mutableStateOf(0.dp) }
     val useFloatingNavBar = Settings.shared.floatingNavBar && adaptiveLayout.navigationSuiteType.isNavigationBar
     val floatingContentInset = if (useFloatingNavBar && routeStack.isEmpty()) floatingNavBarHeight else 0.dp
+    // Nav hanya menciut bila pil mengambang dipakai; dengan nav slim/rail,
+    // mini player tetap penuh.
+    val navigationCollapsedEffective = navigationCollapsed && useFloatingNavBar
+    // Saat menciut, mini player turun ke strip bawah (sejajar tombol bulat
+    // nav) — cukup sisakan inset aman bawah, bukan setinggi pil nav.
+    val collapsedBottomInset = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()
     val miniPlayerHeight =
-        when (Settings.shared.miniPlayerType) {
-            MiniPlayerType.MODERN -> modernMiniPlayerHeight(LocalDensity.current)
-            MiniPlayerType.EXPRESSIVE -> ExpressiveMiniPlayerHeight
-            else -> MiniPlayerHeight
+        if (navigationCollapsedEffective && playerState.currentSong != null) {
+            AuvoraDimensions.MiniPlayerCompactHeight
+        } else {
+            when (Settings.shared.miniPlayerType) {
+                MiniPlayerType.MODERN -> modernMiniPlayerHeight(LocalDensity.current)
+                MiniPlayerType.EXPRESSIVE -> ExpressiveMiniPlayerHeight
+                else -> MiniPlayerHeight
+            }
         }
     var playerSheetSettled by remember { mutableStateOf(false) }
     val playbackState = playerState
@@ -851,7 +878,11 @@ fun MobileApp(
                 onSelect = ::selectTab,
                 navigationVisible = routeStack.isEmpty(),
                 floatingNavigation = useFloatingNavBar,
-                floatingSeparateKey = MobileRoute.Search.takeIf { it in visibleTabRoutes },
+                // Keempat tab duduk dalam satu pil mengambang — Cari tidak
+                // lagi jadi tombol lingkaran terpisah.
+                floatingSeparateKey = null,
+                floatingNavigationCollapsed = navigationCollapsedEffective,
+                onFloatingNavigationCollapsedClick = { navigationCollapsed = false },
                 onFloatingNavigationHeightChanged = { floatingNavBarHeight = it },
                 navigationSuiteType = adaptiveLayout.navigationSuiteType,
                 navigationItemVerticalArrangement = Arrangement.Center,
@@ -927,55 +958,10 @@ fun MobileApp(
                                             )
                                         }
                                     }
-                                    Box {
-                                        IconButton(
-                                            modifier = Modifier.navigationPopupSource(),
-                                            onClick = { showAccountMenu = true },
-                                            shapes = IconButtonDefaults.shapes(),
-                                        ) {
-                                            if (authManager.isLoggedIn && authManager.accountThumbnail.isNotBlank()) {
-                                                AsyncImage(
-                                                    url = authManager.accountThumbnail,
-                                                    modifier = Modifier.size(32.dp).clip(CircleShape),
-                                                    contentDescription = stringResource(Res.string.account),
-                                                )
-                                            } else {
-                                                Icon(
-                                                    AuvoraIcons.Outlined.AccountCircle,
-                                                    contentDescription = stringResource(Res.string.account),
-                                                    modifier = Modifier.size(24.dp),
-                                                )
-                                            }
-                                        }
-                                        if (showAccountMenu) {
-                                            AccountPopupDialog(
-                                                isSignedIn = authManager.isLoggedIn,
-                                                accountName = authManager.accountName,
-                                                accountSubtitle =
-                                                    authManager.accountChannelHandle.ifBlank { authManager.accountEmail },
-                                                accountImageUrl = authManager.accountThumbnail,
-                                                onDismiss = { showAccountMenu = false },
-                                                onSignIn = { open(MobileRoute.Login(isSwitchingChannel = false)) },
-                                                onTokenLogin = { open(MobileRoute.TokenLogin) },
-                                                onSwitchChannel = { open(MobileRoute.Login(isSwitchingChannel = true)) },
-                                                onNavigateToHistory = { open(MobileRoute.History) },
-                                                onNavigateToStatistics = { open(MobileRoute.Statistics) },
-                                                onNavigateToIntegrations = { open(MobileRoute.Integrations) },
-                                                onNavigateToSettings = { open(MobileRoute.Settings()) },
-                                                onLogout = { complete ->
-                                                    scope.launch {
-                                                        account.logout()
-                                                        appRevision++
-                                                        homeViewModel.refresh {}
-                                                        libraryViewModel.refresh()
-                                                        complete()
-                                                    }
-                                                },
-                                                showStatistics = true,
-                                                showIntegrations = true,
-                                            )
-                                        }
-                                    }
+                                    // Ronde 4: avatar akun kanan atas dihapus — jalan ke
+                                    // profil/pengaturan kini tab Profil di nav bawah. Dipertahankan
+                                    // karena situs Auvalys tidak menunjukkan jalan masuk akun lain;
+                                    // tanpa tab ini, login/logout tidak punya jalan masuk.
                                 },
                                 colors =
                                     TopAppBarDefaults.topAppBarColors(
@@ -1009,9 +995,19 @@ fun MobileApp(
                                         } else {
                                             Modifier
                                         },
-                                    ).padding(bottom = floatingContentInset)
+                                    ).padding(bottom = if (navigationCollapsedEffective) collapsedBottomInset else floatingContentInset)
                                     .padding(bottom = if (isModernMiniPlayer) ModernMiniPlayerBottomSpacing else 0.dp)
-                                    .onGloballyPositioned { miniPlayerBounds = it.boundsInRoot() }
+                                    // Nav menciut: sisakan ruang di ujung untuk tombol bulat nav
+                                    // supaya mini player mengecil duduk di sebelahnya.
+                                    .padding(
+                                        end =
+                                            if (navigationCollapsedEffective) {
+                                                AuvoraDimensions.NavigationCollapsedSize +
+                                                    AuvoraDimensions.NavigationCollapsedGap + 16.dp
+                                            } else {
+                                                0.dp
+                                            },
+                                    ).onGloballyPositioned { miniPlayerBounds = it.boundsInRoot() }
                                     .height(miniPlayerHeight),
                             )
                         }
@@ -1069,8 +1065,18 @@ fun MobileApp(
                                             ): Offset {
                                                 if (source == NestedScrollSource.UserInput) {
                                                     when {
-                                                        available.y < -1f -> showFloatingActions = false
-                                                        available.y > 1f -> showFloatingActions = true
+                                                        // Scroll ke bawah: sembunyikan FAB
+                                                        // dan ciutkan pil nav + mini player.
+                                                        available.y < -1f -> {
+                                                            showFloatingActions = false
+                                                            navigationCollapsed = true
+                                                        }
+
+                                                        // Scroll ke atas: kembalikan keduanya.
+                                                        available.y > 1f -> {
+                                                            showFloatingActions = true
+                                                            navigationCollapsed = false
+                                                        }
                                                     }
                                                 }
                                                 return Offset.Zero
@@ -1157,16 +1163,15 @@ fun MobileApp(
                                                             }
                                                         }
                                                     }
-                                                    if (homeState.chips.isNotEmpty()) {
-                                                        item(key = "home_chips") {
-                                                            ChipShelf(
-                                                                options = homeState.chips,
-                                                                selectedOption = homeState.selectedChip,
-                                                                onSelectionChange = homeViewModel::toggleChip,
-                                                                label = { it.title },
-                                                                modifier = Modifier.padding(top = MdSpacing.xs + MdSpacing.xxs),
-                                                            )
-                                                        }
+                                                    // Urutan zona atas Home Auvora: kartu Wrapped
+                                                    // (promo musiman) dulu, lalu zona "hari ini"
+                                                    // (streak + Auvora Mix), dan chip feed paling
+                                                    // akhir — bukan chip di puncak seperti Metrolist.
+                                                    item(key = "wrapped_card") {
+                                                        WrappedHomeCard(
+                                                            onClick = { open(MobileRoute.Wrapped) },
+                                                            onDismissed = { scope.launch { snackbarHostState.showSnackbar(it) } },
+                                                        )
                                                     }
                                                     item(key = "auvora_home_header") {
                                                         AuvoraHomeHeader(
@@ -1177,11 +1182,16 @@ fun MobileApp(
                                                             onRecognizeClick = onNavigateToRecognition,
                                                         )
                                                     }
-                                                    item(key = "wrapped_card") {
-                                                        WrappedHomeCard(
-                                                            onClick = { open(MobileRoute.Wrapped) },
-                                                            onDismissed = { scope.launch { snackbarHostState.showSnackbar(it) } },
-                                                        )
+                                                    if (homeState.chips.isNotEmpty()) {
+                                                        item(key = "home_chips") {
+                                                            ChipShelf(
+                                                                options = homeState.chips,
+                                                                selectedOption = homeState.selectedChip,
+                                                                onSelectionChange = homeViewModel::toggleChip,
+                                                                label = { it.title },
+                                                                modifier = Modifier.padding(top = MdSpacing.xs + MdSpacing.xxs),
+                                                            )
+                                                        }
                                                     }
                                                 },
                                             )
@@ -1303,6 +1313,9 @@ fun MobileApp(
                                     onAlbumPlay = ::playAlbum,
                                     contentPadding = PaddingValues(bottom = playerContentPadding),
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
+                                    // Wiring mode Ponsel + seksi Rilis baru (Subagen B).
+                                    database = database,
+                                    newReleases = homeState.newReleases,
                                 )
                             }
 
@@ -1332,6 +1345,41 @@ fun MobileApp(
                                         text = stringResource(Res.string.mysterious_fourth_tab_description),
                                         textAlign = TextAlign.Center,
                                         modifier = Modifier.padding(32.dp),
+                                    )
+                                }
+                            }
+
+                            MobileRoute.Kamu -> {
+                                val roomState by listenTogetherManager.roomState.collectAsState()
+                                Box(
+                                    modifier = Modifier.fillMaxSize().padding(routePadding),
+                                ) {
+                                    KamuScreen(
+                                        onOpenHistory = { open(MobileRoute.History) },
+                                        onOpenStatistics = { open(MobileRoute.Statistics) },
+                                        onOpenListenTogether = { open(MobileRoute.ListenTogether()) },
+                                        // Platform tanpa layar kenali musik
+                                        // tidak mengisi callback ini; baris
+                                        // Kenali musik jadi no-op di sana.
+                                        onOpenRecognition = { onNavigateToRecognition?.invoke() },
+                                        onOpenEqualizer = { open(MobileRoute.Settings(initialPage = SettingsPageId.EQUALIZER)) },
+                                        // Pengelolaan akun YouTube tinggal di
+                                        // Pengaturan (dulu tab Profil).
+                                        onManageYouTube = { open(MobileRoute.Settings()) },
+                                        // Pengelolaan layanan terhubung
+                                        // (termasuk Spotify) di Integrasi.
+                                        onManageSpotify = { open(MobileRoute.Integrations) },
+                                        listenTogetherSession =
+                                            if (inListenTogetherRoom) {
+                                                ListenTogetherSessionInfo(
+                                                    roomCode = roomState?.roomCode,
+                                                    isHost = listenTogetherRole == ListenTogetherRoomRole.HOST,
+                                                    participantCount = roomState?.users?.count { it.isConnected } ?: 0,
+                                                    trackTitle = roomState?.currentTrack?.title,
+                                                )
+                                            } else {
+                                                null
+                                            },
                                     )
                                 }
                             }
@@ -2231,6 +2279,7 @@ fun MobileApp(
                                         canSkipNext = !isListenTogetherGuest && playbackController.canSkipNext,
                                         canSkipPrevious = !isListenTogetherGuest && playbackController.canSkipPrevious,
                                         playbackEnabled = !isListenTogetherGuest,
+                                        compact = navigationCollapsedEffective,
                                         error =
                                             playbackState.error?.let {
                                                 stringResource(

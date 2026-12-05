@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import com.auvora.shared.ui.navigation.AuvoraMotion
 import com.auvora.shared.ui.navigation.NavigationBackHandler
 import com.auvora.shared.ui.player.LocalPlayerArtworkHandoff
 import com.auvora.shared.ui.player.PlayerArtworkHandoff
@@ -215,8 +216,7 @@ fun BottomSheet(
     val container = remember(morphCollapsedContainer) { if (morphCollapsedContainer) PlayerSheetContainerState() else null }
     val artworkHandoff = remember(morphCollapsedContainer) { if (morphCollapsedContainer) PlayerArtworkHandoff() else null }
     val outlineCache = remember { PlayerSheetOutlineCache() }
-    val motionScheme = MaterialTheme.motionScheme
-    val motion = remember(motionScheme) { PlayerSheetMotion(motionScheme) }
+    val motion = remember { PlayerSheetMotion() }
     val expandedColor =
         if (isLiquidGlass()) {
             rememberLiquidGlassColors().surfaceStrong
@@ -238,7 +238,7 @@ fun BottomSheet(
     val backProgress =
         if (predictiveBack) {
             rememberSheetBackProgress(enabled = backHandlerEnabled && handlesBack) {
-                state.collapse(motionScheme.defaultSpatialSpec()).join()
+                state.collapse(AuvoraMotion.sheetSpec<Dp>()).join()
             }
         } else {
             null
@@ -791,7 +791,7 @@ fun rememberBottomSheetState(
             }
         }
     val currentDensity by rememberUpdatedState(density)
-    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Dp>()
+    val spatialSpec = AuvoraMotion.spatialSpec<Dp>()
     val state =
         remember(coroutineScope, spatialSpec, isDismissible) {
             BottomSheetState(

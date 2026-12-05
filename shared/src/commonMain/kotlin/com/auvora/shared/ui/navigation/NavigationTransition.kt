@@ -58,9 +58,15 @@ class NavigationMotion internal constructor(
     internal val spatialSpec = AuvoraMotion.spatialSpec<Float>()
 
     val popupEnter: EnterTransition
-        get() = if (enabled) fadeIn(effectsSpec) + scaleIn(spatialSpec, initialScale = 0.8f) else EnterTransition.None
+        get() = if (enabled) AuvoraMotion.dialogEnter() else EnterTransition.None
     val popupExit: ExitTransition
-        get() = if (enabled) fadeOut(effectsSpec) else ExitTransition.None
+        get() = if (enabled) AuvoraMotion.dialogExit() else ExitTransition.None
+
+    /** Bottom sheets glide up from a third of their height while fading in. */
+    val sheetEnter: EnterTransition
+        get() = if (enabled) AuvoraMotion.sheetEnter() else EnterTransition.None
+    val sheetExit: ExitTransition
+        get() = if (enabled) AuvoraMotion.sheetExit() else ExitTransition.None
 
     fun transition(
         pattern: NavigationPattern = NavigationPattern.Default,

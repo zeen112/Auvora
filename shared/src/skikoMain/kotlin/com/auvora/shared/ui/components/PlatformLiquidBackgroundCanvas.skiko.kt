@@ -113,7 +113,6 @@ private class LiquidBlurCache(
     private val w = width.toFloat()
     private val h = height.toFloat()
     private val maxDim = (max(w, h) * 1.3f).roundToInt().toFloat()
-    private val pivot = maxDim / 2f
     private val offsetX = -(maxDim - w) / 2f
     private val offsetY = -(maxDim - h) / 2f
 
@@ -156,17 +155,15 @@ private class LiquidBlurCache(
         val canvas = surface.canvas
         canvas.clear(0)
 
-        val curRotM = -360f * (rotationTimeMs % 130_000L) / 130_000f
-        val curRotN = 360f * (rotationTimeMs % 90_000L) / 90_000f
-        val curRotO = 360f * (rotationTimeMs % 70_000L) / 70_000f
-
+        // Ronde 2: latar statis — rotationTimeMs selalu 0 dari pemanggil,
+        // jadi tidak ada lagi tiga lapis artwork yang berputar.
         val layerCount = canvas.saveLayer(null, blurPaint)
 
         if (previousImage != null && crossfadeAlpha < 1f) {
-            drawLayers(canvas, previousImage, 1f - crossfadeAlpha, curRotM, curRotN, curRotO)
+            drawLayers(canvas, previousImage, 1f - crossfadeAlpha)
         }
         if (activeImage != null) {
-            drawLayers(canvas, activeImage, crossfadeAlpha, curRotM, curRotN, curRotO)
+            drawLayers(canvas, activeImage, crossfadeAlpha)
         }
 
         scrimPaint.color = SCRIM_COLOR_1
@@ -182,13 +179,12 @@ private class LiquidBlurCache(
         return snapshot
     }
 
+    // Satu lapis artwork statis di tengah (ronde 2): tanpa rotasi dan tanpa
+    // dua lapis offset tambahan seperti sebelumnya.
     private fun drawLayers(
         canvas: SkiaCanvas,
         srcImage: Image,
         alpha: Float,
-        curRotM: Float,
-        curRotN: Float,
-        curRotO: Float,
     ) {
         if (alpha <= 0f) return
         val srcH = srcImage.height.toFloat()
@@ -200,25 +196,9 @@ private class LiquidBlurCache(
 
         val count1 = canvas.save()
         canvas.translate(offsetX, offsetY)
-        canvas.rotate(curRotM, pivot, pivot)
         canvas.scale(scale, scale)
         canvas.drawImage(srcImage, 0f, 0f, layerPaint)
         canvas.restoreToCount(count1)
-
-        val count2 = canvas.save()
-        canvas.translate(offsetX - 0.95f * w, offsetY - 0.7f * h)
-        canvas.rotate(curRotN, pivot, pivot)
-        canvas.scale(scale, scale)
-        canvas.drawImage(srcImage, 0f, 0f, layerPaint)
-        canvas.restoreToCount(count2)
-
-        val count3 = canvas.save()
-        canvas.rotate(curRotO, w / 2f, h / 2f)
-        canvas.translate(offsetX - 0.5f * w, offsetY + 0.7f * h)
-        canvas.rotate(curRotO, pivot, pivot)
-        canvas.scale(scale, scale)
-        canvas.drawImage(srcImage, 0f, 0f, layerPaint)
-        canvas.restoreToCount(count3)
     }
 
     override fun close() {

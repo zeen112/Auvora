@@ -10,10 +10,10 @@
 
 package com.auvora.shared.ui.screens
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,10 +27,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,8 +42,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,6 +53,10 @@ import com.auvora.shared.db.auvoraStreak
 import com.auvora.shared.db.historyChanges
 import com.auvora.shared.db.historyStatisticsSnapshot
 import com.auvora.shared.generated.resources.Res
+import com.auvora.shared.generated.resources.auvora_greeting_afternoon
+import com.auvora.shared.generated.resources.auvora_greeting_evening
+import com.auvora.shared.generated.resources.auvora_greeting_morning
+import com.auvora.shared.generated.resources.auvora_greeting_night
 import com.auvora.shared.generated.resources.auvora_mix
 import com.auvora.shared.generated.resources.auvora_mix_play_all
 import com.auvora.shared.generated.resources.auvora_mix_subtitle
@@ -66,9 +67,14 @@ import com.auvora.shared.generated.resources.recognize_music
 import com.auvora.shared.model.SongItem
 import com.auvora.shared.model.applyAutomixCrossfade
 import com.auvora.shared.model.orderAutomixSongs
+import com.auvora.shared.ui.components.AuvoraFlame
 import com.auvora.shared.ui.components.images.AsyncImage
 import com.auvora.shared.ui.icons.AuvoraIcons
-import com.auvora.shared.ui.theme.LiquidGlassHeroRadius
+import com.auvora.shared.ui.navigation.auvoraPress
+import com.auvora.shared.ui.theme.AuvoraDesign
+import com.auvora.shared.ui.theme.AuvoraGlassVariant
+import com.auvora.shared.ui.theme.AuvoraShapes
+import com.auvora.shared.ui.theme.GlassPanel
 import com.auvora.shared.ui.theme.isLiquidGlass
 import com.auvora.shared.ui.theme.liquidGlassBorder
 import com.auvora.shared.ui.theme.rememberLiquidGlassColors
@@ -79,6 +85,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.random.Random
@@ -133,7 +140,15 @@ fun AuvoraHomeHeader(
             mix = loadAuvoraMix(database, today)
         }
     }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        // Sapaan mengikuti jam sistem — judul besar tebal di puncak Beranda.
+        Text(
+            stringResource(homeGreetingResource()),
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        )
         streak?.let { AuvoraStreakCard(it, onRecognizeClick) }
         if (mix.isNotEmpty()) {
             AuvoraMixShelf(mix) { songs ->
@@ -144,6 +159,24 @@ fun AuvoraHomeHeader(
     }
 }
 
+/**
+ * Sapaan Beranda mengikuti jam sistem: pagi 04.00–09.59, siang 10.00–14.59,
+ * sore 15.00–17.59, malam 18.00–03.59.
+ */
+private fun homeGreetingResource(): StringResource {
+    val hour =
+        Clock.System
+            .now()
+            .toLocalDateTime(TimeZone.currentSystemDefault())
+            .hour
+    return when (hour) {
+        in 4..9 -> Res.string.auvora_greeting_morning
+        in 10..14 -> Res.string.auvora_greeting_afternoon
+        in 15..17 -> Res.string.auvora_greeting_evening
+        else -> Res.string.auvora_greeting_night
+    }
+}
+
 @Composable
 private fun AuvoraStreakCard(
     streak: AuvoraStreakState,
@@ -151,24 +184,39 @@ private fun AuvoraStreakCard(
 ) {
     val glass = rememberLiquidGlassColors()
     val progress = (streak.todayMs.toFloat() / AUVORA_STREAK_MIN_LISTEN_MS).coerceIn(0f, 1f)
-    Surface(
+    val micPressSource = remember { MutableInteractionSource() }
+    // Kartu "hari ini": satu panel kaca tenang (varian FROSTED) dengan tile
+    // droplet berisi api yang hidup — apinya tetap ciri khas kartu ini,
+    // tapi tile dan gradasi apinya lebih kecil dan redup supaya kartu tidak
+    // mendominasi Home. Progres memakai aksen Auvora; oranye hanya milik api.
+    GlassPanel(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        shape = RoundedCornerShape(LiquidGlassHeroRadius),
-        color = if (isLiquidGlass()) glass.surfaceStrong else MaterialTheme.colorScheme.surfaceContainer,
-        border = if (isLiquidGlass()) liquidGlassBorder(glass) else null,
+        shape = AuvoraShapes.hero,
+        variant = AuvoraGlassVariant.FROSTED,
     ) {
         Row(
-            Modifier.padding(20.dp),
+            Modifier.padding(24.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 Modifier
-                    .size(64.dp)
-                    .background(Color(0xFFFF6D00).copy(alpha = 0.16f), RoundedCornerShape(20.dp)),
+                    .size(56.dp)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                AuvoraDesign.FlameLight.copy(alpha = 0.20f),
+                                AuvoraDesign.Flame.copy(alpha = 0.08f),
+                            ),
+                        ),
+                        AuvoraShapes.droplet,
+                    ).border(liquidGlassBorder(glass), AuvoraShapes.droplet),
                 contentAlignment = Alignment.Center,
             ) {
-                FlameMark(Modifier.size(34.dp))
+                // Api hidup Subagen B: tiga lapis (amber luar, amber tengah,
+                // inti krem) yang bernapas, bergoyang, dan berkedip pada
+                // siklus masing-masing. Animasinya lokal di Canvas ini saja.
+                AuvoraFlame(Modifier.size(32.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -202,24 +250,30 @@ private fun AuvoraStreakCard(
                 }
                 LinearProgressIndicator(
                     progress = { progress },
-                    modifier = Modifier.fillMaxWidth().height(8.dp),
-                    color = Color(0xFFFF6D00),
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .clip(CircleShape),
+                    color = AuvoraDesign.Accent,
+                    trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
                 )
             }
             if (onRecognizeClick != null) {
-                // Big Auvalys-style microphone button, tinted with the Auvora
-                // cream accent instead of Auvalys' plain icon button.
+                // Tombol mikrofon — pintu masuk kenali musik, satu-satunya
+                // aksi bulat di kartu ini. Tint aksennya dibuat samar supaya
+                // tidak berebut perhatian dengan progres aksen.
                 Box(
                     Modifier
                         .size(52.dp)
-                        .background(glass.accentCream.copy(alpha = 0.22f), CircleShape)
+                        .background(glass.accent.copy(alpha = 0.14f), CircleShape)
                         .border(liquidGlassBorder(glass), CircleShape)
                         .clip(CircleShape)
-                        .clickable(onClick = onRecognizeClick),
+                        .clickable(interactionSource = micPressSource, onClick = onRecognizeClick)
+                        .auvoraPress(micPressSource),
                     contentAlignment = Alignment.Center,
                 ) {
-                    androidx.compose.material3.Icon(
+                    Icon(
                         AuvoraIcons.Rounded.Mic,
                         contentDescription = stringResource(Res.string.recognize_music),
                         tint = MaterialTheme.colorScheme.onSurface,
@@ -236,7 +290,9 @@ private fun AuvoraMixShelf(
     mix: List<SongItem>,
     onPlayMix: (List<SongItem>) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val glass = rememberLiquidGlassColors()
+    val liquidGlass = isLiquidGlass()
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -261,17 +317,29 @@ private fun AuvoraMixShelf(
             modifier = Modifier.fillMaxWidth(),
         ) {
             itemsIndexed(mix, key = { _, song -> song.id }) { index, song ->
+                val tilePressSource = remember { MutableInteractionSource() }
                 Column(
                     Modifier
                         .width(160.dp)
-                        .clickable { onPlayMix(mix.drop(index)) },
+                        .clickable(
+                            interactionSource = tilePressSource,
+                            onClick = { onPlayMix(mix.drop(index)) },
+                        ).auvoraPress(tilePressSource),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     AsyncImage(
                         song.thumbnail,
-                        Modifier.size(160.dp),
+                        Modifier
+                            .size(160.dp)
+                            .then(
+                                if (liquidGlass) {
+                                    Modifier.border(liquidGlassBorder(glass), AuvoraShapes.tile)
+                                } else {
+                                    Modifier
+                                },
+                            ),
                         contentScale = ContentScale.Crop,
-                        shape = RoundedCornerShape(20.dp),
+                        shape = AuvoraShapes.tile,
                     )
                     Text(
                         song.title,
@@ -290,24 +358,5 @@ private fun AuvoraMixShelf(
                 }
             }
         }
-    }
-}
-
-/** Small stylised flame for the streak card; there is no flame in the icon set. */
-@Composable
-private fun FlameMark(modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val w = size.width
-        val h = size.height
-        val path =
-            Path().apply {
-                moveTo(w * 0.5f, h * 0.02f)
-                cubicTo(w * 0.74f, h * 0.30f, w * 0.94f, h * 0.46f, w * 0.94f, h * 0.68f)
-                cubicTo(w * 0.94f, h * 0.90f, w * 0.74f, h, w * 0.5f, h)
-                cubicTo(w * 0.26f, h, w * 0.06f, h * 0.90f, w * 0.06f, h * 0.68f)
-                cubicTo(w * 0.06f, h * 0.50f, w * 0.30f, h * 0.36f, w * 0.5f, h * 0.02f)
-                close()
-            }
-        drawPath(path, Brush.verticalGradient(listOf(Color(0xFFFFB300), Color(0xFFFF6D00))))
     }
 }

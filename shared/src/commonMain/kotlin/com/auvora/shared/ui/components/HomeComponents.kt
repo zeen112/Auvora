@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,7 +55,7 @@ fun GenreCard(
         onClick = onClick,
         modifier = modifier.height(52.dp),
         shape = shape,
-        color = if (liquidGlass) glassColors.surface else MaterialTheme.colorScheme.secondaryContainer,
+        color = if (liquidGlass) glassColors.surfaceStrong else MaterialTheme.colorScheme.secondaryContainer,
         tonalElevation = 1.dp,
         border = if (liquidGlass) liquidGlassBorder(glassColors) else null,
     ) {
@@ -91,7 +92,10 @@ fun SectionTitle(
     onShuffleClick: (() -> Unit)? = null,
     isWide: Boolean = false,
 ) {
-    val titleStyle = if (isWide) MaterialTheme.typography.headlineMediumEmphasized else MaterialTheme.typography.headlineSmallEmphasized
+    // Judul rak bersih tanpa garis aksen vertikal — hierarki dibawa
+    // tipografi saja (satu ukuran judul besar, sisanya kecil dan tenang).
+    // Aksen hanya untuk progres, indikator terpilih, dan tombol utama.
+    val titleStyle = if (isWide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge
     val rowHeight = if (isWide || label != null) 60.dp else 50.dp
 
     Row(
@@ -142,9 +146,10 @@ fun SectionTitle(
             Text(
                 text = title,
                 style = titleStyle,
+                fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
 
@@ -191,38 +196,30 @@ private fun SectionActionButton(
     onClick: (() -> Unit)? = null,
     isWide: Boolean = false,
 ) {
+    // Tombol aksi rak polos — ikon saja tanpa isi aksen — supaya aksen
+    // hanya muncul di progres, indikator terpilih, dan tombol utama.
     val boxSize = if (isWide) 56.dp else 48.dp
-    val surfaceSize = Modifier.size(40.dp, 32.dp)
     val iconSize = 20.dp
 
     Box(
         modifier = Modifier.size(boxSize),
         contentAlignment = Alignment.Center,
     ) {
-        val content: @Composable () -> Unit = {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        if (onClick != null) {
+            IconButton(onClick = onClick, modifier = Modifier.size(boxSize)) {
                 Icon(
                     imageVector = icon,
                     contentDescription = contentDescription,
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(iconSize),
                 )
             }
-        }
-        if (onClick != null) {
-            Surface(
-                modifier = surfaceSize,
-                shape = RoundedCornerShape(100.dp),
-                color = MaterialTheme.colorScheme.primary,
-                onClick = onClick,
-                content = content,
-            )
         } else {
-            Surface(
-                modifier = surfaceSize,
-                shape = RoundedCornerShape(100.dp),
-                color = MaterialTheme.colorScheme.primary,
-                content = content,
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(iconSize),
             )
         }
     }

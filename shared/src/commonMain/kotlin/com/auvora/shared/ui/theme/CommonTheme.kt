@@ -40,7 +40,9 @@ import com.materialkolor.score.Score
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-val DefaultThemeColor = Color(0xFF6750A4)
+// Spek definitif: aksen utama putih — seed default skema dinamis (Material
+// You) ikut putih supaya palet yang dihasilkan netral, bukan violet.
+val DefaultThemeColor = Color.White
 
 // Official material-color-utilities Score fallback (Google Blue), used when the artwork has no usable colour.
 val ArtworkFallbackSeedColor = Color(0xFF4285F4)
@@ -300,7 +302,9 @@ fun getGradientColors(accentColor: Color): List<Color> {
     val c1 = Color.hsv(hsv[0], hsv[1].coerceAtLeast(0.7f), 0.4f)
     val c2 = Color.hsv((hsv[0] + 30f) % 360f, hsv[1].coerceIn(0.4f, 0.6f), 0.2f)
     val c3 = Color.hsv((hsv[0] - 30f + 360f) % 360f, hsv[1].coerceIn(0.3f, 0.5f), 0.1f)
-    return listOf(c1, c2, c3, Color.Black)
+    // Gradien selalu memudar ke tinta hitam kebiruan spek definitif,
+    // bukan hitam polos.
+    return listOf(c1, c2, c3, AuvoraDesign.Background)
 }
 
 @Composable

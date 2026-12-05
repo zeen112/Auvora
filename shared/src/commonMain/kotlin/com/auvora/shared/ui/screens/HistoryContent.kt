@@ -87,6 +87,8 @@ import com.auvora.shared.generated.resources.history_refresh
 import com.auvora.shared.generated.resources.history_remote_delete_unavailable
 import com.auvora.shared.generated.resources.history_remove_item_message
 import com.auvora.shared.generated.resources.history_sort_listening_time
+import com.auvora.shared.generated.resources.kamu_history_this_device
+import com.auvora.shared.generated.resources.kamu_history_youtube
 import com.auvora.shared.generated.resources.last_week
 import com.auvora.shared.generated.resources.menu
 import com.auvora.shared.generated.resources.n_selected
@@ -116,6 +118,7 @@ import com.auvora.shared.ui.components.LocalVisualWorkActive
 import com.auvora.shared.ui.components.PopupContent
 import com.auvora.shared.ui.components.PopupVisibility
 import com.auvora.shared.ui.components.RefreshIndicator
+import com.auvora.shared.ui.components.SegmentedToggle
 import com.auvora.shared.ui.icons.AuvoraIcons
 import com.auvora.shared.ui.menu.SongSelectionMenuSheet
 import com.auvora.shared.ui.menu.historySelectionMenuModel
@@ -138,6 +141,12 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
+
+/** Sumber riwayat: putaran yang diputar di ponsel ini (LOCAL) atau yang disinkronkan dari YouTube Music (YOUTUBE). */
+enum class HistorySourceFilter {
+    LOCAL,
+    YOUTUBE,
+}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -173,6 +182,8 @@ fun HistoryContent(
     onLoadMore: (() -> Unit)? = null,
     headerActions: @Composable () -> Unit = {},
     selectedHasRemoteEntries: Boolean = entries.any { it.id in selectedIds && !it.remoteFeedbackToken.isNullOrBlank() },
+    sourceFilter: HistorySourceFilter = HistorySourceFilter.LOCAL,
+    onSourceFilterChange: (HistorySourceFilter) -> Unit = {},
 ) {
     var editingEntry by remember { mutableStateOf<HistoryEntryUi?>(null) }
     var deletingEntry by remember { mutableStateOf<HistoryEntryUi?>(null) }
@@ -325,6 +336,20 @@ fun HistoryContent(
                                 ),
                         ) {
                             item(key = "history_controls") {
+                                SegmentedToggle(
+                                    selectedIndex = if (sourceFilter == HistorySourceFilter.LOCAL) 0 else 1,
+                                    labels =
+                                        listOf(
+                                            stringResource(Res.string.kamu_history_this_device),
+                                            stringResource(Res.string.kamu_history_youtube),
+                                        ),
+                                    modifier = Modifier.padding(bottom = MdSpacing.xs),
+                                    onSelected = {
+                                        onSourceFilterChange(
+                                            if (it == 0) HistorySourceFilter.LOCAL else HistorySourceFilter.YOUTUBE,
+                                        )
+                                    },
+                                )
                                 HistoryFilterBar(
                                     text =
                                         HistoryFilterBarText(

@@ -14,6 +14,7 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -119,8 +120,11 @@ import com.auvora.shared.ui.haptics.rememberAuvoraHaptics
 import com.auvora.shared.ui.icons.AuvoraIcons
 import com.auvora.shared.ui.menu.onSecondaryClick
 import com.auvora.shared.ui.navigation.LocalRootContentActive
+import com.auvora.shared.ui.navigation.auvoraPress
 import com.auvora.shared.ui.navigation.navigationPopupSource
 import com.auvora.shared.ui.playback.LocalPlaybackController
+import com.auvora.shared.ui.theme.AuvoraDesign
+import com.auvora.shared.ui.theme.AuvoraRadii
 import com.auvora.shared.ui.theme.isLiquidGlass
 import com.auvora.shared.ui.theme.liquidGlassBorder
 import com.auvora.shared.ui.theme.rememberLiquidGlassColors
@@ -166,9 +170,8 @@ fun SpeedDialGrid(
     val currentItems by rememberUpdatedState(items)
     val currentIsItemEnabled by rememberUpdatedState(isItemEnabled)
     val currentOnItemClick by rememberUpdatedState(onItemClick)
-    val scheme = MaterialTheme.motionScheme
     val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
-    val motion = remember(scheme, motionScale) { SpeedDialRollMotion(scheme, motionScale > 0f) }
+    val motion = remember(motionScale) { SpeedDialRollMotion(motionScale > 0f) }
     val rollProgress = remember { Animatable(0f) }
     val resultHighlight = remember { Animatable(0f) }
     var pendingRoll by remember { mutableStateOf<SpeedDialRollSelection?>(null) }
@@ -360,7 +363,7 @@ private fun SpeedDialPageIndicator(pagerState: PagerState) {
     ) {
         val pageCount = pagerState.pageCount
         val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-        val activeColor = MaterialTheme.colorScheme.primary
+        val activeColor = AuvoraDesign.Accent
         Canvas(Modifier.size(width = 12.dp * pageCount - 6.dp, height = 6.dp)) {
             val dot = size.height
             val pitch = dot * 2
@@ -398,9 +401,10 @@ fun SpeedDialGridItem(
     val displayItem = if (item is PlaylistItem) localizedBuiltinPlaylist(item) else item
     val multilineSongTitle = item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles
     var captionHeightPx by remember { mutableIntStateOf(0) }
-    val shape = RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp))
+    val shape = RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, AuvoraRadii.tile))
     val liquidGlass = isLiquidGlass()
     val glassColors = rememberLiquidGlassColors()
+    val pressSource = remember { MutableInteractionSource() }
     val artworkShape =
         when (item) {
             is ArtistItem -> artistArtworkShape(item.id)
@@ -432,13 +436,15 @@ fun SpeedDialGridItem(
                         false
                     }
                 }.combinedClickable(
+                    interactionSource = pressSource,
                     enabled = enabled,
                     onClick = {
                         CollectionPreviews.record(item)
                         onClick()
                     },
                     onLongClick = onShowMenu,
-                ).onSecondaryClick(onShowSecondaryMenu ?: onShowMenu),
+                ).onSecondaryClick(onShowSecondaryMenu ?: onShowMenu)
+                .auvoraPress(pressSource),
     ) {
         if (displayItem is PlaylistItem) {
             PlaylistCoverImage(displayItem, Modifier.fillMaxSize().clip(artworkShape))
@@ -557,6 +563,7 @@ private fun Dice(
         }
     val surpriseLabel = stringResource(Res.string.speed_dial_surprise_action)
     val loadingLabel = stringResource(Res.string.loading)
+    val pressSource = remember { MutableInteractionSource() }
 
     Box(
         modifier =
@@ -580,10 +587,12 @@ private fun Dice(
                     contentDescription = surpriseLabel
                     if (isRolling) stateDescription = loadingLabel
                 }.combinedClickable(
+                    interactionSource = pressSource,
                     role = Role.Button,
                     onLongClick = { onShowMenu?.invoke() },
                     onClick = onRoll,
-                ).onSecondaryClick(onShowSecondaryMenu ?: onShowMenu),
+                ).onSecondaryClick(onShowSecondaryMenu ?: onShowMenu)
+                .auvoraPress(pressSource),
         contentAlignment = Alignment.Center,
     ) {
         if (isPinned) {

@@ -11,6 +11,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,12 +23,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
@@ -34,11 +38,14 @@ import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerSnapDistance
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.carousel.CarouselDefaults
@@ -60,15 +67,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -105,21 +116,28 @@ import com.auvora.shared.settings.displayName
 import com.auvora.shared.ui.LocalIsTv
 import com.auvora.shared.ui.components.ContainedLoadingIndicator
 import com.auvora.shared.ui.components.DesktopHorizontalScrollControls
-import com.auvora.shared.ui.components.GenreCard
+import com.auvora.shared.ui.components.ExpressiveFilterChip
 import com.auvora.shared.ui.components.SectionTitle
 import com.auvora.shared.ui.components.SpeedDialGrid
 import com.auvora.shared.ui.components.VideoShelf
 import com.auvora.shared.ui.components.YTGridItem
 import com.auvora.shared.ui.components.YTListItem
 import com.auvora.shared.ui.components.carouselArtworkShape
+import com.auvora.shared.ui.components.images.AsyncImage
 import com.auvora.shared.ui.components.rememberItemPlayback
+import com.auvora.shared.ui.icons.AuvoraIcons
 import com.auvora.shared.ui.navigation.AdaptiveWidthBreakpoint
+import com.auvora.shared.ui.navigation.AuvoraStaggerItem
 import com.auvora.shared.ui.navigation.ContentMaxWidth
+import com.auvora.shared.ui.navigation.auvoraPress
 import com.auvora.shared.ui.navigation.prefersHorizontalShelves
 import com.auvora.shared.ui.navigation.widthBreakpoint
+import com.auvora.shared.ui.theme.AuvoraDesign
+import com.auvora.shared.ui.theme.AuvoraShapes
 import com.auvora.shared.ui.utils.DragScrollableColumn
 import com.auvora.shared.ui.utils.carouselScroll
 import com.auvora.shared.ui.utils.desktopArrowScroll
+import com.auvora.shared.ui.utils.forLazyRow
 import com.auvora.shared.ui.utils.rememberGalleryFlingBehavior
 import com.auvora.shared.utils.formatDuration
 import com.auvora.shared.utils.isDesktop
@@ -420,7 +438,21 @@ fun LazyListScope.renderHomeShelves(
     isWide: Boolean = false,
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
 ) {
-    shelves.forEach { shelf ->
+    // Urutan Home Auvora: Speed Dial bukan pembuka (tidak seperti layout
+    // Metrolist/YouTube Music) — rak pertama yang membuka, Speed Dial
+    // mengikuti sebagai baris akses cepat setelahnya.
+    val orderedShelves =
+        shelves.let { list ->
+            val speedDialIndex = list.indexOfFirst { it.key == "speed_dial" }
+            if (speedDialIndex <= 0) {
+                list
+            } else {
+                val speedDial = list[speedDialIndex]
+                listOf(list[0], speedDial) +
+                    list.filterIndexed { index, _ -> index != 0 && index != speedDialIndex }
+            }
+        }
+    orderedShelves.forEach { shelf ->
         shelf.chipTitle?.let { title ->
             item(key = "${shelf.key}_chip_header", contentType = "home_chip_header") {
                 Box(
@@ -479,29 +511,31 @@ fun LazyListScope.renderHomeShelves(
                 key = { _, item -> "${shelf.key}_${canonicalHomeItemId(item)}" },
                 contentType = { _, _ -> HomeShelfStyle.SONG_LIST },
             ) { index, item ->
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .animateItem(
-                            fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                            placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                            fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                        ).padding(bottom = if (index == shelf.items.lastIndex) 16.dp else 0.dp),
-                    contentAlignment = Alignment.TopCenter,
-                ) {
-                    Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(horizontal = if (isWide) 24.dp else 16.dp)) {
-                        HomeListItem(
-                            item,
-                            onItemClick,
-                            onItemLongClick,
-                            onArtistClick,
-                            onAlbumClick,
-                            onPlayAlbum,
-                            currentSongId,
-                            isPlaying,
-                            isItemEnabled,
-                            isWide,
-                        )
+                AuvoraStaggerItem(index) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .animateItem(
+                                fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                                placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                                fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                            ).padding(bottom = if (index == shelf.items.lastIndex) 16.dp else 0.dp),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(horizontal = if (isWide) 24.dp else 16.dp)) {
+                            HomeListItem(
+                                item,
+                                onItemClick,
+                                onItemLongClick,
+                                onArtistClick,
+                                onAlbumClick,
+                                onPlayAlbum,
+                                currentSongId,
+                                isPlaying,
+                                isItemEnabled,
+                                isWide,
+                            )
+                        }
                     }
                 }
             }
@@ -610,6 +644,17 @@ internal fun DefaultHomeShelf(
                     state = state,
                 )
             }
+            return@Column
+        }
+        if (shelf.key == "keep_listening" && shelf.items.all { it.thumbnail != null }) {
+            // "Lanjutkan": kartu besar cover penuh + tombol play, bukan grid kecil.
+            HomeContinueShelf(
+                shelf,
+                onItemClick,
+                onPlayAlbum,
+                isItemEnabled,
+                isWide,
+            )
             return@Column
         }
         when (shelf.style) {
@@ -1002,15 +1047,150 @@ private fun HomeSpeedDialShelf(
 }
 
 @Composable
+private fun HomeContinueShelf(
+    shelf: HomeShelf,
+    onItemClick: (YTItem) -> Unit,
+    onPlayAlbum: ((AlbumItem) -> Unit)?,
+    isItemEnabled: (YTItem) -> Boolean,
+    isWide: Boolean,
+) {
+    val cardSize = if (isWide) 280.dp else 240.dp
+    val state = rememberLazyListState()
+    val flingBehavior = rememberGalleryFlingBehavior()
+    LazyRow(
+        state = state,
+        flingBehavior = flingBehavior.forLazyRow(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(horizontal = if (isWide) 24.dp else 16.dp),
+        modifier = Modifier.fillMaxWidth().carouselScroll(state, flingBehavior),
+    ) {
+        items(shelf.items, key = { item -> "continue_${canonicalHomeItemId(item)}" }) { item ->
+            HomeContinueCard(
+                item = item,
+                cardSize = cardSize,
+                isItemEnabled = isItemEnabled,
+                onItemClick = onItemClick,
+                onPlayAlbum = onPlayAlbum,
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeContinueCard(
+    item: YTItem,
+    cardSize: Dp,
+    isItemEnabled: (YTItem) -> Boolean,
+    onItemClick: (YTItem) -> Unit,
+    onPlayAlbum: ((AlbumItem) -> Unit)?,
+) {
+    val enabled = !item.isUnavailable && isItemEnabled(item)
+    val pressSource = remember { MutableInteractionSource() }
+    val subtitle =
+        when (item) {
+            is SongItem -> item.artists.joinToString { it.displayName }
+            else -> homeCardSubtitle(item)
+        }
+    val play: () -> Unit = {
+        if (enabled) {
+            if (item is AlbumItem && onPlayAlbum != null) onPlayAlbum(item) else onItemClick(item)
+        }
+    }
+    Box(
+        Modifier
+            .size(cardSize)
+            .clip(AuvoraShapes.card)
+            .clickable(interactionSource = pressSource, enabled = enabled, onClick = { onItemClick(item) })
+            .auvoraPress(pressSource),
+    ) {
+        AsyncImage(
+            url = item.thumbnail,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+        )
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)),
+                    ),
+                ),
+        )
+        Column(
+            Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 16.dp, bottom = 16.dp, end = 84.dp),
+        ) {
+            Text(
+                text = item.title,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.8f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Surface(
+            onClick = play,
+            enabled = enabled,
+            shape = CircleShape,
+            color = AuvoraDesign.Accent,
+            contentColor = AuvoraDesign.Ink,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).size(56.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = AuvoraIcons.Default.PlayArrow,
+                    contentDescription = null,
+                    modifier = Modifier.size(28.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun HomeMoodsShelf(
     shelf: HomeShelf,
     onItemClick: (YTItem) -> Unit,
     isItemEnabled: (YTItem) -> Boolean,
     isWide: Boolean = false,
 ) {
-    val cardWidth = if (isWide) 240.dp else 185.dp
-    HomeGallery(shelf, 4, cardWidth, 52.dp, 5.dp, rowSpacing = 5.dp, isWide = isWide) { index, item ->
-        MoodsItem(item, index, shelf.items.size, cardWidth, isItemEnabled, onItemClick)
+    // Chip mood: pil horizontal dari mood/genre asli API (BrowseItem) — tanpa
+    // daftar hardcode; ketuk chip membuka halaman browse mood/genre itu.
+    val state = rememberLazyListState()
+    val flingBehavior = rememberGalleryFlingBehavior()
+    LazyRow(
+        state = state,
+        flingBehavior = flingBehavior.forLazyRow(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(horizontal = if (isWide) 24.dp else 16.dp),
+        modifier = Modifier.fillMaxWidth().carouselScroll(state, flingBehavior),
+    ) {
+        items(shelf.items, key = { item -> "mood_${item.id}_${(item as? BrowseItem)?.params.orEmpty()}" }) { item ->
+            ExpressiveFilterChip(
+                selected = false,
+                onClick = { if (isItemEnabled(item)) onItemClick(item) },
+                label = {
+                    Text(
+                        text = item.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                    )
+                },
+                modifier = Modifier.height(40.dp),
+            )
+        }
     }
 }
 
@@ -1098,29 +1278,6 @@ private fun HomeGallery(
     }
 }
 
-@Composable
-private fun MoodsItem(
-    item: YTItem,
-    index: Int,
-    count: Int,
-    cardWidth: Dp,
-    isItemEnabled: (YTItem) -> Boolean,
-    onItemClick: (YTItem) -> Unit,
-) {
-    GenreCard(
-        title = item.title,
-        onClick = { if (isItemEnabled(item)) onItemClick(item) },
-        shape =
-            RoundedCornerShape(
-                topStart = if (index == 0) 12.dp else 5.dp,
-                topEnd = if (index == (count - 1) / 4 * 4) 12.dp else 5.dp,
-                bottomStart = if (index == minOf(3, count - 1)) 12.dp else 5.dp,
-                bottomEnd = if (index == count - 1) 12.dp else 5.dp,
-            ),
-        modifier = Modifier.width(cardWidth),
-    )
-}
-
 private fun YTItem.homeKey(
     shelfKey: String,
     index: Int,
@@ -1148,19 +1305,21 @@ private fun HomeListShelf(
         modifier = Modifier.fillMaxWidth().padding(horizontal = if (isWide) 24.dp else 16.dp),
         verticalArrangement = Arrangement.spacedBy(if (isWide) 12.dp else 8.dp),
     ) {
-        shelf.items.forEach { item ->
-            HomeListItem(
-                item,
-                onItemClick,
-                onItemLongClick,
-                onArtistClick,
-                onAlbumClick,
-                onPlayAlbum,
-                currentSongId,
-                isPlaying,
-                isItemEnabled,
-                isWide,
-            )
+        shelf.items.forEachIndexed { index, item ->
+            AuvoraStaggerItem(index) {
+                HomeListItem(
+                    item,
+                    onItemClick,
+                    onItemLongClick,
+                    onArtistClick,
+                    onAlbumClick,
+                    onPlayAlbum,
+                    currentSongId,
+                    isPlaying,
+                    isItemEnabled,
+                    isWide,
+                )
+            }
         }
     }
 }

@@ -63,6 +63,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -92,6 +93,8 @@ import com.auvora.shared.ui.components.rememberTrackMarquee
 import com.auvora.shared.ui.haptics.HapticEvent
 import com.auvora.shared.ui.haptics.rememberAuvoraHaptics
 import com.auvora.shared.ui.icons.AuvoraIcons
+import com.auvora.shared.ui.theme.AuvoraDesign
+import com.auvora.shared.ui.theme.AuvoraDimensions
 import com.auvora.shared.ui.theme.isLiquidGlass
 import com.auvora.shared.ui.theme.liquidGlassBorder
 import com.auvora.shared.ui.theme.rememberLiquidGlassColors
@@ -133,9 +136,23 @@ fun ExpressiveMiniPlayer(
     onDpadExpand: () -> Unit = onExpand,
     playbackActionLabel: String? = null,
     playbackActionIcon: ImageVector? = null,
+    /**
+     * Varian mengecil untuk dipakai saat nav bawah menciut: pill 48dp,
+     * cover bulat 36dp, tanpa cincin progres, dan hanya tombol play/pause
+     * lingkaran putih + next.
+     */
+    compact: Boolean = false,
 ) {
     val settings = Settings.shared
-    val buttons = settings.expressiveMiniPlayerButtons
+    val buttons =
+        if (compact) {
+            settings.expressiveMiniPlayerButtons.filter {
+                it == ExpressiveMiniPlayerButton.PLAY_PAUSE || it == ExpressiveMiniPlayerButton.NEXT
+            }
+        } else {
+            settings.expressiveMiniPlayerButtons
+        }
+    val playerHeight = if (compact) AuvoraDimensions.MiniPlayerCompactHeight else ExpressiveMiniPlayerHeight
     val haptics = rememberAuvoraHaptics()
     val scheme = MaterialTheme.colorScheme
     val glassColors = rememberLiquidGlassColors()
@@ -170,7 +187,7 @@ fun ExpressiveMiniPlayer(
                     } else {
                         false
                     }
-                }.height(ExpressiveMiniPlayerHeight)
+                }.height(playerHeight)
                 .graphicsLayer {
                     translationX = dragOffsetX
                     alpha = if (isVisible) 1f else 0f
@@ -219,11 +236,18 @@ fun ExpressiveMiniPlayer(
         BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 10.dp, end = 12.dp)) {
             val controlsMaxWidth = maxWidth * 0.5f
             Row(
-                modifier = Modifier.fillMaxWidth().height(ExpressiveMiniPlayerHeight),
+                modifier = Modifier.fillMaxWidth().height(playerHeight),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val showProgress = settings.showExpressiveMiniPlayerProgress && progressAvailable
-                val artworkSize = if (showProgress) ExpressiveMiniPlayerRingedArtworkSize else 44.dp
+                val showProgress = settings.showExpressiveMiniPlayerProgress && progressAvailable && !compact
+                val artworkSize =
+                    if (compact) {
+                        AuvoraDimensions.MiniPlayerCompactCoverSize
+                    } else if (showProgress) {
+                        ExpressiveMiniPlayerRingedArtworkSize
+                    } else {
+                        44.dp
+                    }
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.size(44.dp),
@@ -337,15 +361,19 @@ fun ExpressiveMiniPlayer(
                                 }
 
                                 ExpressiveMiniPlayerButton.PLAY_PAUSE -> {
+                                    // Tombol putar/jeda: lingkaran putih dengan
+                                    // ikon gelap — tombol utama spek definitif.
                                     ExpressiveMiniButton(
                                         icon =
                                             playbackActionIcon
                                                 ?: if (isPlaying) AuvoraIcons.Rounded.Pause else AuvoraIcons.Rounded.PlayArrow,
                                         description = playLabel,
-                                        background = scheme.primary,
-                                        tint = scheme.onPrimary,
+                                        background = Color.White,
+                                        tint = AuvoraDesign.Ink,
                                         enabled = playbackEnabled,
                                         onClick = onTogglePlay,
+                                        size = if (compact) AuvoraDimensions.MiniPlayerPlayButtonSize else 36.dp,
+                                        iconSize = if (compact) AuvoraDimensions.MiniPlayerPlayIconSize else 22.dp,
                                     )
                                 }
 
@@ -433,11 +461,13 @@ private fun ExpressiveMiniButton(
     tint: Color,
     enabled: Boolean,
     onClick: () -> Unit,
+    size: Dp = 36.dp,
+    iconSize: Dp = 22.dp,
 ) {
     Box(
         modifier =
             Modifier
-                .size(36.dp)
+                .size(size)
                 .tvFocusHighlight(CircleShape, scale = 1f)
                 .clip(CircleShape)
                 .background(background)
@@ -448,7 +478,7 @@ private fun ExpressiveMiniButton(
             imageVector = icon,
             contentDescription = description,
             tint = if (enabled) tint else tint.copy(alpha = 0.38f),
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(iconSize),
         )
     }
 }

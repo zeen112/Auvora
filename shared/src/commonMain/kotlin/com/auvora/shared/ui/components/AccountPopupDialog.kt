@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -23,6 +22,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.auvora.shared.ui.navigation.LocalUseDesktopUi
 import com.auvora.shared.ui.navigation.blockInput
+import com.auvora.shared.ui.theme.AuvoraShapes
 
 private val AccountPopupMaxWidth = 480.dp
 
@@ -105,7 +105,7 @@ fun AccountPopupDialog(
                                     .padding(16.dp)
                                     .widthIn(max = AccountPopupMaxWidth)
                                     .fillMaxWidth(),
-                            shape = RoundedCornerShape(28.dp),
+                            shape = AuvoraShapes.dialog,
                             color = MaterialTheme.colorScheme.surface,
                         ) {
                             AccountMenuContent(

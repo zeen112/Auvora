@@ -304,6 +304,12 @@ fun <T> AdaptiveNavigationScaffold(
     floatingSeparateKey: T? = null,
     onFloatingNavigationHeightChanged: (Dp) -> Unit = {},
     onFloatingNavigationOccupiedHeightChanged: (Dp) -> Unit = {},
+    // Nav menciut (spek definitif): pil penuh diganti satu tombol bulat
+    // berisi ikon tab aktif, diletakkan di ujung bawah supaya mini player
+    // yang mengecil muat di sebelahnya. Pemilik state yang memutuskan
+    // kapan menciut (scroll ke bawah) dan membuka lagi.
+    floatingNavigationCollapsed: Boolean = false,
+    onFloatingNavigationCollapsedClick: () -> Unit = {},
     navigationSuiteType: NavigationSuiteType = layout.navigationSuiteType,
     navigationSuiteColors: NavigationSuiteColors = NavigationSuiteDefaults.colors(),
     containerColor: Color = Color.Transparent,
@@ -412,9 +418,12 @@ fun <T> AdaptiveNavigationScaffold(
                         // Keep reporting zero height after the exit removes the animated bar.
                         Box(
                             modifier =
-                                Modifier.align(Alignment.BottomCenter).onSizeChanged { size ->
-                                    onFloatingNavigationOccupiedHeightChanged(with(density) { size.height.toDp() })
-                                },
+                                Modifier
+                                    .align(
+                                        if (floatingNavigationCollapsed) Alignment.BottomEnd else Alignment.BottomCenter,
+                                    ).onSizeChanged { size ->
+                                        onFloatingNavigationOccupiedHeightChanged(with(density) { size.height.toDp() })
+                                    },
                         ) {
                             FloatingNavigation(
                                 items = visibleItems,
@@ -424,6 +433,8 @@ fun <T> AdaptiveNavigationScaffold(
                                 separateKey = floatingSeparateKey,
                                 itemModifier = itemModifier,
                                 onBarHeightChanged = onFloatingNavigationHeightChanged,
+                                collapsed = floatingNavigationCollapsed,
+                                onCollapsedClick = onFloatingNavigationCollapsedClick,
                             )
                         }
                     }

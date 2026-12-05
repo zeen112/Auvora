@@ -14,9 +14,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -36,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.auvora.shared.ui.LocalIsTv
 import com.auvora.shared.ui.icons.AuvoraIcons
 import com.auvora.shared.ui.navigation.navigationPopupSource
+import com.auvora.shared.ui.theme.AuvoraDesign
 import com.auvora.shared.ui.tv.tvFocusHighlight
 
 private val FabScrollDistance = 48.dp
@@ -157,13 +159,18 @@ fun ScrollingAddButton(
         exit = fadeOut(effects) + slideOutVertically(spatial) { it / 2 },
     ) {
         Box {
+            // Spek definitif: tombol "+" bulat putih dengan ikon gelap —
+            // satu-satunya FAB di aplikasi, jadi bentuk dan warnanya tetap.
             FloatingActionButton(
                 onClick = onClick,
                 modifier =
                     Modifier
                         .navigationPopupSource(
-                            FloatingActionButtonDefaults.shape,
-                        ).tvFocusHighlight(FloatingActionButtonDefaults.shape),
+                            CircleShape,
+                        ).tvFocusHighlight(CircleShape),
+                shape = CircleShape,
+                containerColor = Color.White,
+                contentColor = AuvoraDesign.Ink,
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp),

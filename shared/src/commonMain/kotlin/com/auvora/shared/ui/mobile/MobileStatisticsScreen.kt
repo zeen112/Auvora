@@ -15,13 +15,18 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.auvora.shared.api.lastfm.LastFmHistoryCache
+import com.auvora.shared.db.AUVORA_STREAK_LOOKBACK_DAYS
+import com.auvora.shared.db.AuvoraStreakState
 import com.auvora.shared.db.HistoryStatisticsSnapshot
 import com.auvora.shared.db.MusicDatabase
+import com.auvora.shared.db.auvoraStreak
+import com.auvora.shared.db.dailyListeningTimes
 import com.auvora.shared.db.historyChanges
 import com.auvora.shared.db.historySong
 import com.auvora.shared.db.historyStatisticsSnapshot
 import com.auvora.shared.db.isPlayable
 import com.auvora.shared.db.mobileHistoryStatisticsSnapshot
+import com.auvora.shared.db.qualifiedStreakDays
 import com.auvora.shared.db.statisticsSongs
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.share
@@ -41,7 +46,15 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 
 @Composable
 internal fun MobileStatisticsScreen(
@@ -70,6 +83,9 @@ internal fun MobileStatisticsScreen(
     var snapshot by remember(database) { mutableStateOf<HistoryStatisticsSnapshot?>(null) }
     var isLoading by remember(database) { mutableStateOf(true) }
     var loadFailed by remember(database) { mutableStateOf(false) }
+    var streak by remember(database) { mutableStateOf<AuvoraStreakState?>(null) }
+    var longestStreakDays by remember(database) { mutableStateOf(0) }
+    var totalQualifiedDays by remember(database) { mutableStateOf(0) }
     LaunchedEffect(database, period, mode, dateRange, refreshKey) {
         database.historyChanges().collectLatest {
             isLoading = true
@@ -78,6 +94,22 @@ internal fun MobileStatisticsScreen(
                 val range = period.epochRange(dateRange, mode = mode)
                 snapshot = database.mobileHistoryStatisticsSnapshot(range.first, range.second)
                 isLoading = false
+                // Streak harian selalu dihitung dari riwayat asli, terlepas
+                // dari rentang yang dipilih di atas.
+                val zone = TimeZone.currentSystemDefault()
+                val today = Clock.System.todayIn(zone)
+                streak = database.auvoraStreak(today)
+                val sinceMs =
+                    today
+                        .minus(AUVORA_STREAK_LOOKBACK_DAYS, DateTimeUnit.DAY)
+                        .atStartOfDayIn(zone)
+                        .toEpochMilliseconds()
+                val qualified =
+                    qualifiedStreakDays(
+                        database.dailyListeningTimes(sinceMs, Clock.System.now().toEpochMilliseconds()),
+                    )
+                longestStreakDays = longestQualifiedRun(qualified)
+                totalQualifiedDays = qualified.size
                 // Last.fm can take a while for long periods, so local numbers show first.
                 val lastFm = LastFmHistoryCache.listens(range.first, range.second)
                 if (lastFm.isNotEmpty()) {
@@ -120,6 +152,9 @@ internal fun MobileStatisticsScreen(
                 totalTimeMs = snapshot?.totals?.playTimeMs ?: 0L,
                 artistCount = snapshot?.artists?.size ?: 0,
                 albumCount = topAlbums.size,
+                streak = streak,
+                longestStreakDays = longestStreakDays,
+                totalQualifiedDays = totalQualifiedDays,
                 dailyStats = snapshot?.daily.orEmpty().associate { it.bucket to it.playCount },
                 hourlyStats = snapshot?.hourly.orEmpty().associate { it.bucket.toInt() to it.playCount },
                 tracks =
@@ -272,4 +307,18 @@ internal fun MobileStatisticsScreen(
         bottomContentPadding = bottomContentPadding,
         modifier = modifier,
     )
+}
+
+/** Rangkaian hari qualified terpanjang dari [qualified], yang tidak harus berurutan. */
+private fun longestQualifiedRun(qualified: Set<LocalDate>): Int {
+    val days = qualified.sorted()
+    var best = 0
+    var run = 0
+    var previous: LocalDate? = null
+    for (day in days) {
+        run = if (previous != null && previous.plus(1, DateTimeUnit.DAY) == day) run + 1 else 1
+        if (run > best) best = run
+        previous = day
+    }
+    return best
 }
