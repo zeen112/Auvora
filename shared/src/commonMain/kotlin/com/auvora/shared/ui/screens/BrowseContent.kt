@@ -140,7 +140,7 @@ fun BrowseContent(
             TwoRowsTopAppBar(
                 expandedHeight = 128.dp,
                 colors =
-                    TopAppBarDefaults.twoRowsTopAppBarColors(
+                    TopAppBarDefaults.topAppBarColors(
                         containerColor = glass.surface,
                         scrolledContainerColor = glass.surfaceStrong,
                     ),

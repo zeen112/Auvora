@@ -73,6 +73,7 @@ fun ContainedLoadingIndicator(
  * hidup; warna yang diteruskan eksplisit pemanggil tetap dihormati, dan
  * saat kaca mati default Material 3 dipakai apa adanya.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun liquidGlassContainerColor(containerColor: Color): Color {
     val glassColors = rememberAuvoraGlassColors()
