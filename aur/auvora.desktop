@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Auvora
+Comment=YouTube Music desktop client
+Exec=/usr/bin/auvora %u
+Icon=auvora
+Terminal=false
+StartupWMClass=Auvora
+Categories=AudioVideo;Player;
+MimeType=x-scheme-handler/auvora;x-scheme-handler/metrolist-auth;

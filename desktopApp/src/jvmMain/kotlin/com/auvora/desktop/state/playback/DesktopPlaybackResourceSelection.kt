@@ -1,0 +1,40 @@
+/*
+ * Metrolist Project (C) 2026
+ * Licensed under GPL-3.0 | See git history for contributors
+ */
+
+package com.auvora.desktop.state.playback
+
+import com.auvora.innertubex.extraction.ContentHints
+import com.auvora.shared.model.SongItem
+import com.auvora.shared.model.isVideoSong
+import com.auvora.shared.youtube.extraction.models.toContentHints
+import com.auvora.shared.youtube.playback.PlaybackResource
+
+internal suspend fun selectDesktopPlaybackResource(
+    song: SongItem,
+    showVideoViewer: Boolean,
+    showVideoFullscreen: Boolean,
+    synchronizedPlayback: Boolean,
+    videoPlaybackEnabled: Boolean,
+    forcedClientId: String?,
+    showError: Boolean,
+    storedAudio: suspend () -> PlaybackResource?,
+    fetchByHints: suspend (ContentHints, Boolean) -> PlaybackResource?,
+): PlaybackResource? {
+    if (forcedClientId == null) storedAudio()?.let { return it }
+    val wantVideo =
+        shouldRequestDesktopVideo(
+            showVideoViewer = showVideoViewer,
+            showVideoFullscreen = showVideoFullscreen,
+            isVideoSong = song.isVideoSong,
+            synchronizedPlayback = synchronizedPlayback,
+            videoPlaybackEnabled = videoPlaybackEnabled,
+        )
+    val hints = song.toContentHints().copy(wantVideo = wantVideo)
+    val resource = fetchByHints(hints, showError && !wantVideo)
+    if (resource == null && wantVideo) {
+        return fetchByHints(hints.copy(wantVideo = false), showError)
+    }
+    return resource
+}

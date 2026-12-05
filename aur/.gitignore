@@ -1,0 +1,6 @@
+/build/
+/src/
+/pkg/
+/auvora/
+/auvora-kmp/
+/*.pkg.tar.zst

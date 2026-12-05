@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Auvora
+Comment=Stream and manage your YouTube Music library
+Exec=com.auvora.desktop %u
+Icon=com.auvora.desktop
+Terminal=false
+Categories=AudioVideo;Player;Music;
+StartupWMClass=Auvora
+Keywords=music;player;youtube;streaming;
+MimeType=x-scheme-handler/auvora;x-scheme-handler/metrolist-auth;

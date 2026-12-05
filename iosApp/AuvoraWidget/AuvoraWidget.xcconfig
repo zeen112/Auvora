@@ -1,0 +1,8 @@
+#include "../Configuration/Config.xcconfig"
+
+PRODUCT_NAME = AuvoraWidget
+PRODUCT_BUNDLE_IDENTIFIER = com.auvora.AuvoraApp.widget
+CODE_SIGN_ENTITLEMENTS = AuvoraWidget/AuvoraWidget.entitlements
+INFOPLIST_FILE = AuvoraWidget/Info.plist
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+SKIP_INSTALL = YES
