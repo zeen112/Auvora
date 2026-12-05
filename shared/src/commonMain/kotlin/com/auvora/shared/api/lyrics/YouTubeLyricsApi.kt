@@ -5,7 +5,7 @@
 
 package com.auvora.shared.api.lyrics
 
-import com.auvora.innertubex.models.YouTubeClient
+import com.metrolist.innertubex.models.YouTubeClient
 import kotlinx.serialization.json.JsonObject
 
 data class YouTubeTranscriptWord(

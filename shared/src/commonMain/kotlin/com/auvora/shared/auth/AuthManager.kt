@@ -1,10 +1,10 @@
 package com.auvora.shared.auth
 
-import com.auvora.innertubex.InnerTube
-import com.auvora.innertubex.models.AccountInfo
-import com.auvora.innertubex.models.response.AccountsListResponse
-import com.auvora.innertubex.utils.parseCookieString
-import com.auvora.innertubex.utils.sanitizeCookieString
+import com.metrolist.innertubex.InnerTube
+import com.metrolist.innertubex.models.AccountInfo
+import com.metrolist.innertubex.models.response.AccountsListResponse
+import com.metrolist.innertubex.utils.parseCookieString
+import com.metrolist.innertubex.utils.sanitizeCookieString
 import com.auvora.shared.api.YouTubeRepository
 import com.auvora.shared.constants.DelegatedSessionDataSyncIdKey
 import com.auvora.shared.constants.DelegatedSessionIdKey

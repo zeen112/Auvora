@@ -66,7 +66,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.auvora.innertubex.models.AccountInfo
+import com.metrolist.innertubex.models.AccountInfo
 import com.auvora.shared.auth.AuthManager
 import com.auvora.shared.auth.hasSupportedYouTubeAuthCookie
 import com.auvora.shared.generated.resources.Res

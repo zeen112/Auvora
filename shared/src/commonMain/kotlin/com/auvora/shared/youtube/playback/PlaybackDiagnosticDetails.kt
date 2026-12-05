@@ -1,12 +1,12 @@
 package com.auvora.shared.youtube.playback
 
-import com.auvora.innertubex.InnerTube
-import com.auvora.innertubex.extraction.ContentHints
-import com.auvora.innertubex.extraction.StreamDiagnostics
-import com.auvora.innertubex.extraction.StreamResolveException
-import com.auvora.innertubex.extraction.TokenProviderCapabilities
-import com.auvora.innertubex.sabr.SabrBootstrap
-import com.auvora.innertubex.sabr.SabrProtocolException
+import com.metrolist.innertubex.InnerTube
+import com.metrolist.innertubex.extraction.ContentHints
+import com.metrolist.innertubex.extraction.StreamDiagnostics
+import com.metrolist.innertubex.extraction.StreamResolveException
+import com.metrolist.innertubex.extraction.TokenProviderCapabilities
+import com.metrolist.innertubex.sabr.SabrBootstrap
+import com.metrolist.innertubex.sabr.SabrProtocolException
 import com.auvora.shared.BuildConfig
 import com.auvora.shared.model.SongItem
 import com.auvora.shared.playback.PlaybackFailure

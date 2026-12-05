@@ -88,7 +88,7 @@ import com.auvora.android.ui.utils.playSong
 import com.auvora.android.utils.copyToClipboard
 import com.auvora.android.utils.startActivitySafely
 import com.auvora.android.viewmodels.SearchViewModel
-import com.auvora.innertubex.utils.YouTubeUrlParser
+import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.album_link
 import com.auvora.shared.generated.resources.artist_link

@@ -50,9 +50,9 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.auvora.android.playback.LocalPlayerConnection
 import com.auvora.android.viewmodels.PlaybackBenchmarkViewModel
-import com.auvora.innertubex.extraction.strategy.PlaybackClientCatalog
-import com.auvora.innertubex.extraction.strategy.PlaybackClientOption
-import com.auvora.innertubex.extraction.strategy.PlaybackTransport
+import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
+import com.metrolist.innertubex.extraction.strategy.PlaybackClientOption
+import com.metrolist.innertubex.extraction.strategy.PlaybackTransport
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.devtools_playback_benchmark_active
 import com.auvora.shared.generated.resources.devtools_playback_benchmark_anonymous_session

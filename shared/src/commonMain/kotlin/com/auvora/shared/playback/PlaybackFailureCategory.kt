@@ -1,8 +1,8 @@
 package com.auvora.shared.playback
 
-import com.auvora.innertubex.extraction.StreamResolveException
-import com.auvora.innertubex.sabr.SabrFailureKind
-import com.auvora.innertubex.sabr.SabrProtocolException
+import com.metrolist.innertubex.extraction.StreamResolveException
+import com.metrolist.innertubex.sabr.SabrFailureKind
+import com.metrolist.innertubex.sabr.SabrProtocolException
 import com.auvora.shared.youtube.playback.playbackFailureCategory
 
 enum class PlaybackFailureCategory {

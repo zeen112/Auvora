@@ -12,8 +12,8 @@ import com.auvora.desktop.state.app.AppState
 import com.auvora.desktop.state.app.DesktopNavigation
 import com.auvora.desktop.state.playback.PlayerState
 import com.auvora.desktop.storage.DownloadManager
-import com.auvora.innertubex.InnerTube
-import com.auvora.innertubex.InnerTubeHttpException
+import com.metrolist.innertubex.InnerTube
+import com.metrolist.innertubex.InnerTubeHttpException
 import com.auvora.shared.api.PlaylistNotFoundException
 import com.auvora.shared.api.YouTubeRepository
 import com.auvora.shared.api.playlistSongs

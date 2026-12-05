@@ -1,6 +1,6 @@
 package com.auvora.shared.cast
 
-import com.auvora.innertubex.extraction.AudioQuality
+import com.metrolist.innertubex.extraction.AudioQuality
 import com.auvora.shared.model.SongItem
 import com.auvora.shared.playback.MusicQueueEntry
 import com.auvora.shared.youtube.playback.PlaybackResource

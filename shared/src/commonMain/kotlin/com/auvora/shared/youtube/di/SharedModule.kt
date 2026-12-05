@@ -1,16 +1,16 @@
 package com.auvora.shared.youtube.di
 
-import com.auvora.innertubex.InnerTube
-import com.auvora.innertubex.cipher.RemotePlayerConfigStore
-import com.auvora.innertubex.cipher.YouTubeCipherService
-import com.auvora.innertubex.extraction.InnerTubeExtractor
-import com.auvora.innertubex.extraction.StreamExtractor
-import com.auvora.innertubex.extraction.TokenProvider
-import com.auvora.innertubex.extraction.YtConfigParser
-import com.auvora.innertubex.extraction.YtConfigParserImpl
-import com.auvora.innertubex.extraction.strategy.ClientFallbackStrategy
-import com.auvora.innertubex.extraction.strategy.ClientHealthMonitor
-import com.auvora.innertubex.extraction.strategy.ContentAwareFallbackStrategy
+import com.metrolist.innertubex.InnerTube
+import com.metrolist.innertubex.cipher.RemotePlayerConfigStore
+import com.metrolist.innertubex.cipher.YouTubeCipherService
+import com.metrolist.innertubex.extraction.InnerTubeExtractor
+import com.metrolist.innertubex.extraction.StreamExtractor
+import com.metrolist.innertubex.extraction.TokenProvider
+import com.metrolist.innertubex.extraction.YtConfigParser
+import com.metrolist.innertubex.extraction.YtConfigParserImpl
+import com.metrolist.innertubex.extraction.strategy.ClientFallbackStrategy
+import com.metrolist.innertubex.extraction.strategy.ClientHealthMonitor
+import com.metrolist.innertubex.extraction.strategy.ContentAwareFallbackStrategy
 import com.auvora.shared.BuildConfig
 import com.auvora.shared.api.lyrics.AiModelCatalog
 import com.auvora.shared.api.lyrics.LyprioLyricsProvider

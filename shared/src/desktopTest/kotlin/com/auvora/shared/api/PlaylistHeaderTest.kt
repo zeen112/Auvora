@@ -1,7 +1,7 @@
 package com.auvora.shared.api
 
-import com.auvora.innertubex.InnerTube
-import com.auvora.innertubex.models.response.BrowseResponse
+import com.metrolist.innertubex.InnerTube
+import com.metrolist.innertubex.models.response.BrowseResponse
 import com.auvora.shared.model.PlaylistItem
 import com.auvora.shared.settings.Settings
 import com.russhwolf.settings.MapSettings

@@ -42,11 +42,11 @@ import com.auvora.android.widget.AuvoraWidgetManager
 import com.auvora.android.widget.EXTRA_WIDGET_COMMAND_TOKEN
 import com.auvora.android.widget.MusicWidgetReceiver
 import com.auvora.android.widget.WIDGET_COMMAND_TOKEN
-import com.auvora.innertubex.extraction.AudioQuality
-import com.auvora.innertubex.extraction.ContentHints
-import com.auvora.innertubex.extraction.TokenProvider
-import com.auvora.innertubex.sabr.SabrVideoVariant
-import com.auvora.innertubex.sabr.findSabrProtocolException
+import com.metrolist.innertubex.extraction.AudioQuality
+import com.metrolist.innertubex.extraction.ContentHints
+import com.metrolist.innertubex.extraction.TokenProvider
+import com.metrolist.innertubex.sabr.SabrVideoVariant
+import com.metrolist.innertubex.sabr.findSabrProtocolException
 import com.auvora.shared.BuildConfig
 import com.auvora.shared.api.PlaylistPage
 import com.auvora.shared.api.lastfm.LastFM

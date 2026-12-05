@@ -18,7 +18,7 @@ import com.auvora.android.ui.player.canvasCacheIdentity
 import com.auvora.android.ui.player.prepareCanvasClips
 import com.auvora.android.ui.theme.PlayerColorExtractor
 import com.auvora.android.utils.artworkUiVisible
-import com.auvora.innertubex.extraction.ContentHints
+import com.metrolist.innertubex.extraction.ContentHints
 import com.auvora.shared.api.artwork.CanvasContentSource
 import com.auvora.shared.api.artwork.DirectCanvasProvider
 import com.auvora.shared.api.artwork.animatedCoverCacheQuality

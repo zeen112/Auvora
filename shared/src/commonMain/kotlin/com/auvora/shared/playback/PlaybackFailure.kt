@@ -1,6 +1,6 @@
 package com.auvora.shared.playback
 
-import com.auvora.innertubex.sabr.SabrFailureKind
+import com.metrolist.innertubex.sabr.SabrFailureKind
 
 data class PlaybackFailure(
     val stage: String,

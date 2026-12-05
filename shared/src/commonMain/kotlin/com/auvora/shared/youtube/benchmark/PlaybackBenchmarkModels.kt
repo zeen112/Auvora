@@ -1,6 +1,6 @@
 package com.auvora.shared.youtube.benchmark
 
-import com.auvora.innertubex.extraction.strategy.PlaybackClientOption
+import com.metrolist.innertubex.extraction.strategy.PlaybackClientOption
 
 enum class PlaybackBenchmarkCase {
     NORMAL,

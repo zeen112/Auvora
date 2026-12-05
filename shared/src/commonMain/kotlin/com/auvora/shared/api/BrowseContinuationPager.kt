@@ -1,6 +1,6 @@
 package com.auvora.shared.api
 
-import com.auvora.innertubex.models.response.BrowseResponse
+import com.metrolist.innertubex.models.response.BrowseResponse
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

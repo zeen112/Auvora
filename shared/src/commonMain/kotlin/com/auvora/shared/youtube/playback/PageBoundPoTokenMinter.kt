@@ -1,14 +1,14 @@
 package com.auvora.shared.youtube.playback
 
-import com.auvora.innertubex.bodyAsTextLimited
-import com.auvora.innertubex.extraction.potoken.PoTokenException
-import com.auvora.innertubex.extraction.potoken.parseAttestationChallengeData
-import com.auvora.innertubex.extraction.potoken.parseAttestationInterpreterUrl
-import com.auvora.innertubex.extraction.potoken.parseIntegrityTokenData
-import com.auvora.innertubex.extraction.potoken.parseWebPageAttestationContext
-import com.auvora.innertubex.extraction.potoken.requireTrustedAttestationInterpreterUrl
-import com.auvora.innertubex.extraction.potoken.stringToU8
-import com.auvora.innertubex.extraction.potoken.u8ToBase64
+import com.metrolist.innertubex.bodyAsTextLimited
+import com.metrolist.innertubex.extraction.potoken.PoTokenException
+import com.metrolist.innertubex.extraction.potoken.parseAttestationChallengeData
+import com.metrolist.innertubex.extraction.potoken.parseAttestationInterpreterUrl
+import com.metrolist.innertubex.extraction.potoken.parseIntegrityTokenData
+import com.metrolist.innertubex.extraction.potoken.parseWebPageAttestationContext
+import com.metrolist.innertubex.extraction.potoken.requireTrustedAttestationInterpreterUrl
+import com.metrolist.innertubex.extraction.potoken.stringToU8
+import com.metrolist.innertubex.extraction.potoken.u8ToBase64
 import com.auvora.shared.network.HttpFailureLog
 import com.auvora.shared.network.sharedHttpTransportHandlesFailures
 import io.ktor.client.HttpClient

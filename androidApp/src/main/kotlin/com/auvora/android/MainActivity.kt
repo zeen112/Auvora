@@ -64,7 +64,7 @@ import com.auvora.android.ui.theme.AuvoraTheme
 import com.auvora.android.ui.toIncomingDestination
 import com.auvora.android.utils.CrashHandler
 import com.auvora.android.utils.isAndroidTv
-import com.auvora.innertubex.extraction.TokenProvider
+import com.metrolist.innertubex.extraction.TokenProvider
 import com.auvora.shared.model.SongItem
 import com.auvora.shared.settings.LibraryFilterType
 import com.auvora.shared.settings.Settings

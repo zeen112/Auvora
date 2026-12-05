@@ -1,7 +1,7 @@
 package com.auvora.shared.playback
 
-import com.auvora.innertubex.extraction.StreamDiagnostics
-import com.auvora.innertubex.extraction.StreamResolveException
+import com.metrolist.innertubex.extraction.StreamDiagnostics
+import com.metrolist.innertubex.extraction.StreamResolveException
 import com.auvora.shared.model.SongItem
 import com.auvora.shared.utils.PLAYBACK_FAILURE_LOG_PREFIX
 import com.auvora.shared.utils.redactDiagnosticText

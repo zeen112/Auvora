@@ -12,7 +12,7 @@ import com.auvora.desktop.state.app.AppState
 import com.auvora.desktop.state.app.DesktopNavigation
 import com.auvora.desktop.state.app.UiState
 import com.auvora.desktop.state.playback.PlayerState
-import com.auvora.innertubex.utils.YouTubeUrlParser
+import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.search_history_removal_failed
 import com.auvora.shared.model.SearchFilter

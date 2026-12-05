@@ -1,6 +1,6 @@
 package com.auvora.shared.api
 
-import com.auvora.innertubex.InnerTube
+import com.metrolist.innertubex.InnerTube
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.sync.Mutex

@@ -1,7 +1,7 @@
 package com.auvora.shared.api
 
-import com.auvora.innertubex.models.AccountInfo
-import com.auvora.innertubex.models.response.AccountsListResponse
+import com.metrolist.innertubex.models.AccountInfo
+import com.metrolist.innertubex.models.response.AccountsListResponse
 import com.auvora.shared.ui.sanitizeDataSyncId
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray

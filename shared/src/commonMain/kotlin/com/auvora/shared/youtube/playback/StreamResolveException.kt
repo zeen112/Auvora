@@ -1,6 +1,6 @@
 package com.auvora.shared.youtube.playback
 
-import com.auvora.innertubex.extraction.StreamResolveException
+import com.metrolist.innertubex.extraction.StreamResolveException
 import com.auvora.shared.playback.PlaybackErrorContext
 import com.auvora.shared.playback.PlaybackFailureCategory
 import io.ktor.client.network.sockets.ConnectTimeoutException

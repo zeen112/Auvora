@@ -1,9 +1,9 @@
 package com.auvora.shared.youtube.playback
 
-import com.auvora.innertubex.extraction.PoTokenResult
-import com.auvora.innertubex.extraction.TokenProvider
-import com.auvora.innertubex.extraction.TokenProviderCapabilities
-import com.auvora.innertubex.extraction.strategy.PoTokenProviderKind
+import com.metrolist.innertubex.extraction.PoTokenResult
+import com.metrolist.innertubex.extraction.TokenProvider
+import com.metrolist.innertubex.extraction.TokenProviderCapabilities
+import com.metrolist.innertubex.extraction.strategy.PoTokenProviderKind
 import com.auvora.shared.network.HttpFailureLog
 import com.auvora.shared.youtube.logging.YtLogger
 import io.ktor.client.HttpClient

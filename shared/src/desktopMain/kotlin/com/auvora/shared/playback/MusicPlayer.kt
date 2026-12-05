@@ -1,9 +1,9 @@
 package com.auvora.shared.playback
 
 import androidx.compose.runtime.snapshotFlow
-import com.auvora.innertubex.sabr.ExperimentalSabrApi
-import com.auvora.innertubex.sabr.SabrVideoStream
-import com.auvora.innertubex.sabr.findSabrProtocolException
+import com.metrolist.innertubex.sabr.ExperimentalSabrApi
+import com.metrolist.innertubex.sabr.SabrVideoStream
+import com.metrolist.innertubex.sabr.findSabrProtocolException
 import com.auvora.shared.deviceconnect.DcLocalPlaybackState
 import com.auvora.shared.deviceconnect.DeviceConnectControllerClock
 import com.auvora.shared.model.MUSIC_VIDEO_TYPE_LIVE

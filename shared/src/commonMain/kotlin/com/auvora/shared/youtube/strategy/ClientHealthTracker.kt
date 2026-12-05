@@ -1,10 +1,10 @@
 package com.auvora.shared.youtube.strategy
 
-import com.auvora.innertubex.extraction.ContentHints
-import com.auvora.innertubex.extraction.strategy.ClientFailureKind
-import com.auvora.innertubex.extraction.strategy.ClientHealthMonitor
-import com.auvora.innertubex.extraction.strategy.ClientHealthScope
-import com.auvora.innertubex.utils.sha1
+import com.metrolist.innertubex.extraction.ContentHints
+import com.metrolist.innertubex.extraction.strategy.ClientFailureKind
+import com.metrolist.innertubex.extraction.strategy.ClientHealthMonitor
+import com.metrolist.innertubex.extraction.strategy.ClientHealthScope
+import com.metrolist.innertubex.utils.sha1
 import com.auvora.shared.settings.Settings
 import com.auvora.shared.utils.Logger
 import com.auvora.shared.youtube.playback.PlaybackNetworkState

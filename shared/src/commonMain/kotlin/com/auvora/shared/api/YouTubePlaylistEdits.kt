@@ -1,11 +1,11 @@
 package com.auvora.shared.api
 
-import com.auvora.innertubex.InnerTube
-import com.auvora.innertubex.InnerTubeHttpException
-import com.auvora.innertubex.bodyAsTextLimited
-import com.auvora.innertubex.models.YouTubeClient
-import com.auvora.innertubex.models.response.BrowseResponse
-import com.auvora.innertubex.models.response.CreatePlaylistResponse
+import com.metrolist.innertubex.InnerTube
+import com.metrolist.innertubex.InnerTubeHttpException
+import com.metrolist.innertubex.bodyAsTextLimited
+import com.metrolist.innertubex.models.YouTubeClient
+import com.metrolist.innertubex.models.response.BrowseResponse
+import com.metrolist.innertubex.models.response.CreatePlaylistResponse
 import com.auvora.shared.auth.isDelegationInstallationOf
 import com.auvora.shared.auth.isExpiredYouTubeSessionResponse
 import com.auvora.shared.auth.isVisitorPublicationOf

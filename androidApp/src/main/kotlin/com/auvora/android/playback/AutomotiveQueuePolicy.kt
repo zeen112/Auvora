@@ -5,7 +5,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
-import com.auvora.innertubex.extraction.StreamResolveException
+import com.metrolist.innertubex.extraction.StreamResolveException
 import com.auvora.shared.deviceconnect.DcRepeatMode
 import com.auvora.shared.model.SongItem
 import com.auvora.shared.model.isPodcast

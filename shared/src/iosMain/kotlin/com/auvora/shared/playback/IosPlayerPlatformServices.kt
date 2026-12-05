@@ -5,7 +5,7 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
-import com.auvora.innertubex.extraction.ContentHints
+import com.metrolist.innertubex.extraction.ContentHints
 import com.auvora.shared.model.SongItem
 import com.auvora.shared.ui.settings.IosNativeFiles
 import com.auvora.shared.ui.theme.ThemeColorExtractor

@@ -1,6 +1,6 @@
 package com.auvora.shared.api
 
-import com.auvora.innertubex.InnerTube
+import com.metrolist.innertubex.InnerTube
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond

@@ -1,6 +1,6 @@
 package com.auvora.shared.settings
 
-import com.auvora.innertubex.models.response.AccountsListResponse
+import com.metrolist.innertubex.models.response.AccountsListResponse
 import com.auvora.shared.auth.AuthManager
 import com.auvora.shared.auth.invalidateYouTubeSession
 import com.auvora.shared.auth.isDelegatedSessionLookupPending

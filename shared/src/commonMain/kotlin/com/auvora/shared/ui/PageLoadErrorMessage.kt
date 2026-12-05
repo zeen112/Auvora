@@ -1,7 +1,7 @@
 package com.auvora.shared.ui
 
 import androidx.compose.runtime.Composable
-import com.auvora.innertubex.InnerTubeHttpException
+import com.metrolist.innertubex.InnerTubeHttpException
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.error_unknown
 import com.auvora.shared.generated.resources.page_load_failed_with_error

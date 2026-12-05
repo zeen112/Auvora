@@ -1,6 +1,6 @@
 package com.auvora.shared.playback
 
-import com.auvora.innertubex.extraction.strategy.PlaybackClientCatalog
+import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.auvora.shared.youtube.playback.PlaybackEventKind
 import com.auvora.shared.youtube.playback.PlaybackEventLog
 import com.auvora.shared.youtube.playback.PlaybackResource

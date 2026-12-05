@@ -8,8 +8,8 @@ import coil3.annotation.ExperimentalCoilApi
 import coil3.decode.BlackholeDecoder
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
-import com.auvora.innertubex.extraction.AudioQuality
-import com.auvora.innertubex.extraction.ContentHints
+import com.metrolist.innertubex.extraction.AudioQuality
+import com.metrolist.innertubex.extraction.ContentHints
 import com.auvora.shared.api.artwork.AnimatedArtworkService
 import com.auvora.shared.api.artwork.CanvasArtworkState
 import com.auvora.shared.api.artwork.CanvasContentSource

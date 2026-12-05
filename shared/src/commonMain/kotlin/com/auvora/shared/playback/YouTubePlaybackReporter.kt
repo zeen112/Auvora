@@ -1,9 +1,9 @@
 package com.auvora.shared.playback
 
 import androidx.compose.runtime.snapshotFlow
-import com.auvora.innertubex.extraction.PlaybackTrackingData
-import com.auvora.innertubex.extraction.generateClientPlaybackNonce
-import com.auvora.innertubex.models.YouTubeClient
+import com.metrolist.innertubex.extraction.PlaybackTrackingData
+import com.metrolist.innertubex.extraction.generateClientPlaybackNonce
+import com.metrolist.innertubex.models.YouTubeClient
 import com.auvora.shared.api.YouTubeRepository
 import com.auvora.shared.api.YouTubeRepository.PlaybackTrackingSession
 import com.auvora.shared.auth.isDelegatedSessionLookupPending

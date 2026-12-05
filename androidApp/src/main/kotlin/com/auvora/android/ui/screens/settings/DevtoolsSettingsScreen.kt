@@ -37,8 +37,8 @@ import androidx.compose.ui.unit.dp
 import com.auvora.android.ui.component.Material3SettingsGroup
 import com.auvora.android.ui.component.Material3SettingsItem
 import com.auvora.android.utils.CrashHandler
-import com.auvora.innertubex.extraction.strategy.PlaybackClientCatalog
-import com.auvora.innertubex.extraction.strategy.PlaybackClientManifest
+import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
+import com.metrolist.innertubex.extraction.strategy.PlaybackClientManifest
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.cancel
 import com.auvora.shared.generated.resources.cd_devtools

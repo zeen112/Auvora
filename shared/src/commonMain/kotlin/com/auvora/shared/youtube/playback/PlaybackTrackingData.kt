@@ -1,7 +1,7 @@
 package com.auvora.shared.youtube.playback
 
-import com.auvora.innertubex.extraction.generateClientPlaybackNonce
-import com.auvora.innertubex.extraction.replaceClientPlaybackNonce
+import com.metrolist.innertubex.extraction.generateClientPlaybackNonce
+import com.metrolist.innertubex.extraction.replaceClientPlaybackNonce
 
 internal fun PlaybackResource.withFreshClientPlaybackNonce(): PlaybackResource = withClientPlaybackNonce(generateClientPlaybackNonce())
 

@@ -18,9 +18,9 @@ import com.auvora.desktop.storage.DownloadManager
 import com.auvora.desktop.storage.SongCacheManager
 import com.auvora.desktop.utils.ComposeTrayManager
 import com.auvora.desktop.window.playbackWindowVisibility
-import com.auvora.innertubex.extraction.AudioQuality
-import com.auvora.innertubex.extraction.ContentHints
-import com.auvora.innertubex.extraction.strategy.PlaybackClientCatalog
+import com.metrolist.innertubex.extraction.AudioQuality
+import com.metrolist.innertubex.extraction.ContentHints
+import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.auvora.shared.BuildConfig
 import com.auvora.shared.api.musicvideo.CounterpartPositionMap
 import com.auvora.shared.api.musicvideo.MusicTrackResult

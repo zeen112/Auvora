@@ -1,6 +1,6 @@
 package com.auvora.shared.api
 
-import com.auvora.innertubex.InnerTube
+import com.metrolist.innertubex.InnerTube
 import com.auvora.shared.model.SearchFilter
 import com.auvora.shared.settings.Settings
 import com.russhwolf.settings.MapSettings

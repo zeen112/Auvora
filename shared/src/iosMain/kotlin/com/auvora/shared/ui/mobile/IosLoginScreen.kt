@@ -41,7 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitView
-import com.auvora.innertubex.models.response.AccountsListResponse
+import com.metrolist.innertubex.models.response.AccountsListResponse
 import com.auvora.shared.auth.AccountDiscoveryAction
 import com.auvora.shared.auth.AuthManager
 import com.auvora.shared.auth.accountDiscoveryAction

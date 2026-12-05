@@ -1,6 +1,6 @@
 package com.auvora.shared.recognition
 
-import com.auvora.innertubex.utils.YouTubeUrlParser
+import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.recognition_failed
 import com.auvora.shared.generated.resources.recognition_notification_no_match

@@ -1,10 +1,10 @@
 package com.auvora.shared.youtube.lyrics
 
-import com.auvora.innertubex.InnerTube
-import com.auvora.innertubex.bodyAsJsonObjectLimited
-import com.auvora.innertubex.fetchCaptionText
-import com.auvora.innertubex.models.YouTubeClient
-import com.auvora.innertubex.transcriptCues
+import com.metrolist.innertubex.InnerTube
+import com.metrolist.innertubex.bodyAsJsonObjectLimited
+import com.metrolist.innertubex.fetchCaptionText
+import com.metrolist.innertubex.models.YouTubeClient
+import com.metrolist.innertubex.transcriptCues
 import com.auvora.shared.api.lyrics.YouTubeLyricsApi
 import com.auvora.shared.api.lyrics.YouTubeTranscriptCue
 import kotlinx.serialization.json.JsonArray

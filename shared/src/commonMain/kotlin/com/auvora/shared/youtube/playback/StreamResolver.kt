@@ -1,7 +1,7 @@
 package com.auvora.shared.youtube.playback
 
-import com.auvora.innertubex.extraction.AudioQuality
-import com.auvora.innertubex.extraction.ContentHints
+import com.metrolist.innertubex.extraction.AudioQuality
+import com.metrolist.innertubex.extraction.ContentHints
 import com.auvora.shared.model.SongItem
 import com.auvora.shared.playback.PlaybackFailureCategory
 

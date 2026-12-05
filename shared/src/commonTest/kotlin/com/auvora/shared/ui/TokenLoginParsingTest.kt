@@ -1,6 +1,6 @@
 package com.auvora.shared.ui
 
-import com.auvora.innertubex.models.AccountInfo
+import com.metrolist.innertubex.models.AccountInfo
 import com.auvora.shared.auth.delegatedSessionIdFromDataSyncId
 import com.auvora.shared.auth.supportedYouTubeAuthCredential
 import kotlin.test.Test

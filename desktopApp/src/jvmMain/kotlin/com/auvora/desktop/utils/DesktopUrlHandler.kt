@@ -16,7 +16,7 @@ import com.auvora.desktop.state.content.SearchState
 import com.auvora.desktop.state.playback.ListenTogetherState
 import com.auvora.desktop.state.playback.PlayerState
 import com.auvora.desktop.window.runOnDesktopUiThread
-import com.auvora.innertubex.utils.YouTubeUrlParser
+import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.auvora.shared.settings.Settings
 import com.auvora.shared.utils.extractListenTogetherRoomCode
 import com.auvora.shared.utils.isListenTogetherUrl

@@ -1,7 +1,7 @@
 package com.auvora.shared.api
 
-import com.auvora.innertubex.InnerTube
-import com.auvora.innertubex.models.response.BrowseResponse
+import com.metrolist.innertubex.InnerTube
+import com.metrolist.innertubex.models.response.BrowseResponse
 import com.auvora.shared.api.YouTubeResponseParser.asObject
 import com.auvora.shared.api.YouTubeResponseParser.findAllObjects
 import com.auvora.shared.api.YouTubeResponseParser.primitiveText

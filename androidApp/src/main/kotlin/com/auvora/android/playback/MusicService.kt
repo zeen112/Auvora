@@ -68,7 +68,7 @@ import com.auvora.android.widget.WidgetControls
 import com.auvora.android.widget.sampleWidgetProgress
 import com.auvora.android.widget.shouldSampleWidgetProgress
 import com.auvora.android.widget.widgetScreenInteractive
-import com.auvora.innertubex.extraction.TokenProvider
+import com.metrolist.innertubex.extraction.TokenProvider
 import com.auvora.shared.BuildConfig
 import com.auvora.shared.api.PlaylistPage
 import com.auvora.shared.api.musicvideo.MusicVideoResolver

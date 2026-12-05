@@ -1,6 +1,6 @@
 package com.auvora.shared.ui.wrapped
 
-import com.auvora.innertubex.extraction.AudioQuality
+import com.metrolist.innertubex.extraction.AudioQuality
 import com.auvora.shared.model.SongItem
 import com.auvora.shared.playback.downloadSabrAudio
 import com.auvora.shared.settings.Settings

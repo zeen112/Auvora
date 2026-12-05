@@ -1,6 +1,6 @@
 package com.auvora.shared.api
 
-import com.auvora.innertubex.models.response.BrowseResponse
+import com.metrolist.innertubex.models.response.BrowseResponse
 import com.auvora.shared.model.AlbumItem
 import com.auvora.shared.model.AlbumTiny
 import com.auvora.shared.model.ArtistTiny

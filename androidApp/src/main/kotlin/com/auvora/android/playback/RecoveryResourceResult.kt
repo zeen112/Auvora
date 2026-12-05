@@ -2,7 +2,7 @@ package com.auvora.android.playback
 
 import androidx.media3.common.MimeTypes
 import androidx.media3.exoplayer.ExoPlaybackException
-import com.auvora.innertubex.extraction.ContentHints
+import com.metrolist.innertubex.extraction.ContentHints
 import com.auvora.shared.model.SongItem
 import com.auvora.shared.playback.PlaybackFailureCategory
 import com.auvora.shared.playback.PlaybackFailureClassifier

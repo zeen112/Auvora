@@ -1,6 +1,6 @@
 package com.auvora.shared.youtube.innertube
 
-import com.auvora.innertubex.InnerTube
+import com.metrolist.innertubex.InnerTube
 import com.auvora.shared.network.createHttpClient
 import com.auvora.shared.settings.Settings
 import io.ktor.client.HttpClient

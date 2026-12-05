@@ -1,6 +1,6 @@
 package com.auvora.shared.playlist
 
-import com.auvora.innertubex.InnerTube
+import com.metrolist.innertubex.InnerTube
 import com.auvora.shared.model.YTItem
 import com.auvora.shared.model.librarySearchKey
 import com.auvora.shared.state.GlobalInnerTube

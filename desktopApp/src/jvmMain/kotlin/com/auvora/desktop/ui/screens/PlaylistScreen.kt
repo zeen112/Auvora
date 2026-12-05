@@ -61,7 +61,7 @@ import com.auvora.desktop.ui.components.SongSwipeActions
 import com.auvora.desktop.utils.pickDesktopFile
 import com.auvora.desktop.utils.playlistCoverExtensions
 import com.auvora.desktop.utils.readPlaylistCover
-import com.auvora.innertubex.InnerTubeHttpException
+import com.metrolist.innertubex.InnerTubeHttpException
 import com.auvora.shared.api.PlaylistNotFoundException
 import com.auvora.shared.api.PlaylistSongAlreadyPresentException
 import com.auvora.shared.api.playlistSongs

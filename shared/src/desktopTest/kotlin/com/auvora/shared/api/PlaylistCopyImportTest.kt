@@ -1,6 +1,6 @@
 package com.auvora.shared.api
 
-import com.auvora.innertubex.InnerTube
+import com.metrolist.innertubex.InnerTube
 import com.auvora.shared.db.entities.PlaylistEntity
 import com.auvora.shared.db.getDatabaseBuilder
 import com.auvora.shared.model.SongItem
