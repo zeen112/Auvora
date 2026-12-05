@@ -3,7 +3,6 @@ package com.auvora.shared.ui.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -36,6 +35,7 @@ import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import com.auvora.shared.ui.navigation.AuvoraMotion
 import com.auvora.shared.ui.navigation.LocalNavigationContainerState
 import com.auvora.shared.ui.navigation.NavigationPopupOrigin
 import com.auvora.shared.ui.navigation.blockInput
@@ -74,8 +74,8 @@ private fun rememberPopupSession(visible: Boolean): PopupSession {
     val session = remember { PopupSession() }
     val containers = LocalNavigationContainerState.current
     if (session.state.request(visible) && visible) session.origin = containers?.takePopupSource()
-    val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    val spatial = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    val effects = AuvoraMotion.effectsSpec<Float>()
+    val spatial = AuvoraMotion.dialogSpec<Float>()
     LaunchedEffect(visible) {
         session.state.animate {
             coroutineScope {

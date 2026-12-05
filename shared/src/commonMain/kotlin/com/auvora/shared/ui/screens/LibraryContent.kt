@@ -147,6 +147,7 @@ import com.auvora.shared.ui.icons.SongStatusIcons
 import com.auvora.shared.ui.menu.ExpressiveSelectionMenu
 import com.auvora.shared.ui.menu.trackPressPosition
 import com.auvora.shared.ui.navigation.AdaptiveWidthBreakpoint
+import com.auvora.shared.ui.navigation.AuvoraStaggerItem
 import com.auvora.shared.ui.navigation.LocalRootContentActive
 import com.auvora.shared.ui.navigation.LocalUseDesktopUi
 import com.auvora.shared.ui.navigation.blockInput
@@ -549,18 +550,20 @@ fun LibraryContent(
                         ) { index ->
                             val playlist = searchedAutoPlaylists[index]
                             Box(Modifier.animateItem()) {
-                                itemContainer(
-                                    HiddenLibraryItem(
-                                        HiddenLibraryItemType.AUTO,
-                                        playlist.type,
-                                        playlist.title,
-                                        subtitle = playlist.subtitle,
-                                    ),
-                                    null,
-                                    isGridView,
-                                    { onAutoPlaylistClick(playlist.type) },
-                                ) {
-                                    AutoPlaylistItem(playlist, isGridView, sharedArtwork("auto_${playlist.type}"))
+                                AuvoraStaggerItem(index) {
+                                    itemContainer(
+                                        HiddenLibraryItem(
+                                            HiddenLibraryItemType.AUTO,
+                                            playlist.type,
+                                            playlist.title,
+                                            subtitle = playlist.subtitle,
+                                        ),
+                                        null,
+                                        isGridView,
+                                        { onAutoPlaylistClick(playlist.type) },
+                                    ) {
+                                        AutoPlaylistItem(playlist, isGridView, sharedArtwork("auto_${playlist.type}"))
+                                    }
                                 }
                             }
                         }
@@ -619,42 +622,46 @@ fun LibraryContent(
                                             dragGestureDetector =
                                                 if (isDesktop) DragGestureDetector.Press else DragGestureDetector.LongPress,
                                         )
-                                    itemContainer(
-                                        HiddenLibraryItem.from(item),
-                                        item,
-                                        isGridView,
-                                        {
-                                            dispatchLibraryItemClick(searchedItems, index, onPlaySongs, onItemClick)
-                                        },
-                                    ) {
-                                        LibraryItem(
-                                            artistLabel = text.artist,
-                                            item = item,
-                                            isGridView = isGridView,
-                                            artworkModifier = sharedArtwork(item.libraryReorderKey),
-                                            isCurrent = item is SongItem && playback.isCurrent,
-                                            isPlaying = playback.isPlaying,
-                                            onAlbumPlay =
-                                                (item as? AlbumItem)?.let { album ->
-                                                    onPlayAlbum?.let { play -> { play(album) } }
-                                                },
-                                            reorderHandle =
-                                                if (reorderEnabled && searchedItems.size > 1) {
-                                                    { modifier ->
-                                                        ReorderMenu(
-                                                            onMoveUp = moveTo(index - 1),
-                                                            onMoveDown = moveTo(index + 1),
-                                                            onMoveToTop = moveTo(0),
-                                                            onMoveToBottom = moveTo(searchedItems.lastIndex),
-                                                            modifier = modifier,
-                                                            dragHandleModifier = dragHandleModifier,
-                                                            onArtwork = true,
-                                                        )
-                                                    }
-                                                } else {
-                                                    null
-                                                },
-                                        )
+                                    // Stagger di dalam item reorderable: animasi
+                                    // masuk tidak mengganggu handle drag di luarnya.
+                                    AuvoraStaggerItem(index) {
+                                        itemContainer(
+                                            HiddenLibraryItem.from(item),
+                                            item,
+                                            isGridView,
+                                            {
+                                                dispatchLibraryItemClick(searchedItems, index, onPlaySongs, onItemClick)
+                                            },
+                                        ) {
+                                            LibraryItem(
+                                                artistLabel = text.artist,
+                                                item = item,
+                                                isGridView = isGridView,
+                                                artworkModifier = sharedArtwork(item.libraryReorderKey),
+                                                isCurrent = item is SongItem && playback.isCurrent,
+                                                isPlaying = playback.isPlaying,
+                                                onAlbumPlay =
+                                                    (item as? AlbumItem)?.let { album ->
+                                                        onPlayAlbum?.let { play -> { play(album) } }
+                                                    },
+                                                reorderHandle =
+                                                    if (reorderEnabled && searchedItems.size > 1) {
+                                                        { modifier ->
+                                                            ReorderMenu(
+                                                                onMoveUp = moveTo(index - 1),
+                                                                onMoveDown = moveTo(index + 1),
+                                                                onMoveToTop = moveTo(0),
+                                                                onMoveToBottom = moveTo(searchedItems.lastIndex),
+                                                                modifier = modifier,
+                                                                dragHandleModifier = dragHandleModifier,
+                                                                onArtwork = true,
+                                                            )
+                                                        }
+                                                    } else {
+                                                        null
+                                                    },
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -976,15 +983,25 @@ private fun AutoPlaylistItem(
         }
     } else {
         Box(Modifier.fillMaxWidth()) {
-            ListCard(
-                cover = libraryCover(playlist.type).takeIf { Settings.shared.collectionCovers[playlist.type] == null },
-                title = playlist.title,
-                subtitle = playlist.subtitle,
-                thumbnail = Settings.shared.collectionCovers[playlist.type],
-                icon = playlist.icon,
-                artworkModifier = artworkModifier,
-            )
-            playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    ListCard(
+                        cover = libraryCover(playlist.type).takeIf { Settings.shared.collectionCovers[playlist.type] == null },
+                        title = playlist.title,
+                        subtitle = playlist.subtitle,
+                        thumbnail = Settings.shared.collectionCovers[playlist.type],
+                        icon = playlist.icon,
+                        artworkModifier = artworkModifier,
+                    )
+                }
+                Icon(
+                    imageVector = AuvoraIcons.Outlined.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.CenterEnd).padding(end = 32.dp)) }
         }
     }
 }

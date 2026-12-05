@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="startup_background">@android:color/background_light</color>
+    <!-- Auvora ink: the splash is a near-black violet-tinted field with the
+         cream wave "A", the same ink as the main icon's rounded square.
+         Ronde 4: hijau gelap ronde 3 (#07130C) diganti tinta nyaris hitam
+         (#0B0A14) gaya Auvalys. -->
+    <color name="startup_background">#FF0B0A14</color>
     <color name="teal_200">#FF03DAC5</color>
     <color name="teal_700">#FF018786</color>
     <color name="ic_launcher_background">#FF000000</color>

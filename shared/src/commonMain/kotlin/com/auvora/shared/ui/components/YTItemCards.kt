@@ -12,6 +12,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -118,9 +119,11 @@ import com.auvora.shared.ui.icons.AuvoraIcons
 import com.auvora.shared.ui.menu.artworkMenuActions
 import com.auvora.shared.ui.menu.onSecondaryClick
 import com.auvora.shared.ui.navigation.AlbumArtworkSource
+import com.auvora.shared.ui.navigation.auvoraPress
 import com.auvora.shared.ui.navigation.navigationPageSource
 import com.auvora.shared.ui.navigation.navigationPopupSource
 import com.auvora.shared.ui.navigation.rememberAlbumArtworkSource
+import com.auvora.shared.ui.theme.AuvoraRadii
 import com.auvora.shared.ui.theme.gridCellInset
 import com.auvora.shared.ui.theme.gridCellShape
 import com.auvora.shared.ui.theme.uiEnhanced
@@ -272,6 +275,7 @@ fun SongListItem(
     val artworkShape = animatedCurrentSongArtworkShape(isCurrent, gridCellShape())
     val artworkRotation = rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
     val numberedArtwork = index != null && !showThumbnail && leadingContent == null
+    val pressSource = remember { MutableInteractionSource() }
     Row(
         modifier =
             modifier
@@ -283,6 +287,7 @@ fun SongListItem(
                 .focusOutline(if (isCurrent) CircleShape else gridCellShape())
                 .currentSongSemantics(isCurrent, isPlaying)
                 .combinedClickable(
+                    interactionSource = pressSource,
                     onClick = {
                         if (enabled) {
                             onClick()
@@ -292,6 +297,7 @@ fun SongListItem(
                     },
                     onLongClick = if (longClickEnabled) onLongClick ?: onShowMenu else null,
                 ).onSecondaryClick(onShowMenu)
+                .auvoraPress(pressSource)
                 .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -496,7 +502,14 @@ fun YTGridItem(
             lineHeight = if (largeText) 16.sp else 12.sp,
             fontWeight = FontWeight.Medium,
         )
-    val artworkCornerRadius = if (carouselItemDrawInfo == null) uiEnhanced(ThumbnailCornerRadius, 12.dp) else CarouselItemCornerRadius
+    val artworkCornerRadius =
+        if (carouselItemDrawInfo ==
+            null
+        ) {
+            uiEnhanced(ThumbnailCornerRadius, AuvoraRadii.tile)
+        } else {
+            CarouselItemCornerRadius
+        }
     val inset = if (carouselItemDrawInfo == null) gridCellInset() else 0.dp
     val artworkSize = (imageSize - inset * 2).coerceAtLeast(0.dp)
     val shape =
@@ -504,8 +517,9 @@ fun YTGridItem(
             ?: when (item) {
                 is ArtistItem -> artistArtworkShape(item.id)
                 is PodcastItem -> CircleShape
-                else -> RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp))
+                else -> RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, AuvoraRadii.tile))
             }
+    val pressSource = remember { MutableInteractionSource() }
 
     Column(
         modifier =
@@ -516,6 +530,7 @@ fun YTGridItem(
                 .artworkMenuActions(onMenuClick, menuActionLabel)
                 .then(if (pageArtwork != null) Modifier.navigationPageSource(pageArtwork.token) else Modifier)
                 .combinedClickable(
+                    interactionSource = pressSource,
                     enabled = itemEnabled || onMenuClick != null || item.isUnavailable,
                     onClick = {
                         if (itemEnabled && onClick != null) {
@@ -527,7 +542,8 @@ fun YTGridItem(
                     },
                     onLongClick = onLongClick ?: onMenuClick,
                     onLongClickLabel = menuActionLabel,
-                ).padding(inset)
+                ).auvoraPress(pressSource)
+                .padding(inset)
                 .padding(contentPadding),
     ) {
         Box(
@@ -786,6 +802,7 @@ fun YTListItem(
     val contentColor = colors.content
     val subtitleColor = colors.subtitle
     val linkColor = colors.link
+    val pressSource = remember { MutableInteractionSource() }
     Row(
         modifier =
             modifier
@@ -798,6 +815,7 @@ fun YTListItem(
                 .currentSongSemantics(currentSong, isPlaying)
                 .then(if (pageArtwork != null) Modifier.navigationPageSource(pageArtwork.token) else Modifier)
                 .combinedClickable(
+                    interactionSource = pressSource,
                     enabled = itemEnabled || onLongClick != null || onShowMenu != null || item.isUnavailable,
                     onClick = {
                         if (itemEnabled) {
@@ -809,6 +827,7 @@ fun YTListItem(
                     },
                     onLongClick = onLongClick ?: onShowMenu,
                 ).onSecondaryClick(onLongClick ?: onShowMenu)
+                .auvoraPress(pressSource)
                 .padding(contentPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1084,8 +1103,8 @@ fun GridCard(
                 cover = cover,
                 localArtwork = localArtwork,
                 iconSize = 56.dp,
-                cornerRadius = uiEnhanced(ThumbnailCornerRadius, 12.dp),
-                shape = artistId?.let { artistArtworkShape(it) } ?: RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp)),
+                cornerRadius = uiEnhanced(ThumbnailCornerRadius, AuvoraRadii.tile),
+                shape = artistId?.let { artistArtworkShape(it) } ?: RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, AuvoraRadii.tile)),
                 iconModifier = iconModifier,
                 overlay = artworkOverlay,
                 isPlaylistArtwork = isPlaylistArtwork,

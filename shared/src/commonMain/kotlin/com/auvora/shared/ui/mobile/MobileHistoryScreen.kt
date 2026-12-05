@@ -39,6 +39,7 @@ import com.auvora.shared.state.GlobalYouTubeRepository
 import com.auvora.shared.ui.menu.BuiltinPlaylistMenuButton
 import com.auvora.shared.ui.playback.PlaybackController
 import com.auvora.shared.ui.screens.HistoryContent
+import com.auvora.shared.ui.screens.HistorySourceFilter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -69,6 +70,7 @@ internal fun MobileHistoryScreen(
     val rows = loader.rows
     var entries by remember(database) { mutableStateOf(emptyList<HistoryEntryUi>()) }
     var displayedEntries by remember(database) { mutableStateOf(emptyList<HistoryEntryUi>()) }
+    var sourceFilter by remember { mutableStateOf(HistorySourceFilter.LOCAL) }
     val hasMore = loader.hasMore
     var query by remember { mutableStateOf("") }
     var sortDirection by remember { mutableStateOf(SortDirection.DESCENDING) }
@@ -111,15 +113,24 @@ internal fun MobileHistoryScreen(
         } catch (_: Exception) {
         }
     }
-    LaunchedEffect(rows, query, sortMode, sortDirection) {
+    LaunchedEffect(rows, query, sortMode, sortDirection, sourceFilter) {
         val result =
             withContext(Dispatchers.Default) {
                 val context = currentCoroutineContext()
                 val ui =
-                    rows.map {
-                        context.ensureActive()
-                        it.toHistoryEntry()
-                    }
+                    rows
+                        // Tab sumber diterapkan di sisi klien pada halaman yang
+                        // sudah dimuat: entri YOUTUBE adalah riwayat yang
+                        // disinkronkan, sisanya putaran di ponsel ini.
+                        .filter {
+                            when (sourceFilter) {
+                                HistorySourceFilter.LOCAL -> it.source != "YOUTUBE"
+                                HistorySourceFilter.YOUTUBE -> it.source == "YOUTUBE"
+                            }
+                        }.map {
+                            context.ensureActive()
+                            it.toHistoryEntry()
+                        }
                 ui
             }
         entries = result
@@ -285,6 +296,8 @@ internal fun MobileHistoryScreen(
         contentPadding = PaddingValues(bottom = bottomContentPadding),
         modifier = modifier,
         canRefresh = true,
+        sourceFilter = sourceFilter,
+        onSourceFilterChange = { sourceFilter = it },
     )
 }
 

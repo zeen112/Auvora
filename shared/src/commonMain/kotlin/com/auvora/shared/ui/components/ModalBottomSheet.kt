@@ -57,6 +57,7 @@ import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.bottom_sheet_pane_title
 import com.auvora.shared.generated.resources.dismiss
 import com.auvora.shared.generated.resources.expand
+import com.auvora.shared.ui.navigation.AuvoraMotion
 import com.auvora.shared.ui.navigation.LocalNavigationContainerState
 import com.auvora.shared.ui.navigation.blockInput
 import com.auvora.shared.ui.theme.ComponentShapes
@@ -162,7 +163,7 @@ fun ModalBottomSheet(
     val sheetLabel = stringResource(Res.string.bottom_sheet_pane_title)
     val expandLabel = stringResource(Res.string.expand)
     val visible = requestedVisible && sheetState.anchorsState.targetValue != SheetValue.Hidden
-    val scrimAlpha by animateFloatAsState(if (visible) 1f else 0f, MaterialTheme.motionScheme.fastEffectsSpec())
+    val scrimAlpha by animateFloatAsState(if (visible) 1f else 0f, AuvoraMotion.effectsSpec())
     val containers = LocalNavigationContainerState.current
     remember { containers?.takePopupSource() }
     ModalSheetDialog(onDismissRequest = dismissSheet, properties = properties, contentColor = contentColor) { backProgress ->

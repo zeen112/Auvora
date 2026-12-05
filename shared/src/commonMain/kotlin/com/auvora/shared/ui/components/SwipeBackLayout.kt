@@ -1,8 +1,6 @@
 package com.auvora.shared.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -39,6 +37,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.auvora.shared.ui.navigation.AuvoraMotion
 import com.auvora.shared.ui.navigation.blockInput
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -149,11 +148,7 @@ fun SwipeBackLayout(
                                     animatable.snapTo(dragOffset)
                                     animatable.animateTo(
                                         targetValue = target,
-                                        animationSpec =
-                                            spring(
-                                                dampingRatio = Spring.DampingRatioNoBouncy,
-                                                stiffness = Spring.StiffnessMediumLow,
-                                            ),
+                                        animationSpec = AuvoraMotion.swipeBackSpec(),
                                     ) {
                                         dragOffset = value
                                     }
@@ -164,11 +159,7 @@ fun SwipeBackLayout(
                                     animatable.snapTo(dragOffset)
                                     animatable.animateTo(
                                         targetValue = 0f,
-                                        animationSpec =
-                                            spring(
-                                                dampingRatio = Spring.DampingRatioNoBouncy,
-                                                stiffness = Spring.StiffnessMediumLow,
-                                            ),
+                                        animationSpec = AuvoraMotion.swipeBackSpec(),
                                     ) {
                                         dragOffset = value
                                     }

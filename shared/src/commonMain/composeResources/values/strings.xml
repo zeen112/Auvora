@@ -3519,6 +3519,14 @@
     <!-- Translators: Supporting text beneath the welcome option in the onboarding. -->
     <string name="onboarding_welcome_description">Set up privacy and system permissions before your first listen.</string>
     <string name="onboarding_welcome_privacy_description">Set up your privacy preferences before your first listen.</string>
+    <!-- Translators: Supporting text on the first-run screen, explaining the two choices: sign in or continue without an account. -->
+    <string name="onboarding_first_run_description">Sign in with Google to bring your library, playlists, and likes along — or start listening right away, no account needed.</string>
+    <!-- Translators: Button on the first-run screen that opens Google sign-in for YouTube Music. -->
+    <string name="onboarding_sign_in_with_google">Sign in with Google</string>
+    <!-- Translators: Button on the first-run screen that skips sign-in and opens Home directly. -->
+    <string name="onboarding_continue_without_sign_in">Continue without signing in</string>
+    <!-- Translators: Note beneath the first-run choices that sign-in can be done later. -->
+    <string name="onboarding_first_run_sign_in_later">You can sign in later from Settings.</string>
     <!-- Translators: Heading for migration in the onboarding. -->
     <string name="onboarding_migration_title">Your v13 library is here</string>
     <!-- Translators: Supporting text beneath the migration option in the onboarding. -->
@@ -6053,4 +6061,65 @@
 
     <!-- Auvora Phase 4: Listen Together sharing. -->
     <string name="listen_together_share_link">Share link</string>
+
+    <!-- Auvora definitive UI/UX spec (5 Dec 2026): new strings. -->
+    <string name="you_tab">You</string>
+    <string name="auvora_greeting_morning">Good morning</string>
+    <string name="auvora_greeting_afternoon">Good afternoon</string>
+    <string name="auvora_greeting_evening">Good evening</string>
+    <string name="auvora_greeting_night">Good night</string>
+    <string name="search_mode_youtube">YouTube</string>
+    <string name="search_mode_phone">On this phone</string>
+    <string name="search_most_played">Most played</string>
+    <string name="search_favorite_artists">Favorite artists</string>
+    <string name="search_explore_all">Explore all</string>
+    <string name="search_on_phone_empty">Search songs on this phone</string>
+    <string name="search_local_unavailable">Local search isn't available</string>
+    <string name="genre_pop">Pop</string>
+    <string name="genre_dangdut">Dangdut</string>
+    <string name="genre_hip_hop">Hip hop</string>
+    <string name="genre_rock">Rock</string>
+    <string name="genre_indie">Indie</string>
+    <string name="genre_chill">Chill</string>
+    <string name="genre_energetic">Energetic</string>
+    <string name="genre_sad">Sad</string>
+    <string name="genre_acoustic">Acoustic</string>
+    <string name="genre_kpop">K-pop</string>
+    <string name="genre_jazz">Jazz</string>
+    <string name="genre_koplo">Koplo</string>
+    <string name="genre_focus">Focus</string>
+    <string name="kamu_title">You</string>
+    <string name="kamu_youtube_music">YouTube Music</string>
+    <string name="kamu_spotify">Spotify</string>
+    <string name="kamu_connected">Connected</string>
+    <string name="kamu_not_connected">Not connected</string>
+    <string name="kamu_manage">Manage</string>
+    <string name="kamu_sign_in">Sign in</string>
+    <string name="kamu_switch_channel">Switch channel</string>
+    <string name="kamu_youtube_not_signed_in">Not signed in</string>
+    <string name="kamu_spotify_not_connected_desc">Connect Spotify to import playlists.</string>
+    <string name="kamu_auto_sync">Automatic sync</string>
+    <string name="kamu_auto_sync_desc">Sync listening history with YouTube Music automatically.</string>
+    <string name="kamu_statistics_recap">Statistics and Recap</string>
+    <string name="kamu_meetup">Meetup point</string>
+    <string name="kamu_listen_together_active">Active session</string>
+    <string name="kamu_listen_together_none">No active session yet</string>
+    <string name="kamu_recognize_music">Recognize music</string>
+    <string name="kamu_recognize_music_desc">Find out what song is playing around you.</string>
+    <string name="kamu_streak_title">Your streak</string>
+    <string name="kamu_streak_longest">Longest</string>
+    <string name="kamu_streak_total_days">Total days</string>
+    <string name="kamu_streak_recovery">Recovery</string>
+    <string name="kamu_streak_recovery_safe">Safe for today</string>
+    <string name="kamu_streak_recovery_today">Listen today to keep it going</string>
+    <string name="kamu_streak_recovery_restart">Start again</string>
+    <string name="kamu_recap_title">Your %1$d Recap</string>
+    <string name="kamu_recap_empty">Listen more to unlock your Recap.</string>
+    <string name="kamu_recap_top_song">Top song</string>
+    <string name="kamu_recap_top_artist">Top artist</string>
+    <string name="kamu_history_this_device">This phone</string>
+    <string name="kamu_history_youtube">YouTube Music</string>
+    <string name="kamu_create_meetup">Create a meetup point</string>
+    <string name="kamu_join_with_code">Join with a code</string>
+    <string name="kamu_session_participants">%1$d people</string>
 </resources>

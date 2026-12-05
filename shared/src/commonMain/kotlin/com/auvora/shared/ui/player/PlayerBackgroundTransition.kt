@@ -15,6 +15,20 @@ internal sealed interface PlayerBackgroundTransition {
     ) : PlayerBackgroundTransition
 }
 
+/**
+ * URL artwork tujuan dari transisi apa pun — dipakai pemanggil untuk
+ * mengambil warna dominan cover tujuan (coverGradientColors) supaya
+ * gradien latar mulai beranimasi ke warna lagu berikutnya bersamaan
+ * dengan crossfade artwork, bukan setelahnya.
+ */
+internal val PlayerBackgroundTransition.artworkUrl: String
+    get() =
+        when (this) {
+            is PlayerBackgroundTransition.Animate -> artworkUrl
+            is PlayerBackgroundTransition.Snap -> artworkUrl
+            is PlayerBackgroundTransition.Seek -> artworkUrl
+        }
+
 internal fun playerBackgroundTransition(
     thumbnailUrl: String,
     targetUrl: String,

@@ -163,6 +163,7 @@ import com.auvora.shared.ui.haptics.HapticEvent
 import com.auvora.shared.ui.haptics.rememberAuvoraHaptics
 import com.auvora.shared.ui.icons.AuvoraIcons
 import com.auvora.shared.ui.player.shouldShowMusicVideoSurface
+import com.auvora.shared.ui.theme.AuvoraDimensions
 import com.auvora.shared.ui.tv.tvFocusHighlight
 import com.auvora.shared.ui.utils.nativeBlurCompat
 import com.auvora.shared.ui.utils.supportsNativeBlur
@@ -189,6 +190,9 @@ fun MiniPlayer(
     onDpadExpand: () -> Unit = onExpand,
     bottomSheetState: BottomSheetState? = null,
     cardFocusRequester: FocusRequester? = null,
+    // Varian mengecil saat nav bawah menciut (speks definitif): pill 48dp,
+    // hanya judul + artis + play/pause + next.
+    compact: Boolean = false,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
 
@@ -341,7 +345,9 @@ fun MiniPlayer(
             modifier
                 .fillMaxWidth()
                 .height(
-                    if (useDesktopLayout) {
+                    if (compact) {
+                        AuvoraDimensions.MiniPlayerCompactHeight
+                    } else if (useDesktopLayout) {
                         DesktopMiniPlayerHeight
                     } else if (isExpressiveMiniPlayer) {
                         ExpressiveMiniPlayerHeight
@@ -440,6 +446,7 @@ fun MiniPlayer(
                 swipeEnabled = false,
                 progress = { progress.value },
                 progressAvailable = !isLive && duration > 0L,
+                compact = compact,
                 isLiked = SongLikeState.isLikedAsState(song.id),
                 isArtistSubscribed = isArtistSubscribed,
                 onLike = { SongLikeState.toggleLike(song) },
@@ -469,6 +476,7 @@ fun MiniPlayer(
             useDesktopLayout = useDesktopLayout,
             currentSong = song,
             isLive = isLive,
+            compact = compact,
             modifier = Modifier.onSizeChanged { progressWidthPx = it.width },
             marqueeModifier = marqueeModifier,
             nextArtworkUrl = nextArtworkUrl,
@@ -608,6 +616,7 @@ internal fun MiniPlayerCard(
     currentSong: SongItem,
     modifier: Modifier = Modifier,
     isLive: Boolean = false,
+    compact: Boolean = false,
     marqueeModifier: Modifier,
     nextArtworkUrl: String? = null,
     artworkCrossfadeProgress: () -> Float = { 0f },
@@ -820,6 +829,7 @@ internal fun MiniPlayerCard(
                 useDesktopLayout = useDesktopLayout,
                 active = active,
                 isLive = isLive,
+                compact = compact,
                 metadataModifier =
                     if (isTv) {
                         Modifier
@@ -874,7 +884,7 @@ internal fun MiniPlayerCard(
                 showVideo = showVideo,
             )
 
-            if (!isModern && !useDesktopLayout) {
+            if (!isModern && !useDesktopLayout && !compact) {
                 val progressColor = MaterialTheme.colorScheme.primary
                 Box(
                     modifier =
@@ -911,6 +921,7 @@ private fun MiniPlayerContent(
     active: Boolean,
     modifier: Modifier = Modifier,
     isLive: Boolean = false,
+    compact: Boolean = false,
     metadataModifier: Modifier,
     currentSong: SongItem,
     marqueeModifier: Modifier,
@@ -990,6 +1001,7 @@ private fun MiniPlayerContent(
             metadataModifier = metadataModifier,
             currentSong = currentSong,
             isLive = isLive,
+            compact = compact,
             marqueeModifier = marqueeModifier,
             artworkUrl = artworkUrl,
             nextArtworkUrl = nextArtworkUrl,
@@ -1018,6 +1030,7 @@ private fun MiniPlayerContent(
             metadataModifier = metadataModifier,
             currentSong = currentSong,
             isLive = isLive,
+            compact = compact,
             marqueeModifier = marqueeModifier,
             artworkUrl = artworkUrl,
             nextArtworkUrl = nextArtworkUrl,
@@ -1043,6 +1056,7 @@ private fun ModernMiniPlayerContent(
     metadataModifier: Modifier,
     currentSong: SongItem,
     isLive: Boolean = false,
+    compact: Boolean = false,
     marqueeModifier: Modifier,
     artworkUrl: String?,
     nextArtworkUrl: String?,
@@ -1074,7 +1088,7 @@ private fun ModernMiniPlayerContent(
         modifier =
             modifier
                 .fillMaxSize()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(horizontal = 10.dp, vertical = if (compact) 0.dp else 8.dp),
     ) {
         PlayButtonWithProgress(
             isPlaying = isPlaying,
@@ -1131,15 +1145,17 @@ private fun ModernMiniPlayerContent(
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        MiniPlayerActions(
-            isLiked = isLiked,
-            isArtistSubscribed = isArtistSubscribed,
-            onAddToPlaylist = onAddToPlaylist,
-            onLike = { onLike(currentSong.id) },
-            onSubscribeToggle = onSubscribeToggle.takeIf { artistId != null },
-            borderColor = buttonBorderColor,
-            contentColor = secondaryContentColor,
-        )
+        if (!compact) {
+            MiniPlayerActions(
+                isLiked = isLiked,
+                isArtistSubscribed = isArtistSubscribed,
+                onAddToPlaylist = onAddToPlaylist,
+                onLike = { onLike(currentSong.id) },
+                onSubscribeToggle = onSubscribeToggle.takeIf { artistId != null },
+                borderColor = buttonBorderColor,
+                contentColor = secondaryContentColor,
+            )
+        }
     }
 }
 
@@ -1150,6 +1166,7 @@ private fun VintageMiniPlayerContent(
     metadataModifier: Modifier,
     currentSong: SongItem,
     isLive: Boolean = false,
+    compact: Boolean = false,
     marqueeModifier: Modifier,
     artworkUrl: String?,
     nextArtworkUrl: String?,
@@ -1177,7 +1194,7 @@ private fun VintageMiniPlayerContent(
             contentAlignment = Alignment.Center,
             modifier =
                 Modifier
-                    .size(44.dp)
+                    .size(if (compact) AuvoraDimensions.MiniPlayerCompactCoverSize else 44.dp)
                     .clip(RoundedCornerShape(8.dp)),
         ) {
             if (showVideo) {

@@ -65,6 +65,7 @@ internal fun SettingsUiRegistry.withSubpage(
             description = subtitle,
             control = SettingsControl.NAVIGATION,
             destination = id,
+            icon = parent.icon,
         )
     val navigationGroup = remaining.firstOrNull { it.id == "subpages" }
     remaining.removeAll { it.id == "subpages" }

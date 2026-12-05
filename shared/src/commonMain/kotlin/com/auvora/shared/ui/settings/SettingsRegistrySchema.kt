@@ -170,6 +170,9 @@ data class SettingsItemRegistration(
     val description: String? = null,
     val control: SettingsControl,
     val enabled: Boolean = true,
+    // Ikon baris (ubin kecil di kiri judul). Null = baris tanpa ikon,
+    // seperti baris switch/pilihan yang memang tidak punya ikon.
+    val icon: ImageVector? = null,
     val checked: Boolean? = null,
     val valueLabel: String? = null,
     val choices: List<SettingsChoice> = emptyList(),
@@ -408,6 +411,7 @@ class SettingsGroupRegistryBuilder internal constructor(
         description: String? = null,
         valueLabel: String? = null,
         enabled: Boolean = true,
+        icon: ImageVector? = null,
     ) {
         items +=
             SettingsItemRegistration(
@@ -418,6 +422,7 @@ class SettingsGroupRegistryBuilder internal constructor(
                 enabled = enabled,
                 valueLabel = valueLabel,
                 destination = destination,
+                icon = icon,
             )
     }
 
@@ -428,6 +433,7 @@ class SettingsGroupRegistryBuilder internal constructor(
         valueLabel: String? = null,
         confirmationMessage: String? = null,
         enabled: Boolean = true,
+        icon: ImageVector? = null,
         onClick: () -> Unit,
     ) {
         items +=
@@ -440,6 +446,7 @@ class SettingsGroupRegistryBuilder internal constructor(
                 valueLabel = valueLabel,
                 confirmationMessage = confirmationMessage,
                 onClick = onClick,
+                icon = icon,
             )
     }
 

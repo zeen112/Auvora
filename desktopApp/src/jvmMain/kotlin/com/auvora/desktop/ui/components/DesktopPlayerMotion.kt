@@ -6,9 +6,7 @@ import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
@@ -16,8 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Rect
 import com.auvora.shared.settings.Settings
+import com.auvora.shared.ui.navigation.AuvoraMotion
 import com.auvora.shared.ui.navigation.LocalNavSharedTransitionScope
 import com.auvora.shared.ui.navigation.LocalNavVisibilityScope
 import com.auvora.shared.ui.navigation.acceptsInput
@@ -25,8 +23,8 @@ import com.auvora.shared.ui.navigation.blockInput
 import com.auvora.shared.ui.navigation.rememberNavigationMotion
 
 internal object DesktopPlayerMotion {
-    val artworkBounds = tween<Rect>(300, easing = FastOutSlowInEasing)
-    val fade = tween<Float>(200)
+    val artworkBounds = AuvoraMotion.artworkBoundsSpec()
+    val fade = AuvoraMotion.fadeSpec<Float>()
 }
 
 @Composable

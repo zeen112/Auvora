@@ -158,6 +158,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -173,6 +174,7 @@ import com.auvora.shared.constants.QueuePeekHeight
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.action_like
 import com.auvora.shared.generated.resources.album_art
+import com.auvora.shared.generated.resources.bitrate_value
 import com.auvora.shared.generated.resources.cast
 import com.auvora.shared.generated.resources.collapse
 import com.auvora.shared.generated.resources.expand
@@ -207,6 +209,7 @@ import com.auvora.shared.generated.resources.switch_to_video
 import com.auvora.shared.generated.resources.unknown
 import com.auvora.shared.generated.resources.unlike
 import com.auvora.shared.generated.resources.video
+import com.auvora.shared.model.RepeatMode
 import com.auvora.shared.playback.LocalPlayerSession
 import com.auvora.shared.settings.PlayerBackgroundStyle
 import com.auvora.shared.settings.PlayerThumbnailStyle
@@ -260,6 +263,7 @@ import com.auvora.shared.ui.navigation.blockInput
 import com.auvora.shared.ui.pomodoro.AuvoraPomodoroController
 import com.auvora.shared.ui.pomodoro.PomodoroPhase
 import com.auvora.shared.ui.pomodoro.PomodoroSheet
+import com.auvora.shared.ui.theme.AuvoraRadii
 import com.auvora.shared.ui.theme.ComponentShapes
 import com.auvora.shared.ui.utils.supportsNativeBlur
 import com.auvora.shared.utils.Logger
@@ -269,6 +273,7 @@ import com.auvora.shared.viewmodels.PlayerViewModel
 import com.auvora.shared.youtube.playback.PlaybackEventKind
 import com.auvora.shared.youtube.playback.PlaybackEventLog
 import com.auvora.shared.youtube.playback.PlaybackNetworkStateStore
+import com.auvora.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -798,6 +803,31 @@ internal fun SeekFeedbackOverlay(
             )
         }
     }
+}
+
+/**
+ * Label kualitas audio asli untuk chip pemutar penuh ("Opus · 132 kbps"):
+ * codec + bitrate dari [PlaybackResource] stream yang sedang diputar.
+ * Bila salah satu tidak diketahui, hanya yang diketahui yang ditampilkan;
+ * bila keduanya tidak diketahui, null — chip disembunyikan, bukan diisi
+ * nilai karangan.
+ */
+@Composable
+private fun audioQualityLabel(resource: PlaybackResource?): String? {
+    if (resource == null) return null
+    val codec =
+        resource.codecs?.takeIf { it.isNotBlank() }?.let { codecs ->
+            when {
+                codecs.equals("opus", ignoreCase = true) -> "Opus"
+                codecs.startsWith("mp4a", ignoreCase = true) -> "AAC"
+                codecs.equals("vorbis", ignoreCase = true) -> "Vorbis"
+                codecs.equals("flac", ignoreCase = true) -> "FLAC"
+                else -> codecs.substringBefore(';').substringBefore('.').replaceFirstChar { it.uppercaseChar() }
+            }
+        }
+    val bitrateText =
+        resource.bitrate?.takeIf { it > 0 }?.let { stringResource(Res.string.bitrate_value, it / 1000) }
+    return listOfNotNull(codec, bitrateText).joinToString(" · ").takeIf { it.isNotBlank() }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class)
@@ -1918,14 +1948,13 @@ fun PlayerScreen(
                                                 enter = canvasControlsEnter,
                                                 exit = canvasControlsExit,
                                             ) {
-                                                Box(
+                                                Column(
                                                     modifier =
                                                         Modifier
                                                             .fillMaxWidth()
                                                             .padding(
                                                                 bottom = if (compactPortraitHeight) 0.dp else 12.dp,
-                                                            ).height(48.dp),
-                                                    contentAlignment = Alignment.Center,
+                                                            ),
                                                 ) {
                                                     val songText =
                                                         stringResource(Res.string.song)
@@ -1936,217 +1965,50 @@ fun PlayerScreen(
                                                     val isResolvingToVideo = isVideoResolving && !isVideoActive
                                                     val isResolvingToSong = isVideoResolving && isVideoActive
 
-                                                    if (showVideoButton && playerType == PlayerType.CLASSIC) {
-                                                        VintageAudioVideoModeSwitcher(
-                                                            songDescription = songText,
-                                                            videoDescription = videoText,
-                                                            isVideoActive = isVideoActive,
-                                                            isResolving = isVideoResolving,
-                                                            contentColor = textBackgroundColor,
-                                                            onSongClick = {
+                                                    // Baris atas pemutar penuh: tutup, label
+                                                    // "Sedang diputar" + sumber/antrean, dan cast.
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                    ) {
+                                                        FilledIconButton(
+                                                            onClick = {
                                                                 hapticManager.perform(HapticEvent.PRESS)
-                                                                playerConnection?.setVideoMode(false)
+                                                                onClose()
                                                             },
-                                                            onVideoClick = {
-                                                                hapticManager.perform(HapticEvent.PRESS)
-                                                                playerConnection?.setVideoMode(true)
-                                                            },
-                                                            modifier = Modifier.playerControlBlend(),
-                                                        )
-                                                    }
-
-                                                    if (showVideoButton && playerType != PlayerType.CLASSIC) {
-                                                        ButtonGroup(
-                                                            overflowIndicator = { menuState ->
-                                                                ButtonGroupDefaults.OverflowIndicator(menuState)
-                                                            },
-                                                            horizontalArrangement =
-                                                                Arrangement.spacedBy(
-                                                                    ButtonGroupDefaults.ConnectedSpaceBetween,
+                                                            shapes = IconButtonDefaults.shapes(shape = CircleShape),
+                                                            colors =
+                                                                IconButtonDefaults.filledIconButtonColors(
+                                                                    containerColor = textBackgroundColor.copy(alpha = 0.12f),
+                                                                    contentColor = textBackgroundColor,
                                                                 ),
-                                                            modifier = Modifier.height(40.dp),
+                                                            modifier = Modifier.size(36.dp).playerControlBlend(),
                                                         ) {
-                                                            val songSelected = !isVideoActive
-                                                            customItem(
-                                                                buttonGroupContent = {
-                                                                    val interactionSource = remember { MutableInteractionSource() }
-                                                                    ToggleButton(
-                                                                        interactionSource = interactionSource,
-                                                                        checked = songSelected,
-                                                                        enabled = !isVideoResolving,
-                                                                        onCheckedChange = {
-                                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                                            playerConnection?.setVideoMode(false)
-                                                                        },
-                                                                        shapes = staticConnectedLeadingButtonShapes(),
-                                                                        contentPadding = PaddingValues(0.dp),
-                                                                        colors =
-                                                                            ToggleButtonDefaults.colors(
-                                                                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                                                                                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-                                                                                disabledContainerColor =
-                                                                                    MaterialTheme.colorScheme.surfaceVariant,
-                                                                                disabledContentColor =
-                                                                                    MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                            ),
-                                                                        modifier =
-                                                                            Modifier
-                                                                                .size(
-                                                                                    width = 46.dp,
-                                                                                    height = 40.dp,
-                                                                                ).animateWidth(interactionSource, 12.dp)
-                                                                                .playerControlBlend(),
-                                                                    ) {
-                                                                        if (isResolvingToSong && LocalPlayerContentActive.current) {
-                                                                            LoadingIndicator(
-                                                                                modifier = Modifier.size(18.dp),
-                                                                                color = MaterialTheme.colorScheme.primary,
-                                                                            )
-                                                                        } else {
-                                                                            Icon(
-                                                                                imageVector =
-                                                                                    if (songSelected) {
-                                                                                        AuvoraIcons.Filled.Headphones
-                                                                                    } else {
-                                                                                        AuvoraIcons.Outlined.Headphones
-                                                                                    },
-                                                                                contentDescription = songText,
-                                                                                modifier = Modifier.size(20.dp),
-                                                                            )
-                                                                        }
-                                                                    }
-                                                                },
-                                                                menuContent = {
-                                                                    DropdownMenuItem(
-                                                                        leadingIcon = {
-                                                                            if (isResolvingToSong && LocalPlayerContentActive.current) {
-                                                                                LoadingIndicator(
-                                                                                    modifier = Modifier.size(20.dp),
-                                                                                    color = MaterialTheme.colorScheme.primary,
-                                                                                )
-                                                                            } else {
-                                                                                Icon(
-                                                                                    imageVector =
-                                                                                        if (songSelected) {
-                                                                                            AuvoraIcons.Filled.Headphones
-                                                                                        } else {
-                                                                                            AuvoraIcons.Outlined.Headphones
-                                                                                        },
-                                                                                    contentDescription = null,
-                                                                                )
-                                                                            }
-                                                                        },
-                                                                        text = { Text(songText) },
-                                                                        enabled = !isVideoResolving,
-                                                                        onClick = {
-                                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                                            playerConnection?.setVideoMode(false)
-                                                                        },
-                                                                    )
-                                                                },
-                                                            )
-
-                                                            customItem(
-                                                                buttonGroupContent = {
-                                                                    val interactionSource = remember { MutableInteractionSource() }
-                                                                    ToggleButton(
-                                                                        interactionSource = interactionSource,
-                                                                        checked = isVideoActive,
-                                                                        enabled = showVideoButton && !isVideoResolving,
-                                                                        onCheckedChange = {
-                                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                                            playerConnection?.setVideoMode(true)
-                                                                        },
-                                                                        shapes = staticConnectedTrailingButtonShapes(),
-                                                                        contentPadding = PaddingValues(0.dp),
-                                                                        colors =
-                                                                            ToggleButtonDefaults.colors(
-                                                                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                                                                                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-                                                                                disabledContainerColor =
-                                                                                    MaterialTheme.colorScheme.surfaceVariant,
-                                                                                disabledContentColor =
-                                                                                    MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                            ),
-                                                                        modifier =
-                                                                            Modifier
-                                                                                .size(
-                                                                                    width = 46.dp,
-                                                                                    height = 40.dp,
-                                                                                ).animateWidth(interactionSource, 12.dp)
-                                                                                .playerControlBlend(),
-                                                                    ) {
-                                                                        if (isResolvingToVideo && LocalPlayerContentActive.current) {
-                                                                            LoadingIndicator(
-                                                                                modifier = Modifier.size(18.dp),
-                                                                                color = MaterialTheme.colorScheme.primary,
-                                                                            )
-                                                                        } else {
-                                                                            Icon(
-                                                                                imageVector =
-                                                                                    if (isVideoActive) {
-                                                                                        AuvoraIcons.Filled.SmartDisplay
-                                                                                    } else {
-                                                                                        AuvoraIcons.Outlined.SmartDisplay
-                                                                                    },
-                                                                                contentDescription = videoText,
-                                                                                modifier = Modifier.size(20.dp),
-                                                                            )
-                                                                        }
-                                                                    }
-                                                                },
-                                                                menuContent = {
-                                                                    DropdownMenuItem(
-                                                                        leadingIcon = {
-                                                                            if (isResolvingToVideo && LocalPlayerContentActive.current) {
-                                                                                LoadingIndicator(
-                                                                                    modifier = Modifier.size(20.dp),
-                                                                                    color = MaterialTheme.colorScheme.primary,
-                                                                                )
-                                                                            } else {
-                                                                                Icon(
-                                                                                    imageVector =
-                                                                                        if (isVideoActive) {
-                                                                                            AuvoraIcons.Filled.SmartDisplay
-                                                                                        } else {
-                                                                                            AuvoraIcons.Outlined.SmartDisplay
-                                                                                        },
-                                                                                    contentDescription = null,
-                                                                                )
-                                                                            }
-                                                                        },
-                                                                        text = { Text(videoText) },
-                                                                        enabled = showVideoButton && !isVideoResolving,
-                                                                        onClick = {
-                                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                                            playerConnection?.setVideoMode(true)
-                                                                        },
-                                                                    )
-                                                                },
+                                                            Icon(
+                                                                imageVector = AuvoraIcons.Outlined.KeyboardArrowDown,
+                                                                contentDescription = stringResource(Res.string.collapse),
+                                                                modifier = Modifier.size(24.dp),
                                                             )
                                                         }
-                                                    }
 
-                                                    if (!showVideoButton && playerType == PlayerType.CLASSIC) {
                                                         Column(
-                                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                                            modifier = Modifier.align(Alignment.Center).padding(horizontal = 52.dp),
+                                                            modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
                                                         ) {
                                                             Text(
                                                                 text = stringResource(Res.string.now_playing),
-                                                                style = MaterialTheme.typography.titleMedium,
-                                                                color = textBackgroundColor,
+                                                                style = MaterialTheme.typography.labelSmall,
+                                                                color = textBackgroundColor.copy(alpha = 0.6f),
                                                                 maxLines = 1,
                                                             )
                                                             uiState.queueTitle?.takeIf { it.isNotBlank() }?.let { playingFrom ->
                                                                 Text(
                                                                     text = playingFrom,
-                                                                    style = MaterialTheme.typography.titleMedium,
-                                                                    color = textBackgroundColor.copy(alpha = 0.8f),
+                                                                    style =
+                                                                        MaterialTheme.typography.titleLarge.copy(
+                                                                            fontStyle = FontStyle.Italic,
+                                                                        ),
+                                                                    fontWeight = FontWeight.Bold,
+                                                                    color = textBackgroundColor,
                                                                     maxLines = 1,
                                                                     modifier =
                                                                         Modifier.playbackMarquee(
@@ -2157,37 +2019,7 @@ fun PlayerScreen(
                                                                 )
                                                             }
                                                         }
-                                                    }
 
-                                                    FilledIconButton(
-                                                        onClick = {
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            onClose()
-                                                        },
-                                                        shapes = IconButtonDefaults.shapes(shape = CircleShape),
-                                                        colors =
-                                                            IconButtonDefaults.filledIconButtonColors(
-                                                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                            ),
-                                                        modifier =
-                                                            Modifier
-                                                                .align(Alignment.CenterStart)
-                                                                .size(36.dp)
-                                                                .playerControlBlend(),
-                                                    ) {
-                                                        Icon(
-                                                            imageVector = AuvoraIcons.Outlined.KeyboardArrowDown,
-                                                            contentDescription = stringResource(Res.string.collapse),
-                                                            modifier = Modifier.size(24.dp),
-                                                        )
-                                                    }
-
-                                                    Row(
-                                                        modifier = Modifier.align(Alignment.CenterEnd),
-                                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                                        verticalAlignment = Alignment.CenterVertically,
-                                                    ) {
                                                         if (!isTv && !isListenTogetherGuest && platform.supportsCasting &&
                                                             Settings.shared.isPlayerCastButtonVisible
                                                         ) {
@@ -2203,13 +2035,13 @@ fun PlayerScreen(
                                                                             if (castState.isConnected) {
                                                                                 MaterialTheme.colorScheme.primary
                                                                             } else {
-                                                                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                                                                                textBackgroundColor.copy(alpha = 0.12f)
                                                                             },
                                                                         contentColor =
                                                                             if (castState.isConnected) {
                                                                                 MaterialTheme.colorScheme.onPrimary
                                                                             } else {
-                                                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                                                                textBackgroundColor
                                                                             },
                                                                     ),
                                                                 modifier = Modifier.size(36.dp).playerControlBlend(),
@@ -2223,6 +2055,210 @@ fun PlayerScreen(
                                                                         },
                                                                     contentDescription = stringResource(Res.string.cast),
                                                                     modifier = Modifier.size(20.dp),
+                                                                )
+                                                            }
+                                                        }
+                                                    }
+
+                                                    if (showVideoButton && playerType == PlayerType.CLASSIC) {
+                                                        Box(
+                                                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                                                            contentAlignment = Alignment.Center,
+                                                        ) {
+                                                            VintageAudioVideoModeSwitcher(
+                                                                songDescription = songText,
+                                                                videoDescription = videoText,
+                                                                isVideoActive = isVideoActive,
+                                                                isResolving = isVideoResolving,
+                                                                contentColor = textBackgroundColor,
+                                                                onSongClick = {
+                                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                                    playerConnection?.setVideoMode(false)
+                                                                },
+                                                                onVideoClick = {
+                                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                                    playerConnection?.setVideoMode(true)
+                                                                },
+                                                                modifier = Modifier.playerControlBlend(),
+                                                            )
+                                                        }
+                                                    }
+
+                                                    if (showVideoButton && playerType != PlayerType.CLASSIC) {
+                                                        Box(
+                                                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                                                            contentAlignment = Alignment.Center,
+                                                        ) {
+                                                            ButtonGroup(
+                                                                overflowIndicator = { menuState ->
+                                                                    ButtonGroupDefaults.OverflowIndicator(menuState)
+                                                                },
+                                                                horizontalArrangement =
+                                                                    Arrangement.spacedBy(
+                                                                        ButtonGroupDefaults.ConnectedSpaceBetween,
+                                                                    ),
+                                                                modifier = Modifier.height(40.dp),
+                                                            ) {
+                                                                val songSelected = !isVideoActive
+                                                                // Pill Audio | Video spek: opsi aktif
+                                                                // kapsul putih dengan ikon hitam.
+                                                                val pillColors =
+                                                                    ToggleButtonDefaults.colors(
+                                                                        containerColor = textBackgroundColor.copy(alpha = 0.12f),
+                                                                        contentColor = textBackgroundColor,
+                                                                        checkedContainerColor = Color.White,
+                                                                        checkedContentColor = Color.Black,
+                                                                        disabledContainerColor =
+                                                                            textBackgroundColor.copy(alpha = 0.12f),
+                                                                        disabledContentColor =
+                                                                            textBackgroundColor.copy(alpha = 0.6f),
+                                                                    )
+                                                                val songResolvingColor =
+                                                                    if (songSelected) Color.Black else textBackgroundColor
+                                                                val videoResolvingColor =
+                                                                    if (isVideoActive) Color.Black else textBackgroundColor
+                                                                customItem(
+                                                                    buttonGroupContent = {
+                                                                        val interactionSource = remember { MutableInteractionSource() }
+                                                                        ToggleButton(
+                                                                            interactionSource = interactionSource,
+                                                                            checked = songSelected,
+                                                                            enabled = !isVideoResolving,
+                                                                            onCheckedChange = {
+                                                                                hapticManager.perform(HapticEvent.PRESS)
+                                                                                playerConnection?.setVideoMode(false)
+                                                                            },
+                                                                            shapes = staticConnectedLeadingButtonShapes(),
+                                                                            contentPadding = PaddingValues(0.dp),
+                                                                            colors = pillColors,
+                                                                            modifier =
+                                                                                Modifier
+                                                                                    .size(
+                                                                                        width = 46.dp,
+                                                                                        height = 40.dp,
+                                                                                    ).animateWidth(interactionSource, 12.dp)
+                                                                                    .playerControlBlend(),
+                                                                        ) {
+                                                                            if (isResolvingToSong && LocalPlayerContentActive.current) {
+                                                                                LoadingIndicator(
+                                                                                    modifier = Modifier.size(18.dp),
+                                                                                    color = songResolvingColor,
+                                                                                )
+                                                                            } else {
+                                                                                Icon(
+                                                                                    imageVector =
+                                                                                        if (songSelected) {
+                                                                                            AuvoraIcons.Filled.Headphones
+                                                                                        } else {
+                                                                                            AuvoraIcons.Outlined.Headphones
+                                                                                        },
+                                                                                    contentDescription = songText,
+                                                                                    modifier = Modifier.size(20.dp),
+                                                                                )
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    menuContent = {
+                                                                        DropdownMenuItem(
+                                                                            leadingIcon = {
+                                                                                if (isResolvingToSong && LocalPlayerContentActive.current) {
+                                                                                    LoadingIndicator(
+                                                                                        modifier = Modifier.size(20.dp),
+                                                                                        color = MaterialTheme.colorScheme.primary,
+                                                                                    )
+                                                                                } else {
+                                                                                    Icon(
+                                                                                        imageVector =
+                                                                                            if (songSelected) {
+                                                                                                AuvoraIcons.Filled.Headphones
+                                                                                            } else {
+                                                                                                AuvoraIcons.Outlined.Headphones
+                                                                                            },
+                                                                                        contentDescription = null,
+                                                                                    )
+                                                                                }
+                                                                            },
+                                                                            text = { Text(songText) },
+                                                                            enabled = !isVideoResolving,
+                                                                            onClick = {
+                                                                                hapticManager.perform(HapticEvent.PRESS)
+                                                                                playerConnection?.setVideoMode(false)
+                                                                            },
+                                                                        )
+                                                                    },
+                                                                )
+
+                                                                customItem(
+                                                                    buttonGroupContent = {
+                                                                        val interactionSource = remember { MutableInteractionSource() }
+                                                                        ToggleButton(
+                                                                            interactionSource = interactionSource,
+                                                                            checked = isVideoActive,
+                                                                            enabled = showVideoButton && !isVideoResolving,
+                                                                            onCheckedChange = {
+                                                                                hapticManager.perform(HapticEvent.PRESS)
+                                                                                playerConnection?.setVideoMode(true)
+                                                                            },
+                                                                            shapes = staticConnectedTrailingButtonShapes(),
+                                                                            contentPadding = PaddingValues(0.dp),
+                                                                            colors = pillColors,
+                                                                            modifier =
+                                                                                Modifier
+                                                                                    .size(
+                                                                                        width = 46.dp,
+                                                                                        height = 40.dp,
+                                                                                    ).animateWidth(interactionSource, 12.dp)
+                                                                                    .playerControlBlend(),
+                                                                        ) {
+                                                                            if (isResolvingToVideo && LocalPlayerContentActive.current) {
+                                                                                LoadingIndicator(
+                                                                                    modifier = Modifier.size(18.dp),
+                                                                                    color = videoResolvingColor,
+                                                                                )
+                                                                            } else {
+                                                                                Icon(
+                                                                                    imageVector =
+                                                                                        if (isVideoActive) {
+                                                                                            AuvoraIcons.Filled.SmartDisplay
+                                                                                        } else {
+                                                                                            AuvoraIcons.Outlined.SmartDisplay
+                                                                                        },
+                                                                                    contentDescription = videoText,
+                                                                                    modifier = Modifier.size(20.dp),
+                                                                                )
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    menuContent = {
+                                                                        DropdownMenuItem(
+                                                                            leadingIcon = {
+                                                                                if (isResolvingToVideo &&
+                                                                                    LocalPlayerContentActive.current
+                                                                                ) {
+                                                                                    LoadingIndicator(
+                                                                                        modifier = Modifier.size(20.dp),
+                                                                                        color = MaterialTheme.colorScheme.primary,
+                                                                                    )
+                                                                                } else {
+                                                                                    Icon(
+                                                                                        imageVector =
+                                                                                            if (isVideoActive) {
+                                                                                                AuvoraIcons.Filled.SmartDisplay
+                                                                                            } else {
+                                                                                                AuvoraIcons.Outlined.SmartDisplay
+                                                                                            },
+                                                                                        contentDescription = null,
+                                                                                    )
+                                                                                }
+                                                                            },
+                                                                            text = { Text(videoText) },
+                                                                            enabled = showVideoButton && !isVideoResolving,
+                                                                            onClick = {
+                                                                                hapticManager.perform(HapticEvent.PRESS)
+                                                                                playerConnection?.setVideoMode(true)
+                                                                            },
+                                                                        )
+                                                                    },
                                                                 )
                                                             }
                                                         }
@@ -2718,6 +2754,10 @@ fun PlayerScreen(
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     copyDisplayedSongLink(onCopied)
                                                 },
+                                                // Spek pemutar penuh: suka + menu titik tiga
+                                                // sebagai tombol bulat translucent di kanan judul.
+                                                onShowPlayerMenu = { showPlayerMenu = true },
+                                                contentColor = metadataColor,
                                             )
                                         }
                                     }
@@ -2738,8 +2778,11 @@ fun PlayerScreen(
                                             canSeek = !isListenTogetherGuest,
                                             isCasting = castState.isConnected,
                                             songId = currentSong?.id,
-                                            progressColor = textBackgroundColor.takeIf { playerType == PlayerType.CLASSIC },
+                                            // Spek pemutar penuh: isi progres putih di atas
+                                            // track abu transparan, apa pun tipe playernya.
+                                            progressColor = textBackgroundColor,
                                             isLive = uiState.isLive || playbackResource?.isLive == true,
+                                            qualityLabel = audioQualityLabel(playbackResource),
                                         )
                                     }
                                 }
@@ -2890,10 +2933,45 @@ fun PlayerScreen(
                                                         modifier = Modifier.fillMaxWidth(),
                                                         buttonHeight = primaryControlSize,
                                                         playPauseFocusRequester = playPauseFocusRequester,
+                                                        // Spek pemutar penuh: play/pause besar
+                                                        // berupa dua batang putih tanpa lingkaran,
+                                                        // diapit acak dan ulangi.
+                                                        barePlayPause = true,
+                                                        bareContentColor = textBackgroundColor,
+                                                        onShuffleClick = {
+                                                            hapticManager.toggle(!isShuffleOn)
+                                                            viewModel.toggleShuffle()
+                                                        },
+                                                        isShuffled = isShuffleOn,
+                                                        onRepeatClick = {
+                                                            hapticManager.perform(HapticEvent.PRESS)
+                                                            viewModel.toggleRepeat()
+                                                        },
+                                                        repeatMode =
+                                                            when (repeatMode) {
+                                                                1 -> RepeatMode.ONE
+                                                                2 -> RepeatMode.ALL
+                                                                else -> RepeatMode.OFF
+                                                            },
                                                     )
                                                 }
                                             }
                                         }
+                                        // Baris volume: speaker kecil (bisukan),
+                                        // slider, speaker besar, pengalih perangkat.
+                                        PlayerVolumeRow(
+                                            onOpenCast =
+                                                if (
+                                                    !isListenTogetherGuest &&
+                                                    platform.supportsCasting &&
+                                                    Settings.shared.isPlayerCastButtonVisible
+                                                ) {
+                                                    { openCastDialog() }
+                                                } else {
+                                                    null
+                                                },
+                                            contentColor = textBackgroundColor,
+                                        )
                                     }
                                 }
 
@@ -3042,6 +3120,9 @@ fun PlayerScreen(
                                                 // The player menu also opens the sleep timer.
                                                 showSleepTimerButton = !playerActionsAtBottom,
                                                 compactHandleSpace = usesCompactQueuePeek,
+                                                // Spek pemutar penuh: baris bawah berisi
+                                                // Lirik, Antrean, Bagikan, Timer tidur.
+                                                onShareClick = { shareDisplayedSong() },
                                             )
                                         }
                                     }
@@ -3050,7 +3131,7 @@ fun PlayerScreen(
                                 Surface(
                                     modifier =
                                         Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
-                                    shape = TopRoundedSurfaceShape(28.dp),
+                                    shape = TopRoundedSurfaceShape(AuvoraRadii.sheet),
                                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                                 ) {
                                     Column(modifier = Modifier.fillMaxSize().sheetBackContent()) {

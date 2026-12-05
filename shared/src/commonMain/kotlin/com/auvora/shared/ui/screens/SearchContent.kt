@@ -75,6 +75,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -94,16 +95,45 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
+import com.auvora.shared.db.HistoryStatisticsSnapshot
+import com.auvora.shared.db.MusicDatabase
+import com.auvora.shared.db.historyStatisticsSnapshot
+import com.auvora.shared.db.searchOfflineMedia
 import com.auvora.shared.generated.resources.Res
+import com.auvora.shared.generated.resources.album
+import com.auvora.shared.generated.resources.artist
 import com.auvora.shared.generated.resources.clearing_search_history
 import com.auvora.shared.generated.resources.explicit
+import com.auvora.shared.generated.resources.filter_all
+import com.auvora.shared.generated.resources.genre_acoustic
+import com.auvora.shared.generated.resources.genre_chill
+import com.auvora.shared.generated.resources.genre_dangdut
+import com.auvora.shared.generated.resources.genre_energetic
+import com.auvora.shared.generated.resources.genre_focus
+import com.auvora.shared.generated.resources.genre_hip_hop
+import com.auvora.shared.generated.resources.genre_indie
+import com.auvora.shared.generated.resources.genre_jazz
+import com.auvora.shared.generated.resources.genre_koplo
+import com.auvora.shared.generated.resources.genre_kpop
+import com.auvora.shared.generated.resources.genre_pop
+import com.auvora.shared.generated.resources.genre_rock
+import com.auvora.shared.generated.resources.genre_sad
 import com.auvora.shared.generated.resources.loading
 import com.auvora.shared.generated.resources.more_options
+import com.auvora.shared.generated.resources.new_releases
+import com.auvora.shared.generated.resources.playlist
+import com.auvora.shared.generated.resources.recently_played
 import com.auvora.shared.generated.resources.retry
 import com.auvora.shared.generated.resources.saved
+import com.auvora.shared.generated.resources.search_explore_all
+import com.auvora.shared.generated.resources.search_favorite_artists
 import com.auvora.shared.generated.resources.search_load_more_failed
+import com.auvora.shared.generated.resources.search_local_unavailable
+import com.auvora.shared.generated.resources.search_most_played
+import com.auvora.shared.generated.resources.search_on_phone_empty
 import com.auvora.shared.generated.resources.search_online_failed
 import com.auvora.shared.generated.resources.song_type
+import com.auvora.shared.generated.resources.track
 import com.auvora.shared.generated.resources.youtube_request_failed
 import com.auvora.shared.model.AlbumItem
 import com.auvora.shared.model.ArtistItem
@@ -133,6 +163,7 @@ import com.auvora.shared.ui.components.ChipShelf
 import com.auvora.shared.ui.components.CollectionPreviews
 import com.auvora.shared.ui.components.ContainedLoadingIndicator
 import com.auvora.shared.ui.components.FittingText
+import com.auvora.shared.ui.components.GenreCard
 import com.auvora.shared.ui.components.PlaylistCoverImage
 import com.auvora.shared.ui.components.PopupContent
 import com.auvora.shared.ui.components.PopupVisibility
@@ -147,12 +178,15 @@ import com.auvora.shared.ui.icons.SongStatusIcons
 import com.auvora.shared.ui.localizedYouTubeRequestError
 import com.auvora.shared.ui.menu.onSecondaryClick
 import com.auvora.shared.ui.navigation.AdaptiveWidthBreakpoint
+import com.auvora.shared.ui.navigation.AuvoraStaggerItem
 import com.auvora.shared.ui.navigation.ContentMaxWidth
 import com.auvora.shared.ui.navigation.acceptsInput
+import com.auvora.shared.ui.navigation.auvoraPress
 import com.auvora.shared.ui.navigation.blockInput
 import com.auvora.shared.ui.navigation.navigationPopupSource
 import com.auvora.shared.ui.navigation.rememberNavigationMotion
 import com.auvora.shared.ui.navigation.widthBreakpoint
+import com.auvora.shared.ui.theme.AuvoraShapes
 import com.auvora.shared.ui.theme.ComponentShapes
 import com.auvora.shared.ui.theme.gridCellInset
 import com.auvora.shared.ui.theme.gridCellShape
@@ -176,6 +210,7 @@ import com.auvora.shared.viewmodels.searchPresentation
 import com.valentinilk.shimmer.shimmer
 import kotlinx.coroutines.flow.distinctUntilChanged
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 
 data class SearchContentText(
     val search: String,
@@ -258,6 +293,12 @@ fun SearchContent(
     onMixClick: (YTItem) -> Unit = {},
     itemContainer: @Composable (YTItem, @Composable () -> Unit) -> Unit = { _, content -> content() },
     onAlbumPlay: ((AlbumItem) -> Unit)? = null,
+    // 0 = YouTube, 1 = Ponsel (pustaka lokal). Database null = mode Ponsel
+    // dan seksi riwayat menampilkan empty state yang jujur.
+    searchMode: Int = 0,
+    database: MusicDatabase? = null,
+    // Rilisan baru dari feed Beranda (opsional; seksi disembunyikan bila kosong).
+    newReleases: List<YTItem> = emptyList(),
 ) {
     val query = uiState.query
     val isQuerySubmitted = uiState.isQuerySubmitted
@@ -268,6 +309,21 @@ fun SearchContent(
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
+
+        if (searchMode == 1) {
+            PhoneSearchContent(
+                query = query,
+                database = database,
+                onItemClick = onItemClick,
+                text = text,
+                bottomContentPadding = contentPadding.calculateBottomPadding(),
+                isWide = isWide,
+                currentSongId = currentSongId,
+                isPlaying = isPlaying,
+                modifier = Modifier.fillMaxSize(),
+            )
+            return@BoxWithConstraints
+        }
 
         AnimatedContent(
             targetState = contentState,
@@ -308,6 +364,10 @@ fun SearchContent(
                             bottomContentPadding = contentPadding.calculateBottomPadding(),
                             isWide = isWide,
                             modifier = Modifier.fillMaxSize(),
+                            database = database,
+                            newReleases = newReleases,
+                            currentSongId = currentSongId,
+                            isPlaying = isPlaying,
                         )
                     }
 
@@ -375,11 +435,43 @@ private fun SearchEmptyState(
     bottomContentPadding: Dp = 0.dp,
     isWide: Boolean = false,
     modifier: Modifier = Modifier,
+    database: MusicDatabase? = null,
+    newReleases: List<YTItem> = emptyList(),
+    currentSongId: String? = null,
+    isPlaying: Boolean = false,
 ) {
     var historyItemToRemove by remember { mutableStateOf<String?>(null) }
     var recentItemToRemove by remember { mutableStateOf<YTItem?>(null) }
     var confirmClearHistory by remember { mutableStateOf(false) }
     var confirmClearRecent by remember { mutableStateOf(false) }
+
+    // Seksi berbasis riwayat lokal: dimuat langsung dari database seperti
+    // AuvoraHomeHeader (streak + Mix) — tanpa mengubah viewmodel. Bila
+    // database null, seksi-seksi ini disembunyikan (bukan data karangan).
+    var stats by remember { mutableStateOf<HistoryStatisticsSnapshot?>(null) }
+    LaunchedEffect(database) {
+        stats = database?.historyStatisticsSnapshot(0, Clock.System.now().toEpochMilliseconds())
+    }
+    val songsById = remember(stats) { stats?.songItems?.associateBy { it.id }.orEmpty() }
+    val recentlyPlayed =
+        remember(stats, songsById) {
+            stats
+                ?.songs
+                .orEmpty()
+                .sortedByDescending { it.lastPlayedAt }
+                .mapNotNull { songsById[it.songId] }
+                .take(10)
+        }
+    val mostPlayed =
+        remember(stats, songsById) {
+            // Snapshot sudah terurut menurut jumlah putar (menurun).
+            stats
+                ?.songs
+                .orEmpty()
+                .mapNotNull { songsById[it.songId] }
+                .take(10)
+        }
+    val favoriteArtists = remember(stats) { stats?.artists.orEmpty().take(8) }
 
     PopupContent(historyItemToRemove) { item ->
         ConfirmDeleteDialog(
@@ -470,15 +562,17 @@ private fun SearchEmptyState(
                                 horizontalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 12.dp),
                                 contentPadding = PaddingValues(horizontal = 16.dp),
                             ) {
-                                items(recentSearchItems.take(10), key = { it.id }) { item ->
-                                    RecentSearchItemCard(
-                                        item = item,
-                                        text = text,
-                                        onClick = { onRecentItemClick(item) },
-                                        onLongClickLabel = text.removeRecentSearchItemAction,
-                                        onLongClick = { recentItemToRemove = item },
-                                        isWide = isWide,
-                                    )
+                                itemsIndexed(recentSearchItems.take(10), key = { _, item -> item.id }) { index, item ->
+                                    AuvoraStaggerItem(index) {
+                                        RecentSearchItemCard(
+                                            item = item,
+                                            text = text,
+                                            onClick = { onRecentItemClick(item) },
+                                            onLongClickLabel = text.removeRecentSearchItemAction,
+                                            onLongClick = { recentItemToRemove = item },
+                                            isWide = isWide,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -548,7 +642,223 @@ private fun SearchEmptyState(
                     }
                 }
             }
-        } else if (recentSearchItems.isEmpty()) {
+        }
+
+        if (recentlyPlayed.isNotEmpty()) {
+            item {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
+                        SectionHeader(title = stringResource(Res.string.recently_played), isWide = isWide)
+                        val recentState = rememberLazyListState()
+                        val recentFling = rememberGalleryFlingBehavior()
+                        LazyRow(
+                            state = recentState,
+                            flingBehavior = recentFling.forLazyRow(),
+                            modifier = Modifier.focusGroup().focusRestorer().carouselScroll(recentState, recentFling),
+                            horizontalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 12.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                        ) {
+                            itemsIndexed(recentlyPlayed, key = { _, item -> item.id }) { index, item ->
+                                AuvoraStaggerItem(index) {
+                                    RecentSearchItemCard(
+                                        item = item,
+                                        text = text,
+                                        onClick = { onRecentItemClick(item) },
+                                        isWide = isWide,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (mostPlayed.isNotEmpty()) {
+            item {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
+                        SectionHeader(title = stringResource(Res.string.search_most_played), isWide = isWide)
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            mostPlayed.forEachIndexed { index, song ->
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "${index + 1}",
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.width(36.dp),
+                                    )
+                                    Box(Modifier.weight(1f)) {
+                                        YTListItem(
+                                            item = song,
+                                            onClick = { onRecentItemClick(song) },
+                                            isCurrent = song.id == currentSongId,
+                                            isPlaying = isPlaying,
+                                            clickableMetadata = isWide,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (favoriteArtists.isNotEmpty()) {
+            item {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
+                        SectionHeader(title = stringResource(Res.string.search_favorite_artists), isWide = isWide)
+                        val artistState = rememberLazyListState()
+                        val artistFling = rememberGalleryFlingBehavior()
+                        LazyRow(
+                            state = artistState,
+                            flingBehavior = artistFling.forLazyRow(),
+                            modifier = Modifier.focusGroup().focusRestorer().carouselScroll(artistState, artistFling),
+                            horizontalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 12.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                        ) {
+                            items(favoriteArtists, key = { artist -> artist.name }) { artist ->
+                                val cardSize = if (isWide) 140.dp else 110.dp
+                                Column(
+                                    Modifier
+                                        .width(cardSize)
+                                        .clip(artistArtworkShape(artist.id.orEmpty()))
+                                        .clickable {
+                                            val id = artist.id
+                                            if (!id.isNullOrBlank()) {
+                                                onRecentItemClick(ArtistItem(id, artist.name, artist.thumbnailUrl))
+                                            } else {
+                                                onHistoryItemClick(artist.name)
+                                            }
+                                        }.padding(bottom = 8.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .size(cardSize)
+                                                .clip(artistArtworkShape(artist.id.orEmpty()))
+                                                .background(MaterialTheme.colorScheme.secondaryContainer),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        if (artist.thumbnailUrl != null) {
+                                            AsyncImage(
+                                                url = artist.thumbnailUrl,
+                                                modifier = Modifier.fillMaxSize(),
+                                                contentScale = ContentScale.Crop,
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = artist.name,
+                                        style = if (isWide) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (newReleases.isNotEmpty()) {
+            item {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
+                        SectionHeader(title = stringResource(Res.string.new_releases), isWide = isWide)
+                        val releasesState = rememberLazyListState()
+                        val releasesFling = rememberGalleryFlingBehavior()
+                        LazyRow(
+                            state = releasesState,
+                            flingBehavior = releasesFling.forLazyRow(),
+                            modifier = Modifier.focusGroup().focusRestorer().carouselScroll(releasesState, releasesFling),
+                            horizontalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 12.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                        ) {
+                            itemsIndexed(newReleases, key = { _, item -> item.id }) { index, item ->
+                                AuvoraStaggerItem(index) {
+                                    RecentSearchItemCard(
+                                        item = item,
+                                        text = text,
+                                        onClick = { onRecentItemClick(item) },
+                                        isWide = isWide,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            // Jelajahi semua: grid 2 kolom genre. Tiap tombol menjalankan
+            // pencarian YTM nyata untuk genre itu (tidak ada browse genre
+            // statis di aplikasi) — bukan hiasan tanpa aksi.
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
+                    SectionHeader(title = stringResource(Res.string.search_explore_all), isWide = isWide)
+                    val genreLabels =
+                        listOf(
+                            stringResource(Res.string.genre_pop),
+                            stringResource(Res.string.genre_dangdut),
+                            stringResource(Res.string.genre_hip_hop),
+                            stringResource(Res.string.genre_rock),
+                            stringResource(Res.string.genre_indie),
+                            stringResource(Res.string.genre_chill),
+                            stringResource(Res.string.genre_energetic),
+                            stringResource(Res.string.genre_sad),
+                            stringResource(Res.string.genre_acoustic),
+                            stringResource(Res.string.genre_kpop),
+                            stringResource(Res.string.genre_jazz),
+                            stringResource(Res.string.genre_koplo),
+                            stringResource(Res.string.genre_focus),
+                        )
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        genreLabels.chunked(2).forEach { row ->
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                row.forEach { label ->
+                                    GenreCard(
+                                        title = label,
+                                        onClick = { onHistoryItemClick(label) },
+                                        shape = AuvoraShapes.tile,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                                if (row.size < 2) Spacer(Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (searchHistory.isEmpty() && !isClearingSearchHistory && recentSearchItems.isEmpty() && recentlyPlayed.isEmpty() &&
+            mostPlayed.isEmpty() &&
+            favoriteArtists.isEmpty() &&
+            newReleases.isEmpty()
+        ) {
             item {
                 Box(
                     modifier = Modifier.fillParentMaxSize(),
@@ -563,6 +873,178 @@ private fun SearchEmptyState(
                     )
                 }
             }
+        }
+    }
+}
+
+private enum class PhoneSearchFilter {
+    ALL,
+    SONGS,
+    ALBUMS,
+    ARTISTS,
+    PLAYLISTS,
+}
+
+/**
+ * Mode Ponsel: pencarian pustaka lokal di perangkat ini (lagu lokal /
+ * terunduh / tercache yang tersimpan di database), bukan YouTube. Query
+ * dijalankan langsung ke database; tanpa database, tampil empty state jujur.
+ */
+@Composable
+private fun PhoneSearchContent(
+    query: String,
+    database: MusicDatabase?,
+    onItemClick: (YTItem) -> Unit,
+    text: SearchContentText,
+    bottomContentPadding: Dp = 0.dp,
+    isWide: Boolean = false,
+    currentSongId: String? = null,
+    isPlaying: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
+    var filter by remember { mutableStateOf(PhoneSearchFilter.ALL) }
+    var results by remember { mutableStateOf<List<YTItem>>(emptyList()) }
+    var isSearching by remember { mutableStateOf(false) }
+    LaunchedEffect(query, database) {
+        if (database == null || query.isBlank()) {
+            results = emptyList()
+            isSearching = false
+        } else {
+            isSearching = true
+            results = database.searchOfflineMedia(query)
+            isSearching = false
+        }
+    }
+    val filtered =
+        remember(results, filter) {
+            when (filter) {
+                PhoneSearchFilter.ALL -> results
+                PhoneSearchFilter.SONGS -> results.filterIsInstance<SongItem>()
+                PhoneSearchFilter.ALBUMS -> results.filterIsInstance<AlbumItem>()
+                PhoneSearchFilter.ARTISTS -> results.filterIsInstance<ArtistItem>()
+                PhoneSearchFilter.PLAYLISTS -> results.filterIsInstance<PlaylistItem>()
+            }
+        }
+    val listState = rememberLazyListState()
+    DragScrollableColumn(
+        state = listState,
+        modifier = modifier.fillMaxWidth().desktopArrowScroll(listState),
+        contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp + bottomContentPadding),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item(key = "phone_filter") {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
+                    ChipShelf(
+                        options = PhoneSearchFilter.entries,
+                        selectedOption = filter,
+                        onSelectionChange = { selected -> filter = selected ?: PhoneSearchFilter.ALL },
+                        label = { option ->
+                            when (option) {
+                                PhoneSearchFilter.ALL -> stringResource(Res.string.filter_all)
+                                PhoneSearchFilter.SONGS -> stringResource(Res.string.track)
+                                PhoneSearchFilter.ALBUMS -> stringResource(Res.string.album)
+                                PhoneSearchFilter.ARTISTS -> stringResource(Res.string.artist)
+                                PhoneSearchFilter.PLAYLISTS -> stringResource(Res.string.playlist)
+                            }
+                        },
+                        selectionRequired = true,
+                    )
+                }
+            }
+        }
+        when {
+            database == null -> {
+                item(key = "phone_unavailable") {
+                    PhoneSearchEmptyState(
+                        icon = AuvoraIcons.Outlined.PhoneIphone,
+                        message = stringResource(Res.string.search_local_unavailable),
+                    )
+                }
+            }
+
+            query.isBlank() -> {
+                item(key = "phone_empty") {
+                    PhoneSearchEmptyState(
+                        icon = AuvoraIcons.Outlined.PhoneIphone,
+                        message = stringResource(Res.string.search_on_phone_empty),
+                    )
+                }
+            }
+
+            isSearching -> {
+                item(key = "phone_loading") {
+                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                        ContainedLoadingIndicator()
+                    }
+                }
+            }
+
+            filtered.isEmpty() -> {
+                item(key = "phone_no_results") {
+                    NoResultsFound(text = text, modifier = Modifier.fillMaxWidth())
+                }
+            }
+
+            else -> {
+                items(filtered, key = { item -> "phone_${item::class.simpleName}_${item.id}" }) { item ->
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                        Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
+                            YTListItem(
+                                item = item,
+                                onClick = { onItemClick(item) },
+                                isCurrent = item is SongItem && item.id == currentSongId,
+                                isPlaying = isPlaying,
+                                modifier = Modifier.padding(horizontal = 8.dp),
+                                clickableMetadata = isWide,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PhoneSearchEmptyState(
+    icon: ImageVector,
+    message: String,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier.fillMaxWidth().padding(top = 72.dp),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+            modifier = Modifier.padding(horizontal = 16.dp),
+        ) {
+            Surface(
+                shape = ComponentShapes.AlbumArtShape,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                modifier = Modifier.size(width = 136.dp, height = 112.dp).rotate(-45f),
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(48.dp).rotate(45f),
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                }
+            }
+            Text(
+                text = message,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }
@@ -633,22 +1115,25 @@ private fun RecentSearchItemCard(
     item: YTItem,
     text: SearchContentText,
     onClick: () -> Unit,
-    onLongClickLabel: String,
-    onLongClick: () -> Unit,
+    onLongClickLabel: String? = null,
+    onLongClick: (() -> Unit)? = null,
     isWide: Boolean = false,
 ) {
     val cardSize = if (isWide) 180.dp else 130.dp
     val inset = gridCellInset()
+    val pressSource = remember { MutableInteractionSource() }
     Column(
         modifier =
             Modifier
                 .width(cardSize)
                 .clip(gridCellShape())
                 .combinedClickable(
+                    interactionSource = pressSource,
                     onClick = onClick,
                     onLongClickLabel = onLongClickLabel,
                     onLongClick = onLongClick,
-                ).padding(inset),
+                ).auvoraPress(pressSource)
+                .padding(inset),
     ) {
         Box(
             modifier =
@@ -738,15 +1223,17 @@ private fun SearchSuggestionsList(
                 }
             }
             itemsIndexed(querySuggestions, key = { index, suggestion -> "${suggestion}_$index" }) { index, suggestion ->
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
-                        SearchSuggestionRow(
-                            suggestion = suggestion,
-                            text = text,
-                            shape = searchListItemShape(index, querySuggestions.size),
-                            onClick = { onSuggestionClick(suggestion) },
-                            onInsertClick = { onSuggestionInsert(suggestion) },
-                        )
+                AuvoraStaggerItem(index) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                        Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
+                            SearchSuggestionRow(
+                                suggestion = suggestion,
+                                text = text,
+                                shape = searchListItemShape(index, querySuggestions.size),
+                                onClick = { onSuggestionClick(suggestion) },
+                                onInsertClick = { onSuggestionInsert(suggestion) },
+                            )
+                        }
                     }
                 }
             }
@@ -769,15 +1256,17 @@ private fun SearchSuggestionsList(
                 }
             }
             itemsIndexed(recommendedItems, key = { index, item -> "${item.id}_$index" }) { index, item ->
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
-                        SearchRecommendationRow(
-                            item = item,
-                            index = index,
-                            text = text,
-                            shape = searchListItemShape(index, recommendedItems.size),
-                            onClick = { onItemClick(item) },
-                        )
+                AuvoraStaggerItem(index) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                        Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
+                            SearchRecommendationRow(
+                                item = item,
+                                index = index,
+                                text = text,
+                                shape = searchListItemShape(index, recommendedItems.size),
+                                onClick = { onItemClick(item) },
+                            )
+                        }
                     }
                 }
             }
@@ -821,7 +1310,8 @@ private fun SearchSuggestionRow(
                         interactionSource = interactionSource,
                         indication = null,
                         onClick = onClick,
-                    ).padding(horizontal = 14.dp),
+                    ).auvoraPress(interactionSource)
+                    .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -876,6 +1366,7 @@ private fun SearchRecommendationRow(
             is PodcastItem -> RoundedCornerShape(100.dp)
             else -> ComponentShapes.ThumbnailShape
         }
+    val pressSource = remember { MutableInteractionSource() }
 
     Surface(
         shape = shape,
@@ -887,7 +1378,8 @@ private fun SearchRecommendationRow(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 72.dp)
-                    .clickable(onClick = onClick)
+                    .clickable(interactionSource = pressSource, onClick = onClick)
+                    .auvoraPress(pressSource)
                     .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
