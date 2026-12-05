@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Auvora artwork is a baked full-bleed icon, so the same drawable backs both layers; the launcher mask crops it to shape. -->
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/app_icon_auvora_gold_full" />
-    <foreground android:drawable="@drawable/app_icon_auvora_gold_full" />
-</adaptive-icon>
