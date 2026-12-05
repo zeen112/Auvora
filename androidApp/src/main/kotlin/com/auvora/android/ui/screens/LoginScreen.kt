@@ -306,11 +306,20 @@ fun LoginScreen(
             if (isSwitchingChannel) {
                 onNavigateBack()
             } else {
-                context.packageManager
-                    .getLaunchIntentForPackage(context.packageName)
-                    ?.apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                    }?.let(context::startActivitySafely)
+                // The sign-in can finish while the app is in the background (the user taps
+                // "Yes" on the system Google prompt in another app), and Android blocks
+                // activity launches from the background. If the restart cannot fire, fall
+                // back to navigating back so the user lands on the home screen signed in
+                // instead of being stuck on the login screen.
+                val restarted =
+                    context.packageManager
+                        .getLaunchIntentForPackage(context.packageName)
+                        ?.apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                        }?.let(context::startActivitySafely) == true
+                if (!restarted) {
+                    onNavigateBack()
+                }
             }
         } catch (e: CancellationException) {
             throw e

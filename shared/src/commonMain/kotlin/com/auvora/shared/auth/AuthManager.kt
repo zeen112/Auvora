@@ -228,7 +228,13 @@ class AuthManager {
         currentCoroutineContext().ensureActive()
         val accountInfo = fetchAccountInfo() ?: return false
         currentCoroutineContext().ensureActive()
-        withContext(Dispatchers.IO) { saveCredentials(cookie, visitorData, dataSyncId, accountInfo, authUser) }
+        withContext(Dispatchers.IO) {
+            saveCredentials(cookie, visitorData, dataSyncId, accountInfo, authUser)
+            // Login restarts the app right after saving, and the settings write is async, so
+            // flush here to guarantee the credentials are on disk before the restart. Without
+            // this, a restart (or process death) can land the user back logged out.
+            Settings.shared.flush()
+        }
         GlobalYouTubeRepository.instance.lastAccountInfo = accountInfo
         return true
     }

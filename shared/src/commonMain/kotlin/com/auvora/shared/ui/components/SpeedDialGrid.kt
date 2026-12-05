@@ -98,7 +98,6 @@ import com.auvora.shared.constants.GridTileSpacing
 import com.auvora.shared.constants.ThumbnailCornerRadius
 import com.auvora.shared.constants.thumbnailHeight
 import com.auvora.shared.generated.resources.Res
-import com.auvora.shared.generated.resources.logo
 import com.auvora.shared.generated.resources.loading
 import com.auvora.shared.generated.resources.logo
 import com.auvora.shared.generated.resources.speed_dial_surprise_action
