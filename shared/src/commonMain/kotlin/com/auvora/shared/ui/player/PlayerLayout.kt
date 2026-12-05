@@ -181,6 +181,7 @@ import com.auvora.shared.ui.haptics.rememberAuvoraHaptics
 import com.auvora.shared.ui.icons.AuvoraIcons
 import com.auvora.shared.ui.navigation.navigationPopupSource
 import com.auvora.shared.ui.theme.ComponentShapes
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.ui.tv.tvFocusHighlight
 import com.auvora.shared.ui.utils.verticalScrollWithDrag
 import com.auvora.shared.utils.Logger
@@ -1863,8 +1864,9 @@ internal fun PlayerActionRow(
             )
         }
     } else if (onShowPlayerMenu != null) {
-        // Spek pemutar penuh: suka + menu sebagai dua tombol bulat
-        // translucent di kanan judul; bagikan pindah ke baris bawah.
+        // Spek pemutar penuh: suka + menu sebagai dua tombol bulat kaca
+        // di kanan judul; bagikan pindah ke baris bawah.
+        val glassColors = rememberAuvoraGlassColors()
         val likeDescription = stringResource(Res.string.action_like)
         val unlikeDescription = stringResource(Res.string.unlike)
         val menuDescription = stringResource(Res.string.more_options)
@@ -1882,7 +1884,7 @@ internal fun PlayerActionRow(
                             if (isLiked) {
                                 MaterialTheme.colorScheme.primary
                             } else {
-                                contentColor.copy(alpha = 0.12f)
+                                glassColors.surface
                             },
                         contentColor =
                             if (isLiked) {
@@ -1904,7 +1906,7 @@ internal fun PlayerActionRow(
                 shapes = IconButtonDefaults.shapes(shape = CircleShape),
                 colors =
                     IconButtonDefaults.filledIconButtonColors(
-                        containerColor = contentColor.copy(alpha = 0.12f),
+                        containerColor = glassColors.surface,
                         contentColor = contentColor,
                     ),
                 modifier = Modifier.size(44.dp).navigationPopupSource().playerControlBlend(),

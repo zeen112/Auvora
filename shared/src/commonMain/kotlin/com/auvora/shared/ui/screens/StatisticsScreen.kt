@@ -59,7 +59,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -190,8 +189,8 @@ import com.auvora.shared.ui.statistics.statisticsDateRangeLabel
 import com.auvora.shared.ui.theme.AuvoraDesign
 import com.auvora.shared.ui.theme.AuvoraGlassVariant
 import com.auvora.shared.ui.theme.AuvoraShapes
-import com.auvora.shared.ui.theme.ComponentShapes
 import com.auvora.shared.ui.theme.GlassPanel
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.ui.tv.tvFocusHighlight
 import com.auvora.shared.ui.utils.DragScrollableColumn
 import com.auvora.shared.ui.utils.carouselCaption
@@ -360,197 +359,157 @@ fun StatisticsScreen(
                     artistLookupGeneration = artistLookupGeneration,
                 )
             } else {
-                Surface(Modifier.fillMaxSize()) {
-                    Box(Modifier.fillMaxSize()) {
-                        val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-                        Column(Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection)) {
-                            val showWrapped =
-                                (today.month == Month.DECEMBER && today.day >= 3) || (today.month == Month.JANUARY && today.day == 1)
-                            LargeFlexibleTopAppBar(
-                                title = {
-                                    Text(
-                                        stringResource(Res.string.statistics),
-                                        fontWeight = MaterialTheme.typography.titleLargeEmphasized.fontWeight,
-                                        modifier = Modifier.semantics { heading() },
-                                    )
-                                },
-                                navigationIcon = { onNavigateBack?.let { BackButton(it) } },
-                                actions = {
-                                    if (showWrapped) {
-                                        onOpenWrapped?.let { open ->
-                                            FilledTonalButton(
-                                                onClick = open,
-                                                shapes = ButtonDefaults.shapes(),
-                                                modifier = Modifier.padding(end = 16.dp),
-                                            ) {
-                                                val collapsed = scrollBehavior.state.collapsedFraction > 0.5f
-                                                Text(stringResource(if (collapsed) Res.string.wrapped_short else Res.string.wrapped))
-                                            }
-                                        }
-                                    }
-                                },
-                                colors =
-                                    TopAppBarDefaults.topAppBarColors(
-                                        containerColor = MaterialTheme.colorScheme.surface,
-                                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                    ),
-                                scrollBehavior = scrollBehavior,
-                            )
-                            StatisticsRefreshIndicator(state.isLoading && state.hasLoaded)
-                            state.errorMessage?.let {
+                // Latar layar penuh memakai background scheme (bukan
+                // Surface surface) supaya latar smoke muncul saat Liquid
+                // Glass hidup dan #0E0F12 saat mati.
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+                    Column(Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection)) {
+                        val showWrapped =
+                            (today.month == Month.DECEMBER && today.day >= 3) || (today.month == Month.JANUARY && today.day == 1)
+                        LargeFlexibleTopAppBar(
+                            title = {
                                 Text(
-                                    it,
-                                    color = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.padding(16.dp),
+                                    stringResource(Res.string.statistics),
+                                    fontWeight = MaterialTheme.typography.titleLargeEmphasized.fontWeight,
+                                    modifier = Modifier.semantics { heading() },
                                 )
-                            }
-                            val alpha by animateFloatAsState(
-                                if (state.isLoading &&
-                                    state.hasLoaded
-                                ) {
-                                    0.7f
-                                } else {
-                                    1f
-                                },
-                                MaterialTheme.motionScheme.defaultEffectsSpec(),
+                            },
+                            navigationIcon = { onNavigateBack?.let { BackButton(it) } },
+                            actions = {
+                                if (showWrapped) {
+                                    onOpenWrapped?.let { open ->
+                                        FilledTonalButton(
+                                            onClick = open,
+                                            shapes = ButtonDefaults.shapes(),
+                                            modifier = Modifier.padding(end = 16.dp),
+                                        ) {
+                                            val collapsed = scrollBehavior.state.collapsedFraction > 0.5f
+                                            Text(stringResource(if (collapsed) Res.string.wrapped_short else Res.string.wrapped))
+                                        }
+                                    }
+                                }
+                            },
+                            colors =
+                                TopAppBarDefaults.topAppBarColors(
+                                    containerColor = MaterialTheme.colorScheme.background,
+                                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                ),
+                            scrollBehavior = scrollBehavior,
+                        )
+                        StatisticsRefreshIndicator(state.isLoading && state.hasLoaded)
+                        state.errorMessage?.let {
+                            Text(
+                                it,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.padding(16.dp),
                             )
-                            val pullState = rememberPullToRefreshState()
-                            var userRefreshing by remember { mutableStateOf(false) }
-                            LaunchedEffect(userRefreshing) {
-                                if (!userRefreshing) return@LaunchedEffect
-                                withTimeoutOrNull(1_500L) { snapshotFlow { isLoading }.first { it } }
-                                snapshotFlow { isLoading }.first { !it }
-                                userRefreshing = false
-                            }
-                            Box(
-                                modifier =
-                                    Modifier.weight(1f).fillMaxWidth().pullToRefresh(
-                                        isRefreshing = userRefreshing,
-                                        enabled = isPullToRefreshSupported && onRefresh != null && !listState.canScrollBackward,
-                                        onRefresh = {
-                                            userRefreshing = true
-                                            if (!isLoading) onRefresh?.invoke()
-                                        },
-                                        state = pullState,
-                                    ),
+                        }
+                        val alpha by animateFloatAsState(
+                            if (state.isLoading &&
+                                state.hasLoaded
                             ) {
-                                DragScrollableColumn(
-                                    state = listState,
-                                    modifier =
-                                        Modifier
-                                            .fillMaxSize()
-                                            .desktopArrowScroll(listState)
-                                            .graphicsLayer { this.alpha = alpha },
-                                    contentPadding = PaddingValues(bottom = 96.dp + bottomContentPadding),
-                                    verticalArrangement = Arrangement.spacedBy(18.dp),
-                                ) {
-                                    item {
-                                        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            Text(
-                                                statisticsSummary(state),
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                            Button(
-                                                onClick = { onPlayAll(true) },
-                                                enabled = !state.isLoading && state.errorMessage == null && state.tracks.isNotEmpty(),
-                                                modifier =
-                                                    Modifier
-                                                        .fillMaxWidth()
-                                                        .height(ButtonDefaults.MediumContainerHeight)
-                                                        .tvFocusHighlight(CircleShape),
-                                                shapes = ButtonDefaults.shapes(),
-                                            ) {
-                                                Icon(AuvoraIcons.Rounded.Shuffle, null)
-                                                Spacer(Modifier.width(8.dp))
-                                                Text(stringResource(Res.string.shuffle), style = MaterialTheme.typography.titleMedium)
-                                            }
-                                            HorizontalDivider(Modifier.padding(top = 8.dp))
+                                0.7f
+                            } else {
+                                1f
+                            },
+                            MaterialTheme.motionScheme.defaultEffectsSpec(),
+                        )
+                        val pullState = rememberPullToRefreshState()
+                        var userRefreshing by remember { mutableStateOf(false) }
+                        LaunchedEffect(userRefreshing) {
+                            if (!userRefreshing) return@LaunchedEffect
+                            withTimeoutOrNull(1_500L) { snapshotFlow { isLoading }.first { it } }
+                            snapshotFlow { isLoading }.first { !it }
+                            userRefreshing = false
+                        }
+                        Box(
+                            modifier =
+                                Modifier.weight(1f).fillMaxWidth().pullToRefresh(
+                                    isRefreshing = userRefreshing,
+                                    enabled = isPullToRefreshSupported && onRefresh != null && !listState.canScrollBackward,
+                                    onRefresh = {
+                                        userRefreshing = true
+                                        if (!isLoading) onRefresh?.invoke()
+                                    },
+                                    state = pullState,
+                                ),
+                        ) {
+                            DragScrollableColumn(
+                                state = listState,
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .desktopArrowScroll(listState)
+                                        .graphicsLayer { this.alpha = alpha },
+                                contentPadding = PaddingValues(bottom = 96.dp + bottomContentPadding),
+                                verticalArrangement = Arrangement.spacedBy(18.dp),
+                            ) {
+                                item {
+                                    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Text(
+                                            statisticsSummary(state),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        Button(
+                                            onClick = { onPlayAll(true) },
+                                            enabled = !state.isLoading && state.errorMessage == null && state.tracks.isNotEmpty(),
+                                            modifier =
+                                                Modifier
+                                                    .fillMaxWidth()
+                                                    .height(ButtonDefaults.MediumContainerHeight)
+                                                    .tvFocusHighlight(CircleShape),
+                                            shapes = ButtonDefaults.shapes(),
+                                        ) {
+                                            Icon(AuvoraIcons.Rounded.Shuffle, null)
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(stringResource(Res.string.shuffle), style = MaterialTheme.typography.titleMedium)
                                         }
+                                        HorizontalDivider(Modifier.padding(top = 8.dp))
                                     }
-                                    item { PeriodButtons(state, onPeriodSelected, onModeSelected, onDateRangeSelected) }
-                                    if (state.streak != null) {
-                                        item {
-                                            StreakCard(
-                                                streak = state.streak,
-                                                longestDays = state.longestStreakDays,
-                                                totalDays = state.totalQualifiedDays,
-                                                modifier = Modifier.padding(horizontal = 16.dp),
-                                            )
-                                        }
-                                    }
+                                }
+                                item { PeriodButtons(state, onPeriodSelected, onModeSelected, onDateRangeSelected) }
+                                if (state.streak != null) {
                                     item {
-                                        RecapCard(
-                                            state = state,
-                                            onOpenWrapped = onOpenWrapped,
+                                        StreakCard(
+                                            streak = state.streak,
+                                            longestDays = state.longestStreakDays,
+                                            totalDays = state.totalQualifiedDays,
                                             modifier = Modifier.padding(horizontal = 16.dp),
                                         )
                                     }
-                                    item { QuickRangeFilter(state.period, onPeriodSelected) }
-                                    if (state.isLoading && !state.hasLoaded) {
-                                        item { LoadingScreen(Modifier.fillMaxWidth().height(160.dp)) }
-                                    } else {
-                                        item {
-                                            StatisticsCarousel(trackCount(state.tracks.size), state.tracks, tracksState, onItemClick, {
-                                                openDetail(StatisticsDetail.TRACKS)
-                                            }, onItemMenu)
-                                        }
-                                        item {
-                                            StatisticsCarousel(albumCount(state.albumCount), state.albums, albumsState, onItemClick, {
-                                                openDetail(StatisticsDetail.ALBUMS)
-                                            }, onItemMenu)
-                                        }
-                                        item {
-                                            StatisticsCarousel(artistCount(state.artistCount), state.artists, artistsState, onItemClick, {
-                                                openDetail(StatisticsDetail.ARTISTS)
-                                            }, onItemMenu, onArtistVisible, artistLookupGeneration)
-                                        }
-                                        item { StatisticsCard(stringResource(Res.string.statistics_overview)) { SummaryGrid(state) } }
-                                        item {
-                                            StatisticsCard(stringResource(Res.string.statistics_activity)) {
-                                                val range =
-                                                    state.dateRange
-                                                        ?: if (state.mode ==
-                                                            StatisticsPeriodMode.CALENDAR
-                                                        ) {
-                                                            state.period.calendarRange()
-                                                        } else {
-                                                            null
-                                                        }
-                                                ActivityHeatmap(state.dailyStats, state.period, range)
-                                            }
-                                        }
-                                        item {
-                                            StatisticsCard(
-                                                stringResource(Res.string.statistics_listening_habits),
-                                            ) { HourlyActivityChart(state.hourlyStats) }
-                                        }
-                                    }
                                 }
-                                if (isPullToRefreshSupported && onRefresh != null) {
-                                    RefreshIndicator(
-                                        state = pullState,
-                                        isRefreshing = userRefreshing,
-                                        modifier = Modifier.align(Alignment.TopCenter),
+                                item {
+                                    RecapCard(
+                                        state = state,
+                                        onOpenWrapped = onOpenWrapped,
+                                        modifier = Modifier.padding(horizontal = 16.dp),
                                     )
                                 }
-                            }
-                        }
-                        val fabState = rememberScrollingFabState(listState)
-                        val shareLabel = stringResource(Res.string.share)
-                        AnimatedVisibility(
-                            visible = state.canExportStatistics(),
-                            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = bottomContentPadding + 16.dp),
-                        ) {
-                            ExtendedFloatingActionButton(
-                                modifier =
-                                    Modifier
-                                        .blockInput(!state.canExportStatistics())
-                                        .tvFocusHighlight(FloatingActionButtonDefaults.extendedFabShape),
-                                onClick = {
-                                    shareSnapshot =
-                                        state.copy(
-                                            dateRange =
+                                item { QuickRangeFilter(state.period, onPeriodSelected) }
+                                if (state.isLoading && !state.hasLoaded) {
+                                    item { LoadingScreen(Modifier.fillMaxWidth().height(160.dp)) }
+                                } else {
+                                    item {
+                                        StatisticsCarousel(trackCount(state.tracks.size), state.tracks, tracksState, onItemClick, {
+                                            openDetail(StatisticsDetail.TRACKS)
+                                        }, onItemMenu)
+                                    }
+                                    item {
+                                        StatisticsCarousel(albumCount(state.albumCount), state.albums, albumsState, onItemClick, {
+                                            openDetail(StatisticsDetail.ALBUMS)
+                                        }, onItemMenu)
+                                    }
+                                    item {
+                                        StatisticsCarousel(artistCount(state.artistCount), state.artists, artistsState, onItemClick, {
+                                            openDetail(StatisticsDetail.ARTISTS)
+                                        }, onItemMenu, onArtistVisible, artistLookupGeneration)
+                                    }
+                                    item { StatisticsCard(stringResource(Res.string.statistics_overview)) { SummaryGrid(state) } }
+                                    item {
+                                        StatisticsCard(stringResource(Res.string.statistics_activity)) {
+                                            val range =
                                                 state.dateRange
                                                     ?: if (state.mode ==
                                                         StatisticsPeriodMode.CALENDAR
@@ -558,19 +517,60 @@ fun StatisticsScreen(
                                                         state.period.calendarRange()
                                                     } else {
                                                         null
-                                                    },
-                                        )
-                                },
-                                expanded = fabState == ScrollingFabState.Expanded,
-                                icon = {
-                                    Icon(
-                                        AuvoraIcons.Outlined.Share,
-                                        shareLabel.takeUnless { fabState == ScrollingFabState.Expanded },
-                                    )
-                                },
-                                text = { Text(shareLabel) },
-                            )
+                                                    }
+                                            ActivityHeatmap(state.dailyStats, state.period, range)
+                                        }
+                                    }
+                                    item {
+                                        StatisticsCard(
+                                            stringResource(Res.string.statistics_listening_habits),
+                                        ) { HourlyActivityChart(state.hourlyStats) }
+                                    }
+                                }
+                            }
+                            if (isPullToRefreshSupported && onRefresh != null) {
+                                RefreshIndicator(
+                                    state = pullState,
+                                    isRefreshing = userRefreshing,
+                                    modifier = Modifier.align(Alignment.TopCenter),
+                                )
+                            }
                         }
+                    }
+                    val fabState = rememberScrollingFabState(listState)
+                    val shareLabel = stringResource(Res.string.share)
+                    AnimatedVisibility(
+                        visible = state.canExportStatistics(),
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = bottomContentPadding + 16.dp),
+                    ) {
+                        ExtendedFloatingActionButton(
+                            modifier =
+                                Modifier
+                                    .blockInput(!state.canExportStatistics())
+                                    .tvFocusHighlight(FloatingActionButtonDefaults.extendedFabShape),
+                            onClick = {
+                                shareSnapshot =
+                                    state.copy(
+                                        dateRange =
+                                            state.dateRange
+                                                ?: if (state.mode ==
+                                                    StatisticsPeriodMode.CALENDAR
+                                                ) {
+                                                    state.period.calendarRange()
+                                                } else {
+                                                    null
+                                                },
+                                    )
+                            },
+                            expanded = fabState == ScrollingFabState.Expanded,
+                            icon = {
+                                Icon(
+                                    AuvoraIcons.Outlined.Share,
+                                    shareLabel.takeUnless { fabState == ScrollingFabState.Expanded },
+                                )
+                            },
+                            text = { Text(shareLabel) },
+                        )
                     }
                 }
             }
@@ -928,10 +928,9 @@ private fun StatisticsCard(
                         heading()
                     },
         )
-        Card(
-            shape = ComponentShapes.CardShape,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        ) {
+        // Kartu seksi statistik: satu panel kaca FROSTED 24dp, bukan Card
+        // opak, supaya mengikuti toggle Liquid Glass.
+        GlassPanel(shape = AuvoraShapes.card) {
             Column(Modifier.padding(16.dp)) { content() }
         }
     }
@@ -1012,7 +1011,10 @@ fun StatisticsDetailScreen(
 ) {
     val listState = rememberLazyListState()
     val alpha by animateFloatAsState(if (isLoading) 0.7f else 1f, MaterialTheme.motionScheme.defaultEffectsSpec())
-    Surface(modifier.fillMaxSize()) {
+    val glassColors = rememberAuvoraGlassColors()
+    // Latar layar penuh memakai background scheme supaya latar smoke
+    // muncul saat Liquid Glass hidup.
+    Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) { BackButton(onNavigateBack) }
             StatisticsRefreshIndicator(isLoading)
@@ -1065,7 +1067,10 @@ fun StatisticsDetailScreen(
                         Modifier
                             .fillMaxWidth()
                             .clip(shape)
-                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                            // Baris daftar memakai warna kaca (bukan
+                            // surfaceContainer opak) supaya mengikuti toggle
+                            // Liquid Glass; bentuk segmen grup dipertahankan.
+                            .background(glassColors.surface)
                             .artworkMenuActions(onItemMenu?.let { { it(item) } })
                             .combinedClickable(
                                 enabled = !isLoading && item.isClickable,

@@ -50,7 +50,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -74,7 +73,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -126,6 +124,8 @@ import com.auvora.shared.ui.components.sliders.collectPlaybackDisplayState
 import com.auvora.shared.ui.icons.AuvoraIcons
 import com.auvora.shared.ui.navigation.blockInput
 import com.auvora.shared.ui.navigation.navigationPopupSource
+import com.auvora.shared.ui.theme.AuvoraGlassVariant
+import com.auvora.shared.ui.theme.GlassPanel
 import com.auvora.shared.ui.theme.uiEnhanced
 import com.auvora.shared.ui.utils.nativeBlurCompat
 import com.auvora.shared.ui.utils.supportsNativeBlur
@@ -305,9 +305,9 @@ fun FullscreenPlayerContent(
                 exit = slideOutHorizontally { it } + fadeOut(),
                 modifier = Modifier.fillMaxHeight().fillMaxWidth(0.45f),
             ) {
-                Surface(
-                    color = Color.Black.copy(alpha = 0.2f),
+                GlassPanel(
                     shape = RoundedCornerShape(topStart = 32.dp, bottomStart = 32.dp),
+                    variant = AuvoraGlassVariant.FROSTED,
                     modifier =
                         Modifier.fillMaxSize().padding(vertical = 32.dp).padding(end = 32.dp).graphicsLayer {
                             applySheetBackTransform(backProgress.value, 0f)
@@ -766,9 +766,9 @@ private fun SubtitleOverlay(
                         }
                     },
         ) {
-            Surface(
-                color = lerp(MaterialTheme.colorScheme.secondaryContainer, Color.Black, 0.25f).copy(alpha = 0.88f),
+            GlassPanel(
                 shape = MaterialTheme.shapes.large,
+                variant = AuvoraGlassVariant.FROSTED,
                 modifier =
                     Modifier
                         .wrapContentSize(Alignment.Center)

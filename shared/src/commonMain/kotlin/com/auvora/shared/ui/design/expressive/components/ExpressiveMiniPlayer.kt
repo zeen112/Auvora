@@ -160,7 +160,8 @@ fun ExpressiveMiniPlayer(
     val glassColors = rememberLiquidGlassColors()
     val containerColor = if (isLiquidGlass()) glassColors.surfaceTint else scheme.primaryContainer
     // Tombol sekunder di atas kapsul kaca ikut translusen; tombol
-    // putar/jeda utama tetap putih solid sesuai spek definitif.
+    // putar/jeda utama berkaca LIQUID saat kaca hidup, putih solid saat
+    // kaca mati (Auvalys bawaan).
     val secondaryButtonBackground = if (isLiquidGlass()) glassColors.surfaceStrong else scheme.onPrimary
     val onContainer = scheme.onPrimaryContainer
     val artworkShape = if (settings.expressiveMiniPlayerCookieArtwork) currentSongArtworkShape() else CircleShape
@@ -363,15 +364,16 @@ fun ExpressiveMiniPlayer(
                                 }
 
                                 ExpressiveMiniPlayerButton.PLAY_PAUSE -> {
-                                    // Tombol putar/jeda: lingkaran putih dengan
-                                    // ikon gelap — tombol utama spek definitif.
+                                    // Tombol putar/jeda utama: lempeng kaca
+                                    // LIQUID saat kaca hidup, lingkaran putih
+                                    // solid saat kaca mati (Auvalys bawaan).
                                     ExpressiveMiniButton(
                                         icon =
                                             playbackActionIcon
                                                 ?: if (isPlaying) AuvoraIcons.Rounded.Pause else AuvoraIcons.Rounded.PlayArrow,
                                         description = playLabel,
-                                        background = Color.White,
-                                        tint = AuvoraDesign.Ink,
+                                        background = if (isLiquidGlass()) glassColors.surfaceStrong else AuvoraDesign.Accent,
+                                        tint = if (isLiquidGlass()) scheme.primary else AuvoraDesign.Ink,
                                         enabled = playbackEnabled,
                                         onClick = onTogglePlay,
                                         size = if (compact) AuvoraDimensions.MiniPlayerPlayButtonSize else 36.dp,

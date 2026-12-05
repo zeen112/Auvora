@@ -2,8 +2,6 @@ package com.auvora.shared.ui.components
 
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -29,6 +27,9 @@ import com.auvora.shared.generated.resources.fcast
 import com.auvora.shared.generated.resources.google_cast
 import com.auvora.shared.generated.resources.sonos
 import com.auvora.shared.settings.Settings
+import com.auvora.shared.ui.theme.AuvoraGlassVariant
+import com.auvora.shared.ui.theme.AuvoraShapes
+import com.auvora.shared.ui.theme.GlassPanel
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -56,10 +57,10 @@ fun CastDeviceDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.widthIn(max = 480.dp),
     ) {
-        Surface(
-            shape = AlertDialogDefaults.shape,
-            color = AlertDialogDefaults.containerColor,
-            tonalElevation = AlertDialogDefaults.TonalElevation,
+        // Dialog cast/perangkat: satu lempeng kaca FROSTED radius dialog 24dp.
+        GlassPanel(
+            shape = AuvoraShapes.dialog,
+            variant = AuvoraGlassVariant.FROSTED,
         ) {
             ConnectedDevicesContent(
                 devices = devices,

@@ -17,6 +17,7 @@ import com.auvora.shared.constants.EqualizerActiveProfileIdKey
 import com.auvora.shared.constants.EqualizerCurrentProfileJsonKey
 import com.auvora.shared.constants.EqualizerEnabledKey
 import com.auvora.shared.constants.EqualizerProfilesJsonKey
+import com.auvora.shared.constants.LiquidGlassEnabledKey
 import com.auvora.shared.constants.LyricsShareImageStyleKey
 import com.auvora.shared.constants.LyricsShareVideoStyleKey
 import com.auvora.shared.constants.ShowStreakOnHomeKey
@@ -28,6 +29,7 @@ object AuvoraBackupCoverage {
     val requiredSettingKeys: List<String> =
         listOf(
             ThemeStyleKey,
+            LiquidGlassEnabledKey,
             LyricsShareImageStyleKey,
             LyricsShareVideoStyleKey,
             EqualizerProfilesJsonKey,

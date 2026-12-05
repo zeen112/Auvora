@@ -41,6 +41,7 @@ import com.auvora.shared.settings.ThemeStyle
 import com.auvora.shared.ui.LocalIsTv
 import com.auvora.shared.ui.components.FocusOutlineProvider
 import com.auvora.shared.ui.haptics.AuvoraHapticsProvider
+import com.auvora.shared.ui.theme.AuvoraDesign
 import com.auvora.shared.ui.theme.AuvoraMaterialShapes
 import com.auvora.shared.ui.theme.DefaultThemeColor
 import com.auvora.shared.ui.theme.LocalThemeStyle
@@ -63,6 +64,9 @@ fun AuvoraTheme(
     themeColor: Color = DefaultThemeColor,
     themeColorFromArtwork: Boolean = false,
     dynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+    // Gates the glass transform: when off, the plain Auvalys palette is used
+    // even with the LIQUID_GLASS style selected.
+    liquidGlassEnabled: Boolean = Settings.shared.liquidGlassEnabled,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -132,14 +136,21 @@ fun AuvoraTheme(
     // turns the container surfaces into glass; MATERIAL_YOU is unchanged.
     val themeStyle = Settings.shared.themeStyle
     val colorScheme =
-        remember(baseColorScheme, pureBlack, darkTheme, themeStyle) {
+        remember(baseColorScheme, pureBlack, darkTheme, themeStyle, liquidGlassEnabled) {
             val scheme =
                 if (darkTheme && pureBlack) {
                     baseColorScheme.pureBlack()
                 } else {
                     baseColorScheme
                 }
-            if (themeStyle == ThemeStyle.LIQUID_GLASS) scheme.liquidGlass() else scheme
+            if (liquidGlassEnabled && themeStyle == ThemeStyle.LIQUID_GLASS) {
+                scheme.liquidGlass().copy(
+                    background = AuvoraDesign.SmokeBackground,
+                    surface = AuvoraDesign.SmokeBackground,
+                )
+            } else {
+                scheme
+            }
         }
 
     val motionScheme = remember { MotionScheme.expressive() }

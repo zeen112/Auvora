@@ -104,6 +104,8 @@ import com.auvora.shared.ui.components.images.AsyncImage
 import com.auvora.shared.ui.components.singleLineMarquee
 import com.auvora.shared.ui.icons.AuvoraIcons
 import com.auvora.shared.ui.icons.AuvoraIconsBrand
+import com.auvora.shared.ui.theme.AuvoraGlass
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.utils.AuvoraClock
 import com.auvora.shared.utils.formatDuration
 import org.jetbrains.compose.resources.stringResource
@@ -294,6 +296,7 @@ internal fun DiscordAccountRow(
     enabled: Boolean,
     onLogout: () -> Unit,
 ) {
+    val glassColors = rememberAuvoraGlassColors()
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -311,7 +314,7 @@ internal fun DiscordAccountRow(
                     Modifier
                         .size(44.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                        .background(glassColors.surfaceStrong),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -359,6 +362,7 @@ internal fun DiscordPresenceCard(
     onOpenUrl: (String) -> Unit,
     onEditField: (DiscordEditTarget) -> Unit,
 ) {
+    val glassColors = rememberAuvoraGlassColors()
     Column(
         modifier = Modifier.fillMaxWidth().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -412,8 +416,9 @@ internal fun DiscordPresenceCard(
                     if (editMode) {
                         MaterialTheme.colorScheme.primary
                     } else {
-                        MaterialTheme.colorScheme.surfaceContainerHighest
+                        glassColors.surfaceStrong
                     },
+                border = AuvoraGlass.border(glassColors),
                 contentColor =
                     if (editMode) {
                         MaterialTheme.colorScheme.onPrimary
@@ -827,6 +832,7 @@ private fun DiscordTemplateTextField(
 ) {
     val tokenColor = MaterialTheme.colorScheme.primary
     val openColor = MaterialTheme.colorScheme.error
+    val glassColors = rememberAuvoraGlassColors()
     val outputTransformation =
         remember(tokenColor, openColor) {
             OutputTransformation { highlightDiscordTemplate(tokenColor, openColor) }
@@ -849,7 +855,7 @@ private fun DiscordTemplateTextField(
                     Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .background(glassColors.surfaceStrong)
                         .padding(horizontal = 12.dp, vertical = 12.dp),
             ) {
                 if (state.text.isEmpty() && placeholder != null) {
@@ -873,6 +879,7 @@ private fun DiscordTemplateChips(
     tokens: List<String>,
     onInsert: (String) -> Unit,
 ) {
+    val glassColors = rememberAuvoraGlassColors()
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -883,7 +890,8 @@ private fun DiscordTemplateChips(
                 onClick = { onInsert(token) },
                 interactionSource = insertInteraction,
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                color = glassColors.surfaceStrong,
+                border = AuvoraGlass.border(glassColors),
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ) {
                 Text(

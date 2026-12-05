@@ -23,6 +23,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.loading
+import com.auvora.shared.ui.theme.isLiquidGlass
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.ContainedLoadingIndicator as MaterialContainedLoadingIndicator
 
@@ -40,7 +42,7 @@ fun ContainedLoadingIndicator(
                 contentDescription = label
                 liveRegion = LiveRegionMode.Polite
             },
-        containerColor = containerColor,
+        containerColor = liquidGlassContainerColor(containerColor),
         indicatorColor = indicatorColor,
     )
 }
@@ -61,9 +63,24 @@ fun ContainedLoadingIndicator(
                 contentDescription = label
                 liveRegion = LiveRegionMode.Polite
             },
-        containerColor = containerColor,
+        containerColor = liquidGlassContainerColor(containerColor),
         indicatorColor = indicatorColor,
     )
+}
+
+/**
+ * Wadah indikator muat memakai lempeng kaca LIQUID saat Liquid Glass
+ * hidup; warna yang diteruskan eksplisit pemanggil tetap dihormati, dan
+ * saat kaca mati default Material 3 dipakai apa adanya.
+ */
+@Composable
+private fun liquidGlassContainerColor(containerColor: Color): Color {
+    val glassColors = rememberAuvoraGlassColors()
+    return if (isLiquidGlass() && containerColor == LoadingIndicatorDefaults.containedContainerColor) {
+        glassColors.surfaceStrong
+    } else {
+        containerColor
+    }
 }
 
 @Composable

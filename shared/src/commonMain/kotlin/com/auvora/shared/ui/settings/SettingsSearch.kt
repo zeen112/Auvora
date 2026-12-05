@@ -78,6 +78,10 @@ import com.auvora.shared.settings.Settings
 import com.auvora.shared.ui.LocalIsTv
 import com.auvora.shared.ui.components.focusOutline
 import com.auvora.shared.ui.icons.AuvoraIcons
+import com.auvora.shared.ui.theme.AuvoraGlass
+import com.auvora.shared.ui.theme.AuvoraGlassVariant
+import com.auvora.shared.ui.theme.GlassPanel
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.ui.utils.DragScrollableColumn
 import com.auvora.shared.ui.utils.desktopArrowScroll
 import org.jetbrains.compose.resources.stringResource
@@ -109,14 +113,14 @@ internal fun SettingsSearchField(
     var tvKeyboardRequested by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    Surface(
+    GlassPanel(
         modifier =
             modifier
                 .fillMaxWidth()
                 .height(56.dp)
                 .focusOutline(CircleShape, focused = isFocused),
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        variant = AuvoraGlassVariant.FROSTED,
     ) {
         Row(
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -245,11 +249,13 @@ internal fun SearchResultRow(
 ) {
     val title = result.item?.title ?: result.page.title
     val supportingText = result.context ?: if (result.item != null) result.page.title else result.page.subtitle
+    val glassColors = rememberAuvoraGlassColors()
     Surface(
         onClick = { onResultSelected(result.page.id, result.item?.id) },
         modifier = Modifier.fillMaxWidth(),
         shape = connectedShape(first, last, outer = 20.dp, inner = 5.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = glassColors.surface,
+        border = AuvoraGlass.border(glassColors),
     ) {
         Row(
             modifier = Modifier.heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 16.dp),

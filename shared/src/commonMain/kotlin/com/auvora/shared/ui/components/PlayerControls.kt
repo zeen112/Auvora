@@ -9,6 +9,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -99,6 +101,9 @@ import com.auvora.shared.ui.haptics.rememberAuvoraHaptics
 import com.auvora.shared.ui.icons.AuvoraIcons
 import com.auvora.shared.ui.navigation.navigationPopupSource
 import com.auvora.shared.ui.theme.AuvoraDesign
+import com.auvora.shared.ui.theme.AuvoraGlass
+import com.auvora.shared.ui.theme.isLiquidGlass
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -154,8 +159,10 @@ fun PlayerPrimaryControls(
     showLabels: Boolean = true,
     sideButtonContainerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     sideButtonContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
-    // Ronde 4: tombol play utama selalu aksen solid dengan ikon
-    // tinta gelap — gaya Auvalys — apa pun seed warna dinamisnya.
+    // Rombakan kaca total: default tombol play utama (aksen putih / tinta)
+    // diganti di badan fungsi dengan lempeng kaca LIQUID + konten aksen —
+    // konsisten dengan tombol play mini player. Nilai eksplisit dari
+    // pemanggil tetap dipakai apa adanya.
     centerButtonContainerColor: Color = AuvoraDesign.Accent,
     centerButtonContentColor: Color = AuvoraDesign.Ink,
     useRoundedRect: Boolean = false,
@@ -199,6 +206,17 @@ fun PlayerPrimaryControls(
     val prevInteractionSource = remember { MutableInteractionSource() }
     val nextInteractionSource = remember { MutableInteractionSource() }
     val playPauseInteractionSource = remember { MutableInteractionSource() }
+
+    // Tombol play/pause utama: lempeng kaca LIQUID saat kaca hidup, pil
+    // putih solid saat kaca mati (Auvalys bawaan) — konsisten dengan tombol
+    // play mini player. Warna yang diteruskan eksplisit oleh pemanggil
+    // (mis. desktop) tetap dihormati.
+    val glassColors = rememberAuvoraGlassColors()
+    val glassOn = isLiquidGlass()
+    val effectiveCenterContainerColor =
+        if (glassOn && centerButtonContainerColor == AuvoraDesign.Accent) glassColors.surfaceStrong else centerButtonContainerColor
+    val effectiveCenterContentColor =
+        if (glassOn && centerButtonContentColor == AuvoraDesign.Ink) MaterialTheme.colorScheme.primary else centerButtonContentColor
 
     val isPrevPressed by prevInteractionSource.collectIsPressedAsState()
     val isNextPressed by nextInteractionSource.collectIsPressedAsState()
@@ -310,8 +328,8 @@ fun PlayerPrimaryControls(
             interactionSource = playPauseInteractionSource,
             colors =
                 ButtonDefaults.filledTonalButtonColors(
-                    containerColor = centerButtonContainerColor,
-                    contentColor = centerButtonContentColor,
+                    containerColor = effectiveCenterContainerColor,
+                    contentColor = effectiveCenterContentColor,
                 ),
             contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
             modifier =
@@ -320,7 +338,7 @@ fun PlayerPrimaryControls(
                     .pointerHoverIcon(PointerIcon.Hand)
                     .widthIn(min = minPlayWidth)
                     .weight(playPauseWeight)
-                    .tvFocusHighlight(playShape, scale = 1f, color = centerButtonContentColor)
+                    .tvFocusHighlight(playShape, scale = 1f, color = effectiveCenterContentColor)
                     .then(
                         if (playPauseFocusRequester != null) {
                             Modifier.focusRequester(playPauseFocusRequester)
@@ -460,6 +478,11 @@ private fun BarePlayerPrimaryControls(
     val haptics = rememberAuvoraHaptics()
     val shuffleText = stringResource(Res.string.shuffle)
     val loadingText = stringResource(Res.string.loading)
+    // Varian bare memakai lempeng kaca LIQUID yang sama untuk tombol
+    // play/pause besar saat kaca hidup; saat kaca mati tetap tanpa wadah
+    // (bare). Ukuran 80.dp dan tint ikon tidak berubah.
+    val glassColors = rememberAuvoraGlassColors()
+    val glassOn = isLiquidGlass()
     Row(
         modifier = modifier.wrapContentWidth(Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
@@ -503,6 +526,8 @@ private fun BarePlayerPrimaryControls(
             modifier =
                 Modifier
                     .size(80.dp)
+                    .background(if (glassOn) glassColors.surfaceStrong else Color.Transparent, CircleShape)
+                    .border(AuvoraGlass.border(glassColors), CircleShape)
                     .tvFocusHighlight(CircleShape, scale = 1f)
                     .then(
                         if (playPauseFocusRequester != null) {

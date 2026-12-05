@@ -28,7 +28,7 @@ import com.auvora.shared.settings.ThemeStyle
 val LocalThemeStyle = compositionLocalOf { ThemeStyle.LIQUID_GLASS }
 
 @Composable
-fun isLiquidGlass(): Boolean = Settings.shared.themeStyle == ThemeStyle.LIQUID_GLASS
+fun isLiquidGlass(): Boolean = Settings.shared.liquidGlassEnabled && Settings.shared.themeStyle == ThemeStyle.LIQUID_GLASS
 
 val LiquidGlassCardRadius get() = AuvoraRadii.card
 val LiquidGlassSmallRadius get() = AuvoraRadii.tile

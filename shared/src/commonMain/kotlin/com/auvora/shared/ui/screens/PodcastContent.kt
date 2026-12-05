@@ -31,8 +31,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -129,6 +127,7 @@ import com.auvora.shared.ui.navigation.NavigationBackHandler
 import com.auvora.shared.ui.navigation.navigationPopupSource
 import com.auvora.shared.ui.navigation.widthBreakpoint
 import com.auvora.shared.ui.theme.gridCellShape
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.ui.theme.uiEnhanced
 import com.auvora.shared.ui.utils.DragScrollableColumn
 import com.auvora.shared.ui.utils.desktopArrowScroll
@@ -553,11 +552,15 @@ private fun EpisodeRow(
             else -> 0.12f
         }
     val shape = segmentedGroupShape(isFirst, isLast, isPressed)
-    Card(
+    // Baris episode: satu lapis warna kaca (bukan Card opak) dengan tint
+    // progres yang sama; bentuk segmen grup dipertahankan.
+    val glassColors = rememberAuvoraGlassColors()
+    Box(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .clip(shape)
+                .background(lerp(glassColors.surface, MaterialTheme.colorScheme.primary, primaryTint))
                 .clickable(
                     interactionSource = interactionSource,
                     indication = LocalIndication.current,
@@ -565,11 +568,6 @@ private fun EpisodeRow(
                     onClick = onClick,
                 ).then(if (isDesktop) Modifier.contextMenuAnchor(menuAnchor) else Modifier)
                 .onSecondaryClick { showMenu = true },
-        colors =
-            CardDefaults.cardColors(
-                containerColor = lerp(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.primary, primaryTint),
-            ),
-        shape = shape,
     ) {
         Column(Modifier.padding(start = 12.dp, top = 8.dp, end = 4.dp, bottom = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -1,5 +1,7 @@
 package com.auvora.shared.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +31,9 @@ import com.auvora.shared.generated.resources.go_back
 import com.auvora.shared.generated.resources.more_options
 import com.auvora.shared.ui.icons.AuvoraIcons
 import com.auvora.shared.ui.navigation.navigationPopupSource
+import com.auvora.shared.ui.theme.AuvoraGlass
+import com.auvora.shared.ui.theme.GlassPanel
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.ui.theme.uiEnhanced
 import com.auvora.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
@@ -94,10 +98,9 @@ fun CollectionInfoCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(
+    GlassPanel(
         modifier = modifier.fillMaxWidth(),
         shape = collectionInfoCardShape(),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Column(modifier = Modifier.padding(16.dp), content = content)
     }
@@ -109,9 +112,17 @@ fun DetailBackButton(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Tombol mengambang di atas artwork: lempeng kaca LIQUID supaya tetap
+    // terbaca di atas cover apa pun; ukuran dan perilaku tidak berubah.
+    val glassColors = rememberAuvoraGlassColors()
     IconButton(
         onClick = onBackClick,
-        modifier = modifier.padding(start = 8.dp, top = 8.dp).tvFocusHighlight(CircleShape),
+        modifier =
+            modifier
+                .padding(start = 8.dp, top = 8.dp)
+                .background(glassColors.surfaceStrong, CircleShape)
+                .border(AuvoraGlass.border(glassColors), CircleShape)
+                .tvFocusHighlight(CircleShape),
         shapes = IconButtonDefaults.shapes(),
     ) {
         Icon(
@@ -131,6 +142,7 @@ fun CollectionHeaderNavigation(
     selectionControls: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    val glassColors = rememberAuvoraGlassColors()
     Box(Modifier.fillMaxSize()) {
         if (selectionControls != null) {
             Column(Modifier.fillMaxSize()) {
@@ -145,6 +157,8 @@ fun CollectionHeaderNavigation(
                 }
                 DetailBackButton(onBackClick)
                 if (onMoreOptions != null) {
+                    // Sama seperti tombol kembali: lempeng kaca LIQUID di
+                    // atas artwork.
                     IconButton(
                         onClick = onMoreOptions,
                         modifier =
@@ -152,6 +166,8 @@ fun CollectionHeaderNavigation(
                                 .align(
                                     Alignment.TopEnd,
                                 ).padding(end = 8.dp, top = 8.dp)
+                                .background(glassColors.surfaceStrong, CircleShape)
+                                .border(AuvoraGlass.border(glassColors), CircleShape)
                                 .tvFocusHighlight(CircleShape)
                                 .navigationPopupSource(),
                         shapes = IconButtonDefaults.shapes(),

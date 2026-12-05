@@ -192,8 +192,10 @@ import com.auvora.shared.ui.navigation.blockInput
 import com.auvora.shared.ui.navigation.navigationPopupSource
 import com.auvora.shared.ui.navigation.rememberNavigationMotion
 import com.auvora.shared.ui.navigation.widthBreakpoint
+import com.auvora.shared.ui.theme.AuvoraGlassVariant
 import com.auvora.shared.ui.theme.AuvoraShapes
 import com.auvora.shared.ui.theme.ComponentShapes
+import com.auvora.shared.ui.theme.GlassPanel
 import com.auvora.shared.ui.theme.gridCellInset
 import com.auvora.shared.ui.theme.gridCellShape
 import com.auvora.shared.ui.theme.uiEnhanced
@@ -603,44 +605,52 @@ private fun SearchEmptyState(
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             searchHistory.forEach { historyItem ->
-                                Row(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(min = 60.dp)
-                                            .clip(RoundedCornerShape(ComponentShapes.SearchItemCornerRadius))
-                                            .combinedClickable(
-                                                onClick = { onHistoryItemClick(historyItem) },
-                                                onLongClickLabel = text.removeRecentSearchAction,
-                                                onLongClick = { historyItemToRemove = historyItem },
-                                            ).padding(horizontal = 16.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                // Baris riwayat: satu panel kaca FROSTED per
+                                // baris (bukan baris polos) — bentuk sudut
+                                // daftar tetap seperti sebelumnya.
+                                GlassPanel(
+                                    shape = RoundedCornerShape(ComponentShapes.SearchItemCornerRadius),
+                                    variant = AuvoraGlassVariant.FROSTED,
+                                    modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Icon(
-                                        AuvoraIcons.Outlined.History,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(24.dp),
-                                    )
-                                    Text(
-                                        text = historyItem,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f),
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                    IconButton(
-                                        onClick = { onHistoryItemInsert(historyItem) },
-                                        shapes = IconButtonDefaults.shapes(),
+                                    Row(
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .heightIn(min = 60.dp)
+                                                .combinedClickable(
+                                                    onClick = { onHistoryItemClick(historyItem) },
+                                                    onLongClickLabel = text.removeRecentSearchAction,
+                                                    onLongClick = { historyItemToRemove = historyItem },
+                                                ).padding(horizontal = 16.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(16.dp),
                                     ) {
                                         Icon(
-                                            imageVector = AuvoraIcons.AutoMirrored.Filled.ArrowBack,
-                                            contentDescription = text.useSearchText,
+                                            AuvoraIcons.Outlined.History,
+                                            contentDescription = null,
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(22.dp).rotate(45f),
+                                            modifier = Modifier.size(24.dp),
                                         )
+                                        Text(
+                                            text = historyItem,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f),
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        IconButton(
+                                            onClick = { onHistoryItemInsert(historyItem) },
+                                            shapes = IconButtonDefaults.shapes(),
+                                        ) {
+                                            Icon(
+                                                imageVector = AuvoraIcons.AutoMirrored.Filled.ArrowBack,
+                                                contentDescription = text.useSearchText,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(22.dp).rotate(45f),
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -1080,9 +1090,11 @@ private fun PhoneSearchEmptyState(
             verticalArrangement = Arrangement.spacedBy(20.dp),
             modifier = Modifier.padding(horizontal = 16.dp),
         ) {
-            Surface(
+            // Tile ikon miring empty state: panel kaca FROSTED (bukan
+            // Surface secondaryContainer polos).
+            GlassPanel(
                 shape = ComponentShapes.AlbumArtShape,
-                color = MaterialTheme.colorScheme.secondaryContainer,
+                variant = AuvoraGlassVariant.FROSTED,
                 modifier = Modifier.size(width = 136.dp, height = 112.dp).rotate(-45f),
             ) {
                 Box(
@@ -1093,7 +1105,7 @@ private fun PhoneSearchEmptyState(
                         icon,
                         contentDescription = null,
                         modifier = Modifier.size(48.dp).rotate(45f),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -1344,9 +1356,11 @@ private fun SearchSuggestionRow(
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
 
-    Surface(
+    // Baris saran: satu panel kaca FROSTED (bukan Surface
+    // surfaceContainerLow polos) — bentuk grup daftar dipertahankan.
+    GlassPanel(
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        variant = AuvoraGlassVariant.FROSTED,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
     ) {
         Row(
@@ -1427,9 +1441,11 @@ private fun SearchRecommendationRow(
         }
     val pressSource = remember { MutableInteractionSource() }
 
-    Surface(
+    // Baris rekomendasi: satu panel kaca FROSTED (bukan Surface
+    // surfaceContainerLow polos) — bentuk grup daftar dipertahankan.
+    GlassPanel(
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        variant = AuvoraGlassVariant.FROSTED,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
     ) {
         Row(
@@ -1784,14 +1800,22 @@ private fun TopResultCard(
         }
     val saveLabel = if (podcastActions?.isSaved == true) stringResource(Res.string.saved) else text.save
     val canSave = podcastActions?.let { !it.isSaving && !it.isSaved } ?: true
+    // Tombol sekunder (Mix/Simpan) di kartu ini adalah pil kaca — sumber
+    // tekan dideklarasikan di sini (bukan di cabang lebar/sempit) supaya
+    // urutan remember stabil.
+    val mixPressSource = remember { MutableInteractionSource() }
+    val savePressSource = remember { MutableInteractionSource() }
 
-    Surface(
+    // Kartu hasil teratas: kartu hero kaca LIQUID 28dp (bukan Surface
+    // surfaceBright polos 12dp). Blur artwork yang sudah di-cache di dalam
+    // tetap jadi latar kaca — tidak ada blur baru.
+    GlassPanel(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceBright,
+        shape = AuvoraShapes.hero,
+        variant = AuvoraGlassVariant.LIQUID,
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             if (mainItem.thumbnail != null) {
@@ -1912,20 +1936,20 @@ private fun TopResultCard(
                                             )
                                         }
                                     }
-                                    Surface(
-                                        onClick = { onMixClick(mainItem) },
+                                    // Tombol Mix: pil kaca FROSTED di atas
+                                    // artwork blur kartu — bukan Surface
+                                    // surfaceVariant ber-border.
+                                    GlassPanel(
+                                        shape = CircleShape,
+                                        variant = AuvoraGlassVariant.FROSTED,
                                         modifier =
                                             Modifier
                                                 .weight(1f)
-                                                .height(48.dp),
-                                        shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.surfaceVariant,
-                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        border =
-                                            androidx.compose.foundation.BorderStroke(
-                                                1.dp,
-                                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                                            ),
+                                                .height(48.dp)
+                                                .clickable(
+                                                    interactionSource = mixPressSource,
+                                                    onClick = { onMixClick(mainItem) },
+                                                ).auvoraPress(mixPressSource),
                                     ) {
                                         Row(
                                             modifier = Modifier.fillMaxSize(),
@@ -1935,6 +1959,7 @@ private fun TopResultCard(
                                             Icon(
                                                 AuvoraIcons.Outlined.Sensors,
                                                 contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(20.dp),
                                             )
                                             Spacer(Modifier.width(8.dp))
@@ -1942,6 +1967,7 @@ private fun TopResultCard(
                                                 text.mix,
                                                 style = MaterialTheme.typography.labelLarge,
                                                 fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                         }
                                     }
@@ -2216,18 +2242,20 @@ private fun TopResultCard(
                                                 }
                                             }
 
-                                            Surface(
-                                                onClick = onSave,
-                                                enabled = canSave,
-                                                modifier = Modifier.height(40.dp),
+                                            // Tombol Simpan (lebar): pil kaca
+                                            // FROSTED — bukan Surface
+                                            // surfaceVariant ber-border.
+                                            GlassPanel(
                                                 shape = RoundedCornerShape(100.dp),
-                                                color = MaterialTheme.colorScheme.surfaceVariant,
-                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                border =
-                                                    androidx.compose.foundation.BorderStroke(
-                                                        1.dp,
-                                                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                                                    ),
+                                                variant = AuvoraGlassVariant.FROSTED,
+                                                modifier =
+                                                    Modifier
+                                                        .height(40.dp)
+                                                        .clickable(
+                                                            interactionSource = savePressSource,
+                                                            enabled = canSave,
+                                                            onClick = onSave,
+                                                        ).auvoraPress(savePressSource),
                                             ) {
                                                 Row(
                                                     modifier = Modifier.padding(horizontal = 20.dp),
@@ -2237,6 +2265,7 @@ private fun TopResultCard(
                                                     Icon(
                                                         AuvoraIcons.AutoMirrored.Outlined.PlaylistAdd,
                                                         null,
+                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                         modifier = Modifier.size(20.dp),
                                                     )
                                                     Spacer(Modifier.width(8.dp))
@@ -2244,6 +2273,7 @@ private fun TopResultCard(
                                                         saveLabel,
                                                         style = MaterialTheme.typography.labelLarge,
                                                         fontWeight = FontWeight.Bold,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     )
                                                 }
                                             }
@@ -2284,27 +2314,40 @@ private fun TopResultCard(
                                             Text(text.play, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                         }
                                     }
-                                    Surface(
-                                        onClick = onSave,
-                                        enabled = canSave,
-                                        modifier = Modifier.height(36.dp).weight(1f),
+                                    // Tombol Simpan (sempit): pil kaca
+                                    // FROSTED — bukan Surface surfaceVariant
+                                    // ber-border.
+                                    GlassPanel(
                                         shape = RoundedCornerShape(100.dp),
-                                        color = MaterialTheme.colorScheme.surfaceVariant,
-                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        border =
-                                            androidx.compose.foundation.BorderStroke(
-                                                1.dp,
-                                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                                            ),
+                                        variant = AuvoraGlassVariant.FROSTED,
+                                        modifier =
+                                            Modifier
+                                                .height(36.dp)
+                                                .weight(1f)
+                                                .clickable(
+                                                    interactionSource = savePressSource,
+                                                    enabled = canSave,
+                                                    onClick = onSave,
+                                                ).auvoraPress(savePressSource),
                                     ) {
                                         Row(
                                             modifier = Modifier.fillMaxSize(),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.Center,
                                         ) {
-                                            Icon(AuvoraIcons.AutoMirrored.Outlined.PlaylistAdd, null, modifier = Modifier.size(18.dp))
+                                            Icon(
+                                                AuvoraIcons.AutoMirrored.Outlined.PlaylistAdd,
+                                                null,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(18.dp),
+                                            )
                                             Spacer(Modifier.width(8.dp))
-                                            Text(saveLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                            Text(
+                                                saveLabel,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
                                         }
                                     }
                                 }
@@ -2799,9 +2842,11 @@ private fun NoResultsFound(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Surface(
+            // Tile ikon miring empty state: panel kaca FROSTED (bukan
+            // Surface secondaryContainer polos).
+            GlassPanel(
                 shape = ComponentShapes.AlbumArtShape,
-                color = MaterialTheme.colorScheme.secondaryContainer,
+                variant = AuvoraGlassVariant.FROSTED,
                 modifier = Modifier.size(width = 136.dp, height = 112.dp).rotate(-45f),
             ) {
                 Box(
@@ -2812,7 +2857,7 @@ private fun NoResultsFound(
                         AuvoraIcons.Outlined.Search,
                         contentDescription = null,
                         modifier = Modifier.size(48.dp).rotate(45f),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

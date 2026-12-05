@@ -57,7 +57,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -125,6 +124,8 @@ import com.auvora.shared.ui.navigation.rememberNavigationMotion
 import com.auvora.shared.ui.navigation.widthBreakpoint
 import com.auvora.shared.ui.theme.AuvoraRadii
 import com.auvora.shared.ui.theme.AuvoraShapes
+import com.auvora.shared.ui.theme.GlassPanel
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.ui.utils.DragScrollableColumn
 import com.auvora.shared.ui.utils.desktopArrowScroll
 import com.auvora.shared.ui.utils.segmentedGroupShape
@@ -249,7 +250,9 @@ internal fun SharedSettingsRegistryScreen(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surface)
+                        // Latar pane desktop memakai background scheme supaya
+                        // latar smoke muncul saat Liquid Glass hidup.
+                        .background(MaterialTheme.colorScheme.background)
                         .windowInsetsPadding(WindowInsets.safeDrawing),
                 spacing = 0.dp,
                 firstPane = {
@@ -298,10 +301,12 @@ internal fun SharedSettingsRegistryScreen(
                                 Icon(AuvoraIcons.Default.Close, stringResource(Res.string.close))
                             }
                         }
-                        Surface(
+                        // Panel detail desktop: satu panel kaca hero 28dp,
+                        // bukan Surface opak, supaya mengikuti toggle
+                        // Liquid Glass.
+                        GlassPanel(
                             modifier = Modifier.fillMaxWidth().weight(1f),
-                            shape = RoundedCornerShape(28.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            shape = AuvoraShapes.hero,
                         ) {
                             PredictiveNavigationContent(
                                 targetState = detailPageId,
@@ -399,7 +404,7 @@ private fun CompactSettingsHome(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             LargeFlexibleTopAppBar(
                 title = {
@@ -442,7 +447,7 @@ private fun CompactSettingsHome(
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
+                        containerColor = MaterialTheme.colorScheme.background,
                         scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                     ),
                 scrollBehavior = scrollBehavior,
@@ -503,7 +508,7 @@ private fun CompactSettingsDetail(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             LargeFlexibleTopAppBar(
                 title = { Text(page.title, fontWeight = MaterialTheme.typography.titleLargeEmphasized.fontWeight) },
@@ -526,7 +531,7 @@ private fun CompactSettingsDetail(
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
+                        containerColor = MaterialTheme.colorScheme.background,
                         scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                     ),
                 scrollBehavior = scrollBehavior,
@@ -1066,8 +1071,11 @@ internal fun SettingsNavigationRow(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val shape = segmentedGroupShape(first, last, pressed)
+    // Baris grup memakai warna kaca (bukan surfaceContainer opak) supaya
+    // mengikuti toggle Liquid Glass.
+    val glassColors = rememberAuvoraGlassColors()
     val containerColor by animateColorAsState(
-        if (pressed) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainer,
+        if (pressed) glassColors.surfaceStrong else glassColors.surface,
         label = "settingsRootRow",
     )
     Row(
@@ -1200,10 +1208,11 @@ private fun SettingsItemRow(
         return
     }
     if (item.control == SettingsControl.CUSTOM) {
-        Surface(
+        // Konten kustom (mis. kartu pratinjau Discord) dibungkus satu panel
+        // kaca, bukan Surface opak.
+        GlassPanel(
             modifier = Modifier.fillMaxWidth(),
             shape = connectedShape(first, last, outer = AuvoraRadii.card, inner = 5.dp),
-            color = MaterialTheme.colorScheme.settingsRowContainerColor(),
         ) {
             Box(Modifier.alpha(if (item.enabled) 1f else 0.38f)) {
                 item.customContent?.invoke(onSettingValueChanged)
@@ -1214,9 +1223,18 @@ private fun SettingsItemRow(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val shape = segmentedGroupShape(first, last, pressed)
+    // Baris pengaturan memakai warna kaca (bukan surfaceContainer opak);
+    // baris yang disorot memakai tint utama kaca.
+    val glassColors = rememberAuvoraGlassColors()
     val background by animateColorAsState(
         targetValue =
-            if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.settingsRowContainerColor(pressed),
+            if (highlighted) {
+                glassColors.surfaceTint
+            } else if (pressed) {
+                glassColors.surfaceStrong
+            } else {
+                glassColors.surface
+            },
         label = "settingsItemRow",
     )
     val titleColor by animateColorAsState(
@@ -1413,8 +1431,10 @@ private fun NavigationPaneItem(
     last: Boolean,
     onClick: () -> Unit,
 ) {
+    // Item pane navigasi memakai warna kaca; yang terpilih memakai tint.
+    val glassColors = rememberAuvoraGlassColors()
     val background by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+        if (selected) glassColors.surfaceTint else glassColors.surface,
         label = "settingsNavigationItem",
     )
     Row(
@@ -1464,13 +1484,15 @@ private fun NavigationPaneExternalRow(
     icon: ImageVector,
     onClick: () -> Unit,
 ) {
+    // Baris eksternal memakai warna kaca seperti item pane navigasi.
+    val glassColors = rememberAuvoraGlassColors()
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
                 .clip(connectedShape(first = true, last = true, outer = AuvoraRadii.card, inner = 5.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .background(glassColors.surface)
                 .clickable(onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

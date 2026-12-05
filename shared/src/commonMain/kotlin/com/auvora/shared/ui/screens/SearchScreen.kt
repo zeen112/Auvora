@@ -41,7 +41,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarValue
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
@@ -89,6 +88,8 @@ import com.auvora.shared.ui.icons.AuvoraIcons
 import com.auvora.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.auvora.shared.ui.navigation.ContentMaxWidth
 import com.auvora.shared.ui.navigation.widthBreakpoint
+import com.auvora.shared.ui.theme.AuvoraGlassVariant
+import com.auvora.shared.ui.theme.GlassPanel
 import com.auvora.shared.ui.tv.tvFocusHighlight
 import com.auvora.shared.viewmodels.SearchViewModel
 import org.jetbrains.compose.resources.stringResource
@@ -303,78 +304,80 @@ fun SearchBar(
                 SearchBarDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 )
-            Surface(
+            // Search bar utama: satu panel kaca LIQUID (bukan Surface
+            // surfaceContainerHigh polos) — warna field tetap dari
+            // SearchBarDefaults supaya ikon/teks tidak berubah.
+            GlassPanel(
                 shape = SearchBarDefaults.inputFieldShape,
-                content = {
-                    SearchBarDefaults.InputField(
-                        textFieldState = textFieldState,
-                        searchBarState = searchBarState,
-                        onSearch = submitSearch,
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequester),
-                        placeholder = { Text(text = placeholder, maxLines = 1, overflow = TextOverflow.Clip) },
-                        leadingIcon = {
-                            // Seperti referensi Auvalys: panah kembali selalu
-                            // tampil di depan ikon kaca pembesar.
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(onClick = onBack, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
-                                    Icon(
-                                        imageVector = AuvoraIcons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = backLabel,
-                                        modifier = Modifier.size(24.dp),
-                                    )
-                                }
+                variant = AuvoraGlassVariant.LIQUID,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                SearchBarDefaults.InputField(
+                    textFieldState = textFieldState,
+                    searchBarState = searchBarState,
+                    onSearch = submitSearch,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .focusRequester(focusRequester),
+                    placeholder = { Text(text = placeholder, maxLines = 1, overflow = TextOverflow.Clip) },
+                    leadingIcon = {
+                        // Seperti referensi Auvalys: panah kembali selalu
+                        // tampil di depan ikon kaca pembesar.
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = onBack, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
                                 Icon(
-                                    imageVector = AuvoraIcons.Default.Search,
-                                    contentDescription = null,
+                                    imageVector = AuvoraIcons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = backLabel,
                                     modifier = Modifier.size(24.dp),
                                 )
                             }
-                        },
-                        trailingIcon = {
-                            if (query.isNotEmpty()) {
-                                IconButton(onClick = onClear, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
-                                    Icon(imageVector = AuvoraIcons.Default.Clear, contentDescription = clearLabel)
-                                }
-                            } else if (onMicrophoneClick != null) {
-                                IconButton(
-                                    onClick = onMicrophoneClick,
-                                    modifier = Modifier.size(48.dp),
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
-                                    Icon(
-                                        imageVector = AuvoraIcons.Rounded.Mic,
-                                        contentDescription = microphoneContentDescription,
-                                        modifier = Modifier.size(24.dp),
-                                    )
-                                }
+                            Icon(
+                                imageVector = AuvoraIcons.Default.Search,
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
+                    },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            IconButton(onClick = onClear, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
+                                Icon(imageVector = AuvoraIcons.Default.Clear, contentDescription = clearLabel)
                             }
-                        },
-                        colors = searchBarColors.inputFieldColors,
-                    )
-                },
-                modifier = Modifier.fillMaxWidth(),
-                color = searchBarColors.containerColor,
-                tonalElevation = 0.dp,
-                shadowElevation = 0.dp,
-            )
+                        } else if (onMicrophoneClick != null) {
+                            IconButton(
+                                onClick = onMicrophoneClick,
+                                modifier = Modifier.size(48.dp),
+                                shapes = IconButtonDefaults.shapes(),
+                            ) {
+                                Icon(
+                                    imageVector = AuvoraIcons.Rounded.Mic,
+                                    contentDescription = microphoneContentDescription,
+                                    modifier = Modifier.size(24.dp),
+                                )
+                            }
+                        }
+                    },
+                    colors = searchBarColors.inputFieldColors,
+                )
+            }
         } else {
             val barHeight = if (isTv) 48.dp else 40.dp
             val iconSize = 18.dp
             val fontSize = 14.sp
 
-            Box(
+            // Search bar lebar/TV: panel kaca LIQUID bentuk pil penuh —
+            // menggantikan Box berlatar surfaceContainerHigh polos.
+            GlassPanel(
+                shape = CircleShape,
+                variant = AuvoraGlassVariant.LIQUID,
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .height(barHeight)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
-                contentAlignment = Alignment.Center,
+                        .height(barHeight),
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 10.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {

@@ -101,6 +101,9 @@ import com.auvora.shared.settings.Settings
 import com.auvora.shared.ui.LocalIsTv
 import com.auvora.shared.ui.icons.AuvoraIcons
 import com.auvora.shared.ui.playback.retainPlaybackKeyFocus
+import com.auvora.shared.ui.theme.AuvoraGlassVariant
+import com.auvora.shared.ui.theme.AuvoraShapes
+import com.auvora.shared.ui.theme.GlassPanel
 import com.auvora.shared.ui.tv.tvFocusHighlight
 import com.auvora.shared.ui.utils.segmentedGroupShape
 import com.auvora.shared.utils.formatDuration
@@ -129,11 +132,11 @@ fun SleepTimerDialog(
     val durationMs = ((hours.targetOption * 60L + minutes.targetOption) * 60_000L).takeIf { it > 0L }
 
     SleepTimerDialogWindow(onDismiss) {
-        Surface(
+        // Dialog sleep timer: satu lempeng kaca FROSTED radius dialog 24dp.
+        GlassPanel(
             modifier = Modifier.fillMaxWidth(),
-            shape = AlertDialogDefaults.shape,
-            color = AlertDialogDefaults.containerColor,
-            tonalElevation = AlertDialogDefaults.TonalElevation,
+            shape = AuvoraShapes.dialog,
+            variant = AuvoraGlassVariant.FROSTED,
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),

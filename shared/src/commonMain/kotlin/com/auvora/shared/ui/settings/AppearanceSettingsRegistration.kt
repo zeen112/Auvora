@@ -119,6 +119,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             ) { id ->
                 settings.themeStyle = ThemeStyle.valueOf(id)
             }
+            switch(
+                id = "liquidGlassEnabled",
+                title = stringResource(Res.string.liquid_glass_toggle_title),
+                description = stringResource(Res.string.liquid_glass_toggle_description),
+                checked = settings.liquidGlassEnabled,
+            ) { settings.liquidGlassEnabled = it }
             val appIconChoices = host.hostChoices[SettingsHostChoice.APP_ICON].orEmpty()
             if (appIconChoices.isNotEmpty()) {
                 val selectedIconLabel = appIconChoices.firstOrNull { it.id == settings.appIcon }?.label

@@ -5,9 +5,7 @@
 
 package com.auvora.shared.ui.player
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -49,6 +47,8 @@ import com.auvora.shared.ui.components.sliders.progressAtPixel
 import com.auvora.shared.ui.components.sliders.rememberPendingSeekPosition
 import com.auvora.shared.ui.haptics.HapticEvent
 import com.auvora.shared.ui.haptics.rememberAuvoraHaptics
+import com.auvora.shared.ui.theme.AuvoraGlassVariant
+import com.auvora.shared.ui.theme.GlassPanel
 import com.auvora.shared.utils.Logger
 import com.auvora.shared.utils.formatDuration
 import com.auvora.shared.viewmodels.PlayerViewModel
@@ -261,21 +261,18 @@ internal fun PlayerProgressSlider(
                     modifier = Modifier.weight(1f),
                 )
                 qualityLabel?.let { label ->
-                    Box(
-                        modifier =
-                            Modifier
-                                .border(
-                                    1.dp,
-                                    textBackgroundColor.copy(alpha = 0.4f),
-                                    RoundedCornerShape(100.dp),
-                                ).padding(horizontal = 10.dp, vertical = 4.dp),
-                        contentAlignment = Alignment.Center,
+                    // Chip kualitas audio asli: lempeng kaca FROSTED pil,
+                    // bukan lagi kotak border polos.
+                    GlassPanel(
+                        shape = RoundedCornerShape(100.dp),
+                        variant = AuvoraGlassVariant.FROSTED,
                     ) {
                         Text(
                             text = label,
                             style = MaterialTheme.typography.labelSmall,
                             color = textBackgroundColor.copy(alpha = 0.85f),
                             maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         )
                     }
                 }

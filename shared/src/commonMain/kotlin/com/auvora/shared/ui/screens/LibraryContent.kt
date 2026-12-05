@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -45,7 +46,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.material3.SplitButtonLayout
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -161,6 +161,9 @@ import com.auvora.shared.ui.navigation.LocalRootContentActive
 import com.auvora.shared.ui.navigation.LocalUseDesktopUi
 import com.auvora.shared.ui.navigation.blockInput
 import com.auvora.shared.ui.navigation.widthBreakpoint
+import com.auvora.shared.ui.theme.AuvoraGlass
+import com.auvora.shared.ui.theme.AuvoraShapes
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.ui.tv.tvFocusHighlight
 import com.auvora.shared.ui.utils.DragScrollableGrid
 import com.auvora.shared.ui.utils.desktopArrowScroll
@@ -1109,15 +1112,22 @@ private fun AutoPlaylistBadge(
     label: String,
     modifier: Modifier,
 ) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    // Pil lencana kaca (tint utama) di baris Koleksi — warna kaca
+    // surfaceTint + border hairline, satu lapis, supaya mengikuti toggle
+    // Liquid Glass (GlassPanel tidak punya varian tint).
+    val glassColors = rememberAuvoraGlassColors()
+    Box(
+        modifier =
+            modifier
+                .clip(AuvoraShapes.pill)
+                .background(glassColors.surfaceTint, AuvoraShapes.pill)
+                .border(AuvoraGlass.border(glassColors), AuvoraShapes.pill),
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             label,
             style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,

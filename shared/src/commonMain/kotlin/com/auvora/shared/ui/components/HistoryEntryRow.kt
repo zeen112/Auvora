@@ -47,7 +47,9 @@ import com.auvora.shared.ui.icons.AuvoraIcons
 import com.auvora.shared.ui.menu.groupedMenuItemShapes
 import com.auvora.shared.ui.menu.onSecondaryClick
 import com.auvora.shared.ui.navigation.navigationPopupSource
+import com.auvora.shared.ui.theme.AuvoraGlass
 import com.auvora.shared.ui.theme.ComponentShapes
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import org.jetbrains.compose.resources.stringResource
 
 enum class HistoryEntryGroupPosition {
@@ -79,6 +81,7 @@ fun HistoryEntryRow(
     deleteText: String = stringResource(Res.string.delete),
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
+    val glassColors = rememberAuvoraGlassColors()
 
     val shape =
         when (groupPosition) {
@@ -120,10 +123,11 @@ fun HistoryEntryRow(
         shape = shape,
         color =
             when {
-                isSelected -> MaterialTheme.colorScheme.primaryContainer
+                isSelected -> glassColors.surfaceTint
                 isSelectMode -> MaterialTheme.colorScheme.surfaceContainerLow
-                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                else -> glassColors.surfaceStrong
             },
+        border = AuvoraGlass.border(glassColors),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),

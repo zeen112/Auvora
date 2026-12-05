@@ -82,6 +82,7 @@ import com.auvora.shared.ui.components.YTListItem
 import com.auvora.shared.ui.components.images.ImageLoadingPlaceholder
 import com.auvora.shared.ui.components.rememberItemPlayback
 import com.auvora.shared.ui.icons.AuvoraIcons
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.ui.tv.tvFocusHighlight
 import com.auvora.shared.ui.utils.DragScrollableGrid
 import com.auvora.shared.ui.utils.desktopArrowScroll
@@ -118,6 +119,7 @@ fun BrowseContent(
     songContainer: @Composable (SongItem, @Composable () -> Unit) -> Unit = { _, content -> content() },
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val glass = rememberAuvoraGlassColors()
     val layoutDirection = LocalLayoutDirection.current
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
@@ -137,6 +139,11 @@ fun BrowseContent(
         topBar = {
             TwoRowsTopAppBar(
                 expandedHeight = 128.dp,
+                colors =
+                    TopAppBarDefaults.twoRowsTopAppBarColors(
+                        containerColor = glass.surface,
+                        scrolledContainerColor = glass.surfaceStrong,
+                    ),
                 title = { expanded ->
                     Text(
                         title.orEmpty().ifBlank { stringResource(Res.string.browse) },

@@ -88,7 +88,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
@@ -264,8 +263,11 @@ import com.auvora.shared.ui.navigation.blockInput
 import com.auvora.shared.ui.pomodoro.AuvoraPomodoroController
 import com.auvora.shared.ui.pomodoro.PomodoroPhase
 import com.auvora.shared.ui.pomodoro.PomodoroSheet
+import com.auvora.shared.ui.theme.AuvoraGlassVariant
 import com.auvora.shared.ui.theme.AuvoraRadii
 import com.auvora.shared.ui.theme.ComponentShapes
+import com.auvora.shared.ui.theme.GlassPanel
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.ui.utils.supportsNativeBlur
 import com.auvora.shared.utils.Logger
 import com.auvora.shared.utils.formatDuration
@@ -1256,6 +1258,10 @@ fun PlayerScreen(
         }
 
     val palette = MaterialTheme.colorScheme
+    // Warna kaca pemutar penuh: tombol header, pil Audio | Video, dan sheet
+    // antrean memakai permukaan kaca yang sama — mengikuti toggle Liquid
+    // Glass (kaca saat hidup, solid saat mati).
+    val glassColors = rememberAuvoraGlassColors()
 
     val gradientColorStops =
         remember(gradientColors, palette, playerBackground) {
@@ -2017,7 +2023,9 @@ fun PlayerScreen(
                                                             shapes = IconButtonDefaults.shapes(shape = CircleShape),
                                                             colors =
                                                                 IconButtonDefaults.filledIconButtonColors(
-                                                                    containerColor = textBackgroundColor.copy(alpha = 0.12f),
+                                                                    // Tombol tutup di atas cover: lempeng kaca,
+                                                                    // bukan lagi putih/hitam 12% polos.
+                                                                    containerColor = glassColors.surface,
                                                                     contentColor = textBackgroundColor,
                                                                 ),
                                                             modifier = Modifier.size(36.dp).playerControlBlend(),
@@ -2075,7 +2083,7 @@ fun PlayerScreen(
                                                                             if (castState.isConnected) {
                                                                                 MaterialTheme.colorScheme.primary
                                                                             } else {
-                                                                                textBackgroundColor.copy(alpha = 0.12f)
+                                                                                glassColors.surface
                                                                             },
                                                                         contentColor =
                                                                             if (castState.isConnected) {
@@ -2128,7 +2136,9 @@ fun PlayerScreen(
                                                     // kapsul putih dengan ikon hitam.
                                                     val pillColors =
                                                         ToggleButtonDefaults.colors(
-                                                            containerColor = textBackgroundColor.copy(alpha = 0.12f),
+                                                            // Pil Audio | Video: wadah kaca; opsi aktif
+                                                            // tetap kapsul putih dengan ikon hitam.
+                                                            containerColor = glassColors.surface,
                                                             contentColor = textBackgroundColor,
                                                             checkedContainerColor = Color.White,
                                                             checkedContentColor = Color.Black,
@@ -3169,11 +3179,13 @@ fun PlayerScreen(
                                     }
                                 },
                             ) {
-                                Surface(
+                                // Sheet antrean: satu lempeng kaca FROSTED dengan
+                                // sudut atas membulat — bukan lagi Surface opak.
+                                GlassPanel(
                                     modifier =
                                         Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
                                     shape = TopRoundedSurfaceShape(AuvoraRadii.sheet),
-                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    variant = AuvoraGlassVariant.FROSTED,
                                 ) {
                                     Column(modifier = Modifier.fillMaxSize().sheetBackContent()) {
                                         QueueSheetDragHandle(
@@ -3266,9 +3278,11 @@ fun PlayerScreen(
                                 contentAlpha = { 1f },
                                 collapsedContent = {},
                             ) {
-                                Surface(
+                                // Panel antrean lanskap: lempeng kaca FROSTED.
+                                GlassPanel(
                                     modifier = Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
                                     shape = MaterialTheme.shapes.extraLarge,
+                                    variant = AuvoraGlassVariant.FROSTED,
                                 ) {
                                     Column(Modifier.fillMaxSize().sheetBackContent()) {
                                         QueueSheetDragHandle(Modifier.align(Alignment.CenterHorizontally))

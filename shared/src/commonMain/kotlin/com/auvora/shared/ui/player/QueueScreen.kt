@@ -178,6 +178,9 @@ import com.auvora.shared.ui.menu.cursorContextMenu
 import com.auvora.shared.ui.menu.rememberCursorContextMenuState
 import com.auvora.shared.ui.navigation.NavigationBackHandler
 import com.auvora.shared.ui.navigation.navigationPopupSource
+import com.auvora.shared.ui.theme.AuvoraGlassVariant
+import com.auvora.shared.ui.theme.GlassPanel
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.ui.theme.rememberReducedMotion
 import com.auvora.shared.ui.tv.TvReorderScrollTarget
 import com.auvora.shared.ui.tv.tvFocusHighlight
@@ -969,15 +972,20 @@ private fun QueueBottomToolbar(
     val sleepTimerState by LocalPlayerSession.current?.sleepTimerState?.collectWhilePlayerActive()
         ?: remember { mutableStateOf(SleepTimerState()) }
     val hapticManager = rememberAuvoraHaptics()
+    // Warna kaca toolbar antrean: pil kontrol + tombol aksen memakai
+    // permukaan kaca yang sama dengan sheet antrean.
+    val glassColors = rememberAuvoraGlassColors()
     Row(
         modifier = modifier.width(240.dp).height(72.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Surface(
+        // Pil kontrol antrean: satu lempeng kaca FROSTED — bukan lagi
+        // Surface surfaceContainerHighest 0.85.
+        GlassPanel(
             modifier = Modifier.width(176.dp).height(72.dp),
             shape = RoundedCornerShape(36.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f),
+            variant = AuvoraGlassVariant.FROSTED,
         ) {
             Row(
                 modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -1058,8 +1066,8 @@ private fun QueueBottomToolbar(
                     onClick = { selectionMenuOpen = true },
                     modifier = Modifier.size(56.dp).tvFocusHighlight(RoundedCornerShape(16.dp), scale = 1f).navigationPopupSource(),
                     shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.tertiaryFixedDim.copy(alpha = 0.85f),
-                    contentColor = MaterialTheme.colorScheme.onTertiaryFixedVariant,
+                    color = glassColors.surfaceTint,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -1085,8 +1093,8 @@ private fun QueueBottomToolbar(
                 onClick = { onEvent(QueueEvent.Dismiss) },
                 modifier = Modifier.size(56.dp).tvFocusHighlight(RoundedCornerShape(16.dp), scale = 1f),
                 shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.tertiaryFixedDim.copy(alpha = 0.85f),
-                contentColor = MaterialTheme.colorScheme.onTertiaryFixedVariant,
+                color = glassColors.surfaceTint,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
@@ -1114,9 +1122,11 @@ private fun PlaylistHeader(
     actions: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
+    // Kartu header "Up next" / judul playlist: lempeng kaca FROSTED di
+    // dalam sheet antrean — satu lapis kaca, tanpa border kedua di dalam.
+    GlassPanel(
         shape = shape,
+        variant = AuvoraGlassVariant.FROSTED,
         modifier =
             modifier
                 .padding(horizontal = queueHorizontalInset)

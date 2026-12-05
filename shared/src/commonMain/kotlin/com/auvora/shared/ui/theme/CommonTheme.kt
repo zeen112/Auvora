@@ -94,20 +94,30 @@ fun AuvoraTheme(
     colorScheme: ColorScheme? = null,
     // LIQUID_GLASS keeps the same artwork/system seed as Material You and only
     // turns the container surfaces into glass; MATERIAL_YOU is unchanged.
+    // liquidGlassEnabled gates the glass transform: when off, the plain
+    // Auvalys palette is used even with the LIQUID_GLASS style selected.
     themeStyle: ThemeStyle = Settings.shared.themeStyle,
+    liquidGlassEnabled: Boolean = Settings.shared.liquidGlassEnabled,
     content: @Composable () -> Unit,
 ) {
     val baseColorScheme = colorScheme ?: rememberDynamicColorScheme(seedColor, darkTheme, seedFromArtwork)
 
     val colorScheme =
-        remember(baseColorScheme, pureBlack, darkTheme, themeStyle) {
+        remember(baseColorScheme, pureBlack, darkTheme, themeStyle, liquidGlassEnabled) {
             val scheme =
                 if (darkTheme && pureBlack) {
                     baseColorScheme.pureBlack()
                 } else {
                     baseColorScheme
                 }
-            if (themeStyle == ThemeStyle.LIQUID_GLASS) scheme.liquidGlass() else scheme
+            if (liquidGlassEnabled && themeStyle == ThemeStyle.LIQUID_GLASS) {
+                scheme.liquidGlass().copy(
+                    background = AuvoraDesign.SmokeBackground,
+                    surface = AuvoraDesign.SmokeBackground,
+                )
+            } else {
+                scheme
+            }
         }
 
     val motionScheme = remember { MotionScheme.expressive() }

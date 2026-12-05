@@ -125,6 +125,11 @@ object AuvoraDesign {
     val Background = Color(0xFF0E0F12)
     val Surface = Color(0xFF1A1B1F)
 
+    // Latar smoke untuk mode Liquid Glass: abu gelap yang sedikit lebih
+    // terang dari Background, supaya permukaan kaca translusen tetap terbaca
+    // di atasnya tanpa mengorbankan kontras teks putih.
+    val SmokeBackground = Color(0xFF23262B)
+
     // Tint gelap untuk latar: permukaan abu gelap di atas tinta, bukan
     // hitam polos. Dipakai untuk gradasi latar splash/onboarding.
     val AccentGlow = Surface
@@ -195,8 +200,27 @@ data class AuvoraGlassColors(
 fun rememberAuvoraGlassColors(): AuvoraGlassColors {
     val scheme = MaterialTheme.colorScheme
     val isDark = scheme.surface.luminance() < 0.5f
-    return remember(scheme, isDark) { auvoraGlassColors(scheme, isDark) }
+    val glassEnabled = isLiquidGlass()
+    return remember(scheme, isDark, glassEnabled) {
+        if (glassEnabled) auvoraGlassColors(scheme, isDark) else auvoraSolidColors(scheme, isDark)
+    }
 }
+
+/**
+ * Opaque counterpart of [auvoraGlassColors], used when Liquid Glass is
+ * switched off: the same surfaces fully opaque, with no hairline border,
+ * so panels read as solid Auvalys surfaces instead of glass.
+ */
+fun auvoraSolidColors(
+    scheme: ColorScheme,
+    isDark: Boolean,
+): AuvoraGlassColors =
+    auvoraGlassColors(scheme, isDark).copy(
+        surface = scheme.surfaceContainer,
+        surfaceStrong = scheme.surfaceContainerHigh,
+        surfaceTint = scheme.primaryContainer,
+        border = Color.Transparent,
+    )
 
 fun auvoraGlassColors(
     scheme: ColorScheme,

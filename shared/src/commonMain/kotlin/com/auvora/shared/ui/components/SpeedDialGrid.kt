@@ -126,10 +126,9 @@ import com.auvora.shared.ui.navigation.auvoraPress
 import com.auvora.shared.ui.navigation.navigationPopupSource
 import com.auvora.shared.ui.playback.LocalPlaybackController
 import com.auvora.shared.ui.theme.AuvoraDesign
+import com.auvora.shared.ui.theme.AuvoraGlass
 import com.auvora.shared.ui.theme.AuvoraRadii
-import com.auvora.shared.ui.theme.isLiquidGlass
-import com.auvora.shared.ui.theme.liquidGlassBorder
-import com.auvora.shared.ui.theme.rememberLiquidGlassColors
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.ui.theme.uiEnhanced
 import com.auvora.shared.ui.utils.artistArtworkShape
 import com.auvora.shared.ui.utils.carouselScroll
@@ -436,8 +435,7 @@ fun SpeedDialGridItem(
     val multilineSongTitle = item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles
     var captionHeightPx by remember { mutableIntStateOf(0) }
     val shape = RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, AuvoraRadii.tile))
-    val liquidGlass = isLiquidGlass()
-    val glassColors = rememberLiquidGlassColors()
+    val glassColors = rememberAuvoraGlassColors()
     val pressSource = remember { MutableInteractionSource() }
     val artworkShape =
         when (item) {
@@ -457,7 +455,7 @@ fun SpeedDialGridItem(
                 .navigationPopupSource(shape)
                 .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
                 .clip(shape)
-                .then(if (liquidGlass) Modifier.border(liquidGlassBorder(glassColors), shape) else Modifier)
+                .border(AuvoraGlass.border(glassColors), shape)
                 .focusedItemBorder(shape)
                 .onPreviewKeyEvent { event ->
                     if (enabled && event.type == KeyEventType.KeyDown &&
@@ -618,8 +616,7 @@ private fun SpeedDialQuickPickCard(
 ) {
     val displayItem = if (item is PlaylistItem) localizedBuiltinPlaylist(item) else item
     val shape = RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, AuvoraRadii.tile))
-    val liquidGlass = isLiquidGlass()
-    val glassColors = rememberLiquidGlassColors()
+    val glassColors = rememberAuvoraGlassColors()
     val pressSource = remember { MutableInteractionSource() }
     Box(
         modifier =
@@ -627,8 +624,8 @@ private fun SpeedDialQuickPickCard(
                 .navigationPopupSource(shape)
                 .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
                 .clip(shape)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .then(if (liquidGlass) Modifier.border(liquidGlassBorder(glassColors), shape) else Modifier)
+                .background(glassColors.surface)
+                .border(AuvoraGlass.border(glassColors), shape)
                 .focusedItemBorder(shape)
                 .onPreviewKeyEvent { event ->
                     if (enabled && event.type == KeyEventType.KeyDown &&
@@ -726,6 +723,7 @@ private fun Dice(
     val surpriseLabel = stringResource(Res.string.speed_dial_surprise_action)
     val loadingLabel = stringResource(Res.string.loading)
     val pressSource = remember { MutableInteractionSource() }
+    val glassColors = rememberAuvoraGlassColors()
 
     Box(
         modifier =
@@ -733,7 +731,8 @@ private fun Dice(
                 .onSizeChanged { diceWidthPx = it.width }
                 .navigationPopupSource(shape)
                 .clip(shape)
-                .background(MaterialTheme.colorScheme.primaryContainer)
+                .background(glassColors.surfaceTint)
+                .border(AuvoraGlass.border(glassColors), shape)
                 .focusedItemBorder(shape)
                 .onPreviewKeyEvent { event ->
                     if (event.type == KeyEventType.KeyDown &&

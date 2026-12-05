@@ -41,7 +41,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -136,6 +135,8 @@ import com.auvora.shared.ui.navigation.blockInput
 import com.auvora.shared.ui.navigation.expressiveNavigationElement
 import com.auvora.shared.ui.navigation.rememberNavigationMotion
 import com.auvora.shared.ui.statistics.StatisticsFormatter
+import com.auvora.shared.ui.theme.AuvoraShapes
+import com.auvora.shared.ui.theme.GlassPanel
 import com.auvora.shared.ui.utils.LocalMouseScrollFactors
 import com.auvora.shared.utils.Logger
 import com.auvora.shared.viewmodels.ArtistPhoto
@@ -251,8 +252,10 @@ internal fun ArtistAboutPhoto(
     modifier: Modifier = Modifier,
     alignment: Alignment = Alignment.Center,
 ) {
-    val surface = MaterialTheme.colorScheme.surface
-    Box(modifier.background(MaterialTheme.colorScheme.surfaceContainer)) {
+    // Latar di balik artwork blur memakai background scheme supaya
+    // menyatu dengan latar halaman (bukan surfaceContainer).
+    val surface = MaterialTheme.colorScheme.background
+    Box(modifier.background(MaterialTheme.colorScheme.background)) {
         BlurredArtworkBackground(
             url = url,
             modifier =
@@ -616,9 +619,10 @@ private fun PhotoDetailsSheet(
     val uriHandler = LocalUriHandler.current
     val scrollState = remember(photo.url) { ScrollState(0) }
 
-    Surface(
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+    // Sheet detail foto: satu panel kaca (sudut atas 28dp, bentuk sheet)
+    // di atas foto, bukan Surface opak.
+    GlassPanel(
+        shape = AuvoraShapes.topSheet,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.verticalScroll(scrollState).navigationBarsPadding().padding(horizontal = 24.dp, vertical = 20.dp)) {

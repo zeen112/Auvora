@@ -130,7 +130,9 @@ fun AboutScreen(
             } else {
                 modifier
             },
-        containerColor = if (onNavigateBack == null) Color.Transparent else colorScheme.surface,
+        // Latar layar penuh memakai background scheme (bukan surface) supaya
+        // latar smoke muncul saat Liquid Glass hidup dan #0E0F12 saat mati.
+        containerColor = if (onNavigateBack == null) Color.Transparent else colorScheme.background,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             if (onNavigateBack != null) {

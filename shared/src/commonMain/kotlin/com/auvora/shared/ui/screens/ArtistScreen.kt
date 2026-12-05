@@ -196,6 +196,9 @@ import com.auvora.shared.ui.navigation.LocalNavSharedTransitionScope
 import com.auvora.shared.ui.navigation.navigationPageSource
 import com.auvora.shared.ui.navigation.navigationPopupSource
 import com.auvora.shared.ui.navigation.widthBreakpoint
+import com.auvora.shared.ui.theme.AuvoraShapes
+import com.auvora.shared.ui.theme.GlassPanel
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.ui.theme.uiEnhanced
 import com.auvora.shared.ui.utils.DragScrollableColumn
 import com.auvora.shared.ui.utils.carouselScroll
@@ -456,7 +459,9 @@ private fun ArtistScreenContent(
     val contentFocusRequester = remember { FocusRequester() }
     val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier
     BoxWithConstraints(
-        modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
+        // Latar halaman penuh memakai background scheme (bukan surface)
+        // supaya latar smoke muncul saat Liquid Glass hidup.
+        modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.TopCenter,
     ) {
         val widthBreakpoint = maxWidth.widthBreakpoint
@@ -478,7 +483,7 @@ private fun ArtistScreenContent(
             }
 
         val titleBottom = remember { mutableFloatStateOf(Float.POSITIVE_INFINITY) }
-        val surface = MaterialTheme.colorScheme.surface
+        val surface = MaterialTheme.colorScheme.background
         val headerTop = contentPadding.calculateTopPadding()
         // The picture stays put while the list scrolls; the page content slides up over it.
         ArtistHeaderImage(
@@ -609,7 +614,7 @@ private fun ArtistScreenContent(
             }
             LaunchedEffect(showAppBar) { onAppBarVisibleChange(showAppBar) }
             val progress by animateFloatAsState(if (showAppBar) 1f else 0f, MaterialTheme.motionScheme.fastEffectsSpec())
-            val surface = MaterialTheme.colorScheme.surface
+            val surface = MaterialTheme.colorScheme.background
             val iconColor = lerp(Color.White, MaterialTheme.colorScheme.onSurface, progress)
             // The list starts behind this bar, so D-pad focus search never treats it as below.
             val buttonModifier =
@@ -931,7 +936,7 @@ private fun ArtistHeaderImage(
     }
 
     val imageAlignment = if (square) Alignment.Center else BiasAlignment(0f, -0.65f)
-    val surface = MaterialTheme.colorScheme.surface
+    val surface = MaterialTheme.colorScheme.background
     Box(modifier) {
         BlurredArtworkBackground(
             url = currentUrl,
@@ -1343,10 +1348,11 @@ private fun ArtistSectionContent(
             AlbumArtworkSource(release, token) {
                 onAlbumArtworkClick?.invoke(release, token) ?: onItemClick(release)
             }
-        Surface(
+        // Kartu rilisan terbaru: satu panel kaca FROSTED 24dp, bukan
+        // Surface opak, supaya mengikuti toggle Liquid Glass.
+        GlassPanel(
             modifier = if (isWide) Modifier.padding(horizontal = 24.dp).fillMaxWidth() else artistCardModifier(false),
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            shape = AuvoraShapes.card,
         ) {
             Row(
                 modifier =
@@ -1783,6 +1789,10 @@ private fun ArtistAboutCard(
         if (!navigating) displayedUrl = imageUrl
     }
     val photoUrl = displayedUrl
+    // Tanpa foto, kartu memakai warna kaca (bukan surfaceContainer opak)
+    // supaya mengikuti toggle Liquid Glass; dengan foto, kartunya
+    // transparan dan foto yang mengisi.
+    val glassColors = rememberAuvoraGlassColors()
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Column(modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(top = 15.dp)) {
             SectionTitle(
@@ -1795,7 +1805,7 @@ private fun ArtistAboutCard(
                 onClick = onClick,
                 modifier = artistCardModifier(isWide).navigationPageSource(),
                 shape = RoundedCornerShape(28.dp),
-                color = if (photoUrl.isNullOrBlank()) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent,
+                color = if (photoUrl.isNullOrBlank()) glassColors.surface else Color.Transparent,
             ) {
                 Box(contentAlignment = Alignment.BottomStart) {
                     if (!photoUrl.isNullOrBlank()) {
@@ -1868,7 +1878,9 @@ private fun ArtistAbout(
     description: String,
     modifier: Modifier,
 ) {
-    val cardColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f)
+    // Kartu deskripsi Tentang: warna kaca (bukan surfaceContainer 0,55)
+    // supaya mengikuti toggle Liquid Glass.
+    val cardColor = rememberAuvoraGlassColors().surface
     val contentColor = MaterialTheme.colorScheme.onSurface
     val descriptionBringIntoViewRequester = remember { BringIntoViewRequester() }
     var descriptionExpanded by remember { mutableStateOf(false) }

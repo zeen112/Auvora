@@ -995,6 +995,10 @@
     <string name="theme_style_liquid_glass" translatable="false">Liquid Glass</string>
     <!-- Translators: Theme style that uses the standard dynamic theme. -->
     <string name="theme_style_material_you" translatable="false">Material You</string>
+    <!-- Translators: Title of the switch that toggles Liquid Glass and glassmorphism surfaces in the Appearance settings. -->
+    <string name="liquid_glass_toggle_title">Liquid Glass &amp; Glassmorphism</string>
+    <!-- Translators: Supporting text for the Liquid Glass switch in the Appearance settings. -->
+    <string name="liquid_glass_toggle_description">Liquid glass and frosted glass surfaces across the app, on a smoke background.</string>
     <!-- Translators: Title of the appearance switch that toggles the refreshed artwork and thumbnail design. -->
     <string name="ui_enhancements">UI enhancements</string>
     <!-- Translators: Supporting text for the UI enhancements switch in appearance settings. -->

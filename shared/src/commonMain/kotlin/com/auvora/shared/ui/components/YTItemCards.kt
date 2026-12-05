@@ -126,6 +126,7 @@ import com.auvora.shared.ui.navigation.rememberAlbumArtworkSource
 import com.auvora.shared.ui.theme.AuvoraRadii
 import com.auvora.shared.ui.theme.gridCellInset
 import com.auvora.shared.ui.theme.gridCellShape
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.ui.theme.uiEnhanced
 import com.auvora.shared.ui.utils.artistArtworkShape
 import com.auvora.shared.ui.utils.carouselCaption
@@ -495,6 +496,7 @@ fun YTGridItem(
     val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val itemEnabled = enabled && !item.isUnavailable
     val pageArtwork = artwork ?: rememberAlbumArtworkSource(item, onClick)
+    val glassColors = rememberAuvoraGlassColors()
     val onMenuClick = onShowMenu?.let { show -> { show(item) } } ?: onLongClick
     val subtitleStyle =
         MaterialTheme.typography.labelSmall.copy(
@@ -655,7 +657,7 @@ fun YTGridItem(
                     Modifier
                         .align(Alignment.BottomStart)
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f))
+                        .background(glassColors.surface)
                         .padding(4.dp),
                     serverProgressPercent = item.playbackProgressPercent,
                 )

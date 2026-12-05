@@ -143,6 +143,7 @@ import com.auvora.shared.constants.LikedSongsCustomOrdersJsonKey
 import com.auvora.shared.constants.LikedSongsOrderAccountKey
 import com.auvora.shared.constants.LikedSongsOrderCustomizedKey
 import com.auvora.shared.constants.LikedSongsRecencyJsonKey
+import com.auvora.shared.constants.LiquidGlassEnabledKey
 import com.auvora.shared.constants.ListenBrainzApiUrlKey
 import com.auvora.shared.constants.ListenTogetherEnabledKey
 import com.auvora.shared.constants.ListenTogetherServerMetadataKey
@@ -387,6 +388,7 @@ class Settings(
 
     var materialYouEnabled by preference(true)
     var themeStyle by preference(ThemeStyleKey, ThemeStyle.LIQUID_GLASS)
+    var liquidGlassEnabled by preference(LiquidGlassEnabledKey, true)
     var uiEnhancements by preference(true)
     var dynamicTheme by preference(true)
     var themeMode by preference(ThemeMode.AUTO)

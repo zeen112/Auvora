@@ -61,6 +61,7 @@ import com.auvora.shared.ui.playback.LocalPlaybackController
 import com.auvora.shared.ui.player.PlayerArtworkCrossfade
 import com.auvora.shared.ui.player.PlayerPlatform
 import com.auvora.shared.ui.theme.ComponentShapes
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.viewmodels.LyricsUiState
 import com.auvora.shared.viewmodels.PlayerViewModel
 import com.auvora.shared.youtube.playback.PlaybackResource
@@ -215,6 +216,10 @@ internal class MobilePlayerPlatform(
                     showTempoPitch = false
                     onDismiss()
                 },
+                // Dialog tempo/pitch di atas lempeng kaca LIQUID; saat kaca
+                // mati warnanya sama dengan default AlertDialog
+                // (surfaceContainerHigh), jadi tidak ada perubahan visual.
+                containerColor = rememberAuvoraGlassColors().surfaceStrong,
                 title = { Text(stringResource(if (Settings.shared.varispeed) Res.string.playback_speed else Res.string.tempo_and_pitch)) },
                 text = {
                     Column {

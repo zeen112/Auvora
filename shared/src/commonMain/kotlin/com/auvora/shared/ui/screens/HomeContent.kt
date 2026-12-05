@@ -12,6 +12,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -46,7 +47,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.carousel.CarouselDefaults
@@ -133,8 +133,11 @@ import com.auvora.shared.ui.navigation.ContentMaxWidth
 import com.auvora.shared.ui.navigation.auvoraPress
 import com.auvora.shared.ui.navigation.prefersHorizontalShelves
 import com.auvora.shared.ui.navigation.widthBreakpoint
-import com.auvora.shared.ui.theme.AuvoraDesign
+import com.auvora.shared.ui.theme.AuvoraGlass
+import com.auvora.shared.ui.theme.AuvoraGlassVariant
 import com.auvora.shared.ui.theme.AuvoraShapes
+import com.auvora.shared.ui.theme.GlassPanel
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.ui.utils.DragScrollableColumn
 import com.auvora.shared.ui.utils.carouselScroll
 import com.auvora.shared.ui.utils.desktopArrowScroll
@@ -1109,6 +1112,8 @@ private fun HomeContinueCard(
 ) {
     val enabled = !item.isUnavailable && isItemEnabled(item)
     val pressSource = remember { MutableInteractionSource() }
+    val playPressSource = remember { MutableInteractionSource() }
+    val glass = rememberAuvoraGlassColors()
     val subtitle =
         when (item) {
             is SongItem -> item.artists.joinToString { it.displayName }
@@ -1119,10 +1124,14 @@ private fun HomeContinueCard(
             if (item is AlbumItem && onPlayAlbum != null) onPlayAlbum(item) else onItemClick(item)
         }
     }
+    // Kartu hero "Lanjutkan": artwork full-bleed tetap jadi latar, tapi
+    // tepinya diberi hairline kaca supaya kartu terbaca sebagai permukaan
+    // Liquid Glass, bukan kartu polos di atas latar.
     Box(
         Modifier
             .size(cardSize)
             .clip(AuvoraShapes.card)
+            .border(AuvoraGlass.border(glass), AuvoraShapes.card)
             .clickable(interactionSource = pressSource, enabled = enabled, onClick = { onItemClick(item) })
             .auvoraPress(pressSource),
     ) {
@@ -1163,18 +1172,24 @@ private fun HomeContinueCard(
                 )
             }
         }
-        Surface(
-            onClick = play,
-            enabled = enabled,
+        // Tombol putar utama kartu hero: satu lapis kaca LIQUID di atas
+        // artwork — aksen solid diganti kaca supaya konsisten Liquid Glass.
+        GlassPanel(
+            variant = AuvoraGlassVariant.LIQUID,
             shape = CircleShape,
-            color = AuvoraDesign.Accent,
-            contentColor = AuvoraDesign.Ink,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).size(56.dp),
+            modifier =
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(16.dp)
+                    .size(56.dp)
+                    .clickable(interactionSource = playPressSource, enabled = enabled, onClick = play)
+                    .auvoraPress(playPressSource),
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = AuvoraIcons.Default.PlayArrow,
                     contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(28.dp),
                 )
             }

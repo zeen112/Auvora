@@ -91,7 +91,9 @@ import com.auvora.shared.ui.components.sliders.PlaybackProgressSlider
 import com.auvora.shared.ui.haptics.HapticEvent
 import com.auvora.shared.ui.haptics.rememberAuvoraHaptics
 import com.auvora.shared.ui.icons.AuvoraIcons
+import com.auvora.shared.ui.theme.AuvoraGlass
 import com.auvora.shared.ui.theme.parseThemeSeedColor
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 import com.auvora.shared.ui.theme.themeColorScheme
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableColumn
@@ -606,6 +608,7 @@ fun SettingsMainSwitch(
     val haptics = rememberAuvoraHaptics()
     val interactionSource = remember { MutableInteractionSource() }
     val colors = MaterialTheme.colorScheme
+    val glassColors = rememberAuvoraGlassColors()
     val density = LocalDensity.current
     val labelHeight =
         with(density) {
@@ -619,7 +622,8 @@ fun SettingsMainSwitch(
                 .fillMaxWidth()
                 .height(height)
                 .clip(CircleShape)
-                .background(if (checked) colors.primaryContainer else colors.settingsRowContainerColor())
+                .background(if (checked) glassColors.surfaceTint else glassColors.surfaceStrong)
+                .border(AuvoraGlass.border(glassColors), CircleShape)
                 .focusOutline(CircleShape)
                 .toggleable(
                     value = checked,

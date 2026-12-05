@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.auvora.shared.ui.theme.AuvoraDesign
+import com.auvora.shared.ui.theme.rememberAuvoraGlassColors
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -28,6 +29,7 @@ fun SegmentedToggle(
 ) {
     require(labels.size >= 2) { "SegmentedToggle requires at least 2 labels" }
 
+    val glassColors = rememberAuvoraGlassColors()
     Box(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center,
@@ -50,7 +52,7 @@ fun SegmentedToggle(
                     shapes = shapes,
                     colors =
                         ToggleButtonDefaults.colors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            containerColor = glassColors.surface,
                             contentColor = MaterialTheme.colorScheme.onSurface,
                             checkedContainerColor = AuvoraDesign.Accent,
                             checkedContentColor = AuvoraDesign.Ink,
