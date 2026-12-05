@@ -164,12 +164,8 @@ class DiscordAuth(
     companion object {
         private const val TAG = "DiscordSvc"
 
-        // TODO(discord-auvora): ganti dengan client ID aplikasi Discord "Auvora"
-        // yang baru begitu diteruskan dari browser. Nilai lama (aplikasi
-        // Metrolist) dipertahankan sementara supaya login tetap jalan; nama
-        // yang tampil di Discord berasal dari aplikasi yang terdaftar dengan
-        // client ID ini.
-        private const val DISCORD_APP_ID = 1447278780795064401L
+        // Client ID aplikasi Discord "Auvora".
+        private const val DISCORD_APP_ID = 1578748194035073227L
         private const val DISCORD_OAUTH_AUTHORIZE = "https://discord.com/oauth2/authorize"
         private const val DISCORD_OAUTH_TOKEN = "https://discord.com/api/v10/oauth2/token"
         private const val DISCORD_REDIRECT_URI = "auvora-auth://discord/callback"

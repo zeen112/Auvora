@@ -445,6 +445,7 @@ fun LazyListScope.renderHomeShelves(
     speedDialSurpriseAtEndOfFirstPage: Boolean = false,
     isWide: Boolean = false,
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
+    afterSpeedDial: (LazyListScope.() -> Unit)? = null,
 ) {
     // Urutan Home Auvora (referensi Auvalys): quick-pick (Speed Dial) adalah
     // rak pertama setelah sapaan, lalu zona "hari ini" (streak, chip, Wrapped,

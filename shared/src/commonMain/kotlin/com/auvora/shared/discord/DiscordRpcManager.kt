@@ -54,12 +54,9 @@ data class DiscordErrorInfo(
 object DiscordRpcManager {
     private const val TAG = "DiscordSvc"
 
-    // TODO(discord-auvora): ganti dengan client ID aplikasi Discord "Auvora"
-    // yang baru begitu diteruskan dari browser. Nilai lama (aplikasi
-    // Metrolist) dipertahankan sementara; nama yang tampil di Discord
-    // berasal dari aplikasi yang terdaftar dengan client ID ini. Samakan
-    // dengan DiscordAuth.DISCORD_APP_ID dan BuildConfig DISCORD_APP_ID.
-    private const val DISCORD_APP_ID = "1447278780795064401"
+    // Client ID aplikasi Discord "Auvora". Samakan dengan
+    // DiscordAuth.DISCORD_APP_ID dan BuildConfig DISCORD_APP_ID.
+    private const val DISCORD_APP_ID = "1578748194035073227"
 
     @Volatile private var initialized: Boolean = false
 

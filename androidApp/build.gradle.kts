@@ -270,10 +270,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
 
-        // TODO(discord-auvora): ganti dengan client ID aplikasi Discord "Auvora"
-        // yang baru begitu diteruskan dari browser (samakan dengan
-        // DiscordAuth dan DiscordRpcManager). Nilai lama dipertahankan sementara.
-        buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
+        // Client ID aplikasi Discord "Auvora" (samakan dengan
+        // DiscordAuth dan DiscordRpcManager).
+        buildConfigField("Long", "DISCORD_APP_ID", "1578748194035073227L")
         buildConfigField("Boolean", "UPDATER_ENABLED", "true")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
     }

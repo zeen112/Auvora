@@ -1232,9 +1232,12 @@ fun MobileApp(
                                                         )
                                                     }
                                                     item(key = "auvora_home_mix") {
-                                                        AuvoraHomeMix(database = database) { songs ->
-                                                            songs.firstOrNull()?.let { playbackController.play(it, songs) }
-                                                        }
+                                                        AuvoraHomeMix(
+                                                            database = database,
+                                                            onPlayMix = { songs ->
+                                                                songs.firstOrNull()?.let { playbackController.play(it, songs) }
+                                                            },
+                                                        )
                                                     }
                                                 },
                                             )
