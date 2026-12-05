@@ -32,6 +32,26 @@ class AuvoraHaptics(
     fun toggle(checked: Boolean) = perform(if (checked) HapticEvent.TOGGLE_ON else HapticEvent.TOGGLE_OFF)
 }
 
+/**
+ * Helper haptic ringan untuk aksi yang paling sering disentuh, supaya
+ * semua agen memanggil getaran yang sama:
+ * - [AuvoraHaptics.like]: suka/batal suka (TOGGLE_ON saat disukai, TOGGLE_OFF saat dibatalkan).
+ * - [AuvoraHaptics.playPause]: putar/jeda (TOGGLE_ON saat mulai diputar).
+ * - [AuvoraHaptics.press]: ketukan biasa (tombol, tab, kartu).
+ * - [AuvoraHaptics.confirm]: aksi yang berhasil (simpan, tambah ke playlist).
+ * - [AuvoraHaptics.reject]: aksi yang gagal/ditolak.
+ * Semuanya diam bila [Settings.shared.enableHapticFeedback] mati.
+ */
+fun AuvoraHaptics.like(liked: Boolean) = toggle(liked)
+
+fun AuvoraHaptics.playPause(isPlaying: Boolean) = toggle(!isPlaying)
+
+fun AuvoraHaptics.press() = perform(HapticEvent.PRESS)
+
+fun AuvoraHaptics.confirm() = perform(HapticEvent.CONFIRM)
+
+fun AuvoraHaptics.reject() = perform(HapticEvent.REJECT)
+
 @Composable
 fun rememberAuvoraHaptics(): AuvoraHaptics {
     val platformFeedback = rememberPlatformHaptics()

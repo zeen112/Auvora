@@ -9,7 +9,6 @@ import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.foundation.gestures.DraggableState
 import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -22,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalDensity
+import com.auvora.shared.ui.navigation.AuvoraMotion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -240,7 +240,7 @@ fun rememberModalSheetState(
     enabledValues: Set<SheetValue> = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
     confirmValueChange: (SheetValue) -> Boolean = { true },
 ): ModalSheetState {
-    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val spatialSpec = AuvoraMotion.sheetSpec<Float>()
     val density = LocalDensity.current.density
     val confirm = rememberUpdatedState(confirmValueChange)
     return rememberSaveable(

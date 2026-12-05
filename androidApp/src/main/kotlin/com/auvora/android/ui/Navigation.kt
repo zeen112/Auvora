@@ -44,6 +44,7 @@ import com.auvora.shared.generated.resources.recognize_nearby_music
 import com.auvora.shared.generated.resources.search
 import com.auvora.shared.generated.resources.settings
 import com.auvora.shared.generated.resources.statistics
+import com.auvora.shared.generated.resources.you_tab
 import com.auvora.shared.settings.Settings
 import com.auvora.shared.ui.LocalIsTv
 import com.auvora.shared.ui.haptics.HapticEvent
@@ -73,6 +74,7 @@ val Screen.labelRes: StringResource?
             Screen.Search -> Res.string.search
             Screen.EasterEgg -> Res.string.mysterious_fourth_tab
             Screen.Settings -> Res.string.settings
+            Screen.Kamu -> Res.string.you_tab
             Screen.History -> Res.string.menu_history
             Screen.Statistics -> Res.string.statistics
             Screen.ListenTogether -> Res.string.listen_together
@@ -86,6 +88,7 @@ val Screen.icon: ImageVector?
             Screen.Library -> AuvoraIcons.Outlined.LibraryMusic
             Screen.Search -> AuvoraIcons.Outlined.Search
             Screen.Settings -> AuvoraIcons.Outlined.Settings
+            Screen.Kamu -> AuvoraIcons.Outlined.Person
             Screen.History -> AuvoraIcons.Outlined.History
             Screen.Statistics -> AuvoraIcons.Outlined.SsidChart
             Screen.ListenTogether -> AuvoraIcons.Outlined.Group
@@ -100,6 +103,7 @@ val Screen.iconFilled: ImageVector?
             Screen.Search -> AuvoraIcons.Filled.Search
             Screen.EasterEgg -> AuvoraIcons.Filled.QuestionMark
             Screen.Settings -> AuvoraIcons.Filled.Settings
+            Screen.Kamu -> AuvoraIcons.Filled.Person
             Screen.History -> AuvoraIcons.Filled.History
             Screen.Statistics -> AuvoraIcons.Filled.SsidChart
             Screen.ListenTogether -> AuvoraIcons.Outlined.Group
@@ -117,6 +121,10 @@ fun AuvoraNavigationScaffold(
     onSearchLongClick: () -> Unit,
     modifier: Modifier = Modifier,
     floatingNavigation: Boolean = false,
+    // Nav menciut (spek definitif): pil penuh diganti satu tombol bulat
+    // berisi ikon tab aktif. Pemilik state yang memutuskan kapan menciut.
+    navigationCollapsed: Boolean = false,
+    onNavigationCollapsedClick: () -> Unit = {},
     onFloatingNavigationOccupiedHeightChanged: (Dp) -> Unit = {},
     selectedItemFocusRequester: FocusRequester = FocusRequester.Default,
     bottomExitFocusRequester: FocusRequester = FocusRequester.Default,
@@ -206,7 +214,11 @@ fun AuvoraNavigationScaffold(
         navigationVisible = navigationVisible,
         floatingNavigation = useFloatingNavigation,
         onFloatingNavigationOccupiedHeightChanged = onFloatingNavigationOccupiedHeightChanged,
-        floatingSeparateKey = Screen.Search.takeIf { it in screens },
+        // Keempat tab (Beranda, Cari, Koleksi, Kamu) duduk dalam satu pil
+        // mengambang — Cari tidak lagi jadi tombol lingkaran terpisah.
+        floatingSeparateKey = null,
+        floatingNavigationCollapsed = navigationCollapsed,
+        onFloatingNavigationCollapsedClick = onNavigationCollapsedClick,
         navigationSuiteType = navigationSuiteType,
         navigationSuiteColors =
             NavigationSuiteDefaults.colors(
@@ -253,8 +265,11 @@ fun AuvoraNavigationScaffold(
 private fun floatingNavigationItems(): List<Screen> =
     buildList {
         if (Settings.shared.showBottomNavHome) add(Screen.Home)
-        if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
         if (Settings.shared.showBottomNavSearch) add(Screen.Search)
+        if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
+        // Tab Kamu selalu ada — jalan masuk akun dan ke Riwayat,
+        // Statistik, Dengar Bersama, Kenali musik, Ekualiser.
+        add(Screen.Kamu)
         if (isEmpty()) add(Screen.EasterEgg)
     }
 
@@ -263,6 +278,9 @@ private fun visibleNavigationItems(): List<Screen> =
         if (Settings.shared.showBottomNavHome) add(Screen.Home)
         if (Settings.shared.showBottomNavSearch) add(Screen.Search)
         if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
+        // Tab Kamu selalu ada — jalan masuk akun dan ke Riwayat,
+        // Statistik, Dengar Bersama, Kenali musik, Ekualiser.
+        add(Screen.Kamu)
         if (isEmpty()) add(Screen.EasterEgg)
     }
 

@@ -5,10 +5,13 @@
 
 package com.auvora.shared.ui.player
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -31,6 +34,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.cd_playback_position
@@ -63,6 +67,10 @@ internal fun PlayerProgressSlider(
     progressColor: Color? = null,
     timerTextStyle: TextStyle = MaterialTheme.typography.labelMedium,
     isLive: Boolean = false,
+    // Label kualitas audio asli ("Opus · 132 kbps") dari stream yang sedang
+    // diputar; null bila format/bitrate tidak diketahui — chip disembunyikan,
+    // bukan diisi nilai karangan.
+    qualityLabel: String? = null,
 ) {
     val active = LocalPlayerContentActive.current
     val positionActive = LocalPlayerPositionActive.current
@@ -236,15 +244,41 @@ internal fun PlayerProgressSlider(
                     color = textBackgroundColor.copy(alpha = 0.75f),
                 )
             } else {
+                // Spek pemutar penuh: waktu berjalan di kiri, sisa waktu
+                // ("-1:31") di kanan, chip kualitas audio asli di tengah.
+                val remainingMs = (duration - displayedSecond * 1_000L).coerceAtLeast(0L)
+                val remainingText = if (duration > 0L) "-${formatDuration(remainingMs)}" else durationText
                 Text(
                     text = elapsedText,
                     style = timerTextStyle,
                     color = textBackgroundColor.copy(alpha = 0.75f),
+                    modifier = Modifier.weight(1f),
                 )
+                qualityLabel?.let { label ->
+                    Box(
+                        modifier =
+                            Modifier
+                                .border(
+                                    1.dp,
+                                    textBackgroundColor.copy(alpha = 0.4f),
+                                    RoundedCornerShape(100.dp),
+                                ).padding(horizontal = 10.dp, vertical = 4.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = textBackgroundColor.copy(alpha = 0.85f),
+                            maxLines = 1,
+                        )
+                    }
+                }
                 Text(
-                    text = durationText,
+                    text = remainingText,
                     style = timerTextStyle,
                     color = textBackgroundColor.copy(alpha = 0.75f),
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.weight(1f),
                 )
             }
         }

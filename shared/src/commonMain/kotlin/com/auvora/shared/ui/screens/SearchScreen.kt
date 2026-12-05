@@ -74,13 +74,17 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.auvora.shared.db.MusicDatabase
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.remove_recent_search_action
+import com.auvora.shared.generated.resources.search_mode_phone
+import com.auvora.shared.generated.resources.search_mode_youtube
 import com.auvora.shared.model.AlbumItem
 import com.auvora.shared.model.SearchFilter
 import com.auvora.shared.model.SongItem
 import com.auvora.shared.model.YTItem
 import com.auvora.shared.ui.LocalIsTv
+import com.auvora.shared.ui.components.SegmentedToggle
 import com.auvora.shared.ui.icons.AuvoraIcons
 import com.auvora.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.auvora.shared.ui.navigation.ContentMaxWidth
@@ -132,11 +136,18 @@ fun SearchScreen(
     showSearchBar: Boolean = true,
     searchBarEndPadding: Dp = 0.dp,
     onAlbumPlay: ((AlbumItem) -> Unit)? = null,
+    // Database lokal untuk mode Ponsel dan seksi berbasis riwayat di Cari.
+    // Null = mode Ponsel dan seksi itu menampilkan empty state yang jujur.
+    database: MusicDatabase? = null,
+    // Rilisan baru dari feed Beranda (opsional; seksi disembunyikan bila kosong).
+    newReleases: List<YTItem> = emptyList(),
 ) {
     val query = uiState.query
     val isQuerySubmitted = uiState.isQuerySubmitted
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
+    // Mode Cari: 0 = YouTube, 1 = Ponsel (pustaka lokal di perangkat ini).
+    var searchMode by remember { mutableStateOf(0) }
 
     fun dismissKeyboard() {
         keyboardController?.hide()
@@ -164,7 +175,7 @@ fun SearchScreen(
                             SearchBar(
                                 query = query,
                                 onQueryChange = onQueryChange,
-                                onSearch = onSearch,
+                                onSearch = { submitted -> if (searchMode == 0) onSearch(submitted) },
                                 onClear = { onQueryChange("") },
                                 onBack = onBack,
                                 onMicrophoneClick = onMicrophoneClick,
@@ -177,6 +188,16 @@ fun SearchScreen(
                             )
                         }
                     }
+                    SegmentedToggle(
+                        selectedIndex = searchMode,
+                        labels =
+                            listOf(
+                                stringResource(Res.string.search_mode_youtube),
+                                stringResource(Res.string.search_mode_phone),
+                            ),
+                        onSelected = { searchMode = it },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
                 }
 
                 SearchContent(
@@ -214,6 +235,9 @@ fun SearchScreen(
                     contentPadding = contentPadding,
                     modifier = Modifier.weight(1f),
                     onAlbumPlay = onAlbumPlay,
+                    searchMode = searchMode,
+                    database = database,
+                    newReleases = newReleases,
                 )
             }
         }

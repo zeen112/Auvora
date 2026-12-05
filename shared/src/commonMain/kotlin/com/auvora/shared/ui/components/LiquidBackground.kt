@@ -11,7 +11,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -21,9 +20,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
 import coil3.BitmapImage
 import coil3.Image
 import coil3.compose.AsyncImagePainter
@@ -32,8 +28,6 @@ import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.size.Precision
 import com.auvora.shared.ui.player.LocalPlayerTrackArtwork
-import kotlinx.coroutines.flow.collectLatest
-import kotlin.time.Duration.Companion.milliseconds
 
 internal data class LayerArt(
     val painter: Painter,
@@ -54,7 +48,6 @@ internal expect fun PlatformLiquidBackgroundCanvas(
 
 private val liquidArtCache = mutableMapOf<String, LayerArt>()
 private var lastRenderedArt: LayerArt? = null
-private var globalLiquidRotationTimeMs = 0L
 
 private fun cacheLiquidArt(
     key: String,
@@ -147,34 +140,11 @@ fun LiquidBackground(
         }
     }
 
-    val rotationTimeMs = remember { mutableLongStateOf(globalLiquidRotationTimeMs) }
-    val visibility = LocalVisualWorkActive.current
-    // 100ms steps: the liquid rotation cycles are 70-130s, so a step moves the
-    // artwork by at most ~0.5 degrees, invisible on a blurred backdrop, while
-    // halving the fullscreen shader redraws (20/s -> 10/s) while playing.
-    val frameInterval = maxOf(100.milliseconds, LocalDecorativeAnimationInterval.current)
-    // Steps no longer wait on the frame clock, which was what paused them on Android once stopped.
-    val started =
-        LocalLifecycleOwner.current.lifecycle
-            .currentStateAsState()
-            .value
-            .isAtLeast(Lifecycle.State.STARTED)
-    val rotationEnabled = animate && isPlaying && visible && started
-    LaunchedEffect(rotationEnabled, visibility, frameInterval) {
-        if (!rotationEnabled) return@LaunchedEffect
-        visibility.collectLatest { shown ->
-            if (!shown) return@collectLatest
-            val origin = playbackAnimationOrigin.elapsedNow().inWholeMilliseconds - rotationTimeMs.longValue
-            while (true) {
-                withPlaybackAnimationFrame(frameInterval) {
-                    val cur = it - origin
-                    rotationTimeMs.longValue = cur
-                    globalLiquidRotationTimeMs = cur
-                }
-            }
-        }
-    }
-    val readRotation = remember { { rotationTimeMs.longValue } }
+    // Ronde 2: latar cair statis — tidak ada lagi rotasi tiga lapis artwork
+    // yang bergerak. Crossfade antar lagu tetap ada (di bawah), tapi latar
+    // tidak pernah bergerak sendiri. Parameter animate/isPlaying dipertahankan
+    // untuk kompatibilitas pemanggil.
+    val readRotation = { 0L }
 
     Box(
         modifier =

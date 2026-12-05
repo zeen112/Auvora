@@ -125,9 +125,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.hideFromAccessibility
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -155,8 +152,6 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.NavigationEventDispatcherOwnerHostDefaultKey
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import com.auvora.android.App
 import com.auvora.android.BuildConfig
 import com.auvora.android.LocalListenTogetherManager
@@ -186,8 +181,6 @@ import com.auvora.android.ui.component.LocalMenuState
 import com.auvora.android.ui.component.MenuState
 import com.auvora.android.ui.component.TabTopBarHeight
 import com.auvora.android.ui.component.TopBarIconButton
-import com.auvora.android.ui.component.floatingBarCircle
-import com.auvora.android.ui.components.AccountMenu
 import com.auvora.android.ui.components.DesktopCaptionBar
 import com.auvora.android.ui.components.DesktopMiniPlayerHeight
 import com.auvora.android.ui.components.MiniPlayer
@@ -285,7 +278,6 @@ import com.auvora.shared.generated.resources.offline_mode
 import com.auvora.shared.generated.resources.play
 import com.auvora.shared.generated.resources.profile
 import com.auvora.shared.generated.resources.search
-import com.auvora.shared.generated.resources.update_pending
 import com.auvora.shared.generated.resources.updates_action
 import com.auvora.shared.generated.resources.updates_available_message
 import com.auvora.shared.generated.resources.updates_available_title
@@ -294,6 +286,8 @@ import com.auvora.shared.generated.resources.updates_pending_parenthetical
 import com.auvora.shared.generated.resources.youtube_music
 import com.auvora.shared.generated.resources.youtube_session_expired_message
 import com.auvora.shared.generated.resources.youtube_session_expired_title
+import com.auvora.shared.listentogether.ListenTogetherRoomRole
+import com.auvora.shared.listentogether.network.RoomState
 import com.auvora.shared.listentogether.parseListenTogetherInvitation
 import com.auvora.shared.model.ArtistTiny
 import com.auvora.shared.model.BuiltinPlaylist
@@ -356,7 +350,6 @@ import com.auvora.shared.ui.navigation.Navigator
 import com.auvora.shared.ui.navigation.Screen
 import com.auvora.shared.ui.navigation.currentAdaptiveLayout
 import com.auvora.shared.ui.navigation.isNavigationBar
-import com.auvora.shared.ui.navigation.navigationPopupSource
 import com.auvora.shared.ui.navigation.rememberNavigationMotion
 import com.auvora.shared.ui.navigation.rememberNavigationState
 import com.auvora.shared.ui.navigation.toEntries
@@ -367,6 +360,8 @@ import com.auvora.shared.ui.player.LocalMetronomePlayer
 import com.auvora.shared.ui.player.LocalPlayerPlatform
 import com.auvora.shared.ui.player.PlayerScreen
 import com.auvora.shared.ui.player.shouldShowMusicVideoSurface
+import com.auvora.shared.ui.screens.KamuScreen
+import com.auvora.shared.ui.screens.ListenTogetherSessionInfo
 import com.auvora.shared.ui.screens.pageKey
 import com.auvora.shared.ui.screens.toHomeSection
 import com.auvora.shared.ui.settings.SettingsPageId
@@ -386,6 +381,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -399,7 +395,6 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
-import coil3.compose.AsyncImage as CoilAsyncImage
 import com.auvora.android.ui.screens.settings.IntegrationsScreen as SettingsIntegrationsScreen
 
 private const val NAVIGATION_ROUTE_METADATA_KEY = "auvora:route"
@@ -490,7 +485,7 @@ fun AuvoraApp(
             onRejectPairing = AndroidDeviceConnect.manager::rejectPairing,
         )
         val initialStartRoute = remember { resolveAndPersistStartupScreen() }
-        val topLevelRoutes = remember { setOf(Screen.Home, Screen.Search, Screen.Library, Screen.EasterEgg) }
+        val topLevelRoutes = remember { setOf(Screen.Home, Screen.Search, Screen.Library, Screen.EasterEgg, Screen.Kamu) }
         val navigationState =
             key(navigationSaveKey) {
                 rememberNavigationState(
@@ -853,6 +848,13 @@ fun AuvoraApp(
 
         val useFloatingTopBar = Settings.shared.floatingTopBar && !hasDesktopCaption
         val topAppBarScrollBehavior = appBarScrollBehavior()
+        // Nav menciut (spek definitif): pil nav ikut menciut jadi satu
+        // tombol bulat saat top bar menciut karena scroll ke bawah.
+        // collapsedFraction hanya berubah saat scroll, dan derivedStateOf
+        // hanya me-recompose saat boolean-nya berbalik.
+        val navigationCollapsed by remember {
+            derivedStateOf { topAppBarScrollBehavior.state.collapsedFraction > 0.5f }
+        }
         val selectedRailFocusRequester = remember { FocusRequester() }
         val contentFocusRequester = remember { FocusRequester() }
 
@@ -999,62 +1001,6 @@ fun AuvoraApp(
             LocalMouseScrollFactors provides rememberMouseScrollFactors(),
             LocalPlaylistAdder provides addToPlaylist,
         ) {
-            val appAccountButton: @Composable (Modifier) -> Unit = { buttonModifier ->
-                val accountName = authManager.accountName
-                val accountThumbnail = authManager.accountThumbnail
-                var showAccountMenu by remember { mutableStateOf(false) }
-                val updatePending = stringResource(Res.string.update_pending)
-                Box {
-                    IconButton(
-                        onClick = { showAccountMenu = true },
-                        modifier =
-                            (
-                                if (hasPendingUpdate) {
-                                    buttonModifier.semantics { stateDescription = updatePending }
-                                } else {
-                                    buttonModifier
-                                }
-                            ).tvFocusHighlight(
-                                CircleShape,
-                                scale = 1.08f,
-                                bringIntoView = false,
-                            ).navigationPopupSource(),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        TopBarProfileAvatar(
-                            accountName = accountName,
-                            accountThumbnail = accountThumbnail,
-                            hasPendingUpdate = hasPendingUpdate,
-                        )
-                    }
-                    if (showAccountMenu) {
-                        AccountMenu(
-                            onClose = { showAccountMenu = false },
-                            onNavigateToLogin = { navigator.navigate(Screen.Login) },
-                            onNavigateToTokenLogin = { navigator.navigate(Screen.TokenLogin) },
-                            onNavigateToSwitchChannel = {
-                                navigator.navigate(Screen.SwitchChannel)
-                            },
-                            onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
-                            onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
-                            onNavigateToSettings = { navigator.navigate(Screen.Settings) },
-                            onLogout = {
-                                coroutineScope.launch {
-                                    authManager.clearAllCredentials()
-                                    context.packageManager
-                                        .getLaunchIntentForPackage(context.packageName)
-                                        ?.apply {
-                                            addFlags(
-                                                Intent.FLAG_ACTIVITY_NEW_TASK or
-                                                    Intent.FLAG_ACTIVITY_CLEAR_TASK,
-                                            )
-                                        }?.let(context::startActivitySafely)
-                                }
-                            },
-                        )
-                    }
-                }
-            }
             Column(
                 Modifier
                     .fillMaxSize()
@@ -1073,7 +1019,6 @@ fun AuvoraApp(
                     color = appBackground,
                 ) {
                     val captionSize = with(LocalDensity.current) { captionHeight.toDp() }
-                    appAccountButton(Modifier.size(captionSize).systemGestureExclusion())
                     BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         if (currentRoute != Screen.Search) {
                             if (maxWidth < 240.dp) {
@@ -1451,6 +1396,10 @@ fun AuvoraApp(
                                 containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface,
                                 onSearchLongClick = { navigator.navigate(Screen.Recognition) },
                                 floatingNavigation = useFloatingNavBar,
+                                navigationCollapsed = navigationCollapsed && useFloatingNavBar,
+                                onNavigationCollapsedClick = {
+                                    coroutineScope.launch { topAppBarScrollBehavior.state.resetHeightOffset() }
+                                },
                                 onFloatingNavigationOccupiedHeightChanged = {
                                     floatingNavBarHeight = it
                                 },
@@ -1632,9 +1581,8 @@ fun AuvoraApp(
                                                             )
                                                         }
                                                     }
-                                                    if (!hasDesktopCaption) {
-                                                        appAccountButton(if (useFloatingTopBar) Modifier.floatingBarCircle() else Modifier)
-                                                    }
+                                                    // Ronde 4: avatar akun kanan atas dihapus — jalan ke
+                                                    // profil/pengaturan kini tab Profil di nav bawah.
                                                 }
                                                 if (useFloatingTopBar) {
                                                     FloatingTopAppBar(
@@ -1921,6 +1869,8 @@ fun AuvoraApp(
                                 if (shouldRenderMiniPlayer) {
                                     MiniPlayer(
                                         useDesktopLayout = useDesktopMiniPlayer,
+                                        // Mini player mengecil di samping nav yang menciut.
+                                        compact = navigationCollapsed && useFloatingNavBar,
                                         onExpand = {
                                             focusManager.clearFocus(force = true)
                                             keyboardController?.hide()
@@ -2170,83 +2120,6 @@ private fun ListenTogetherPlaybackRequestHandler(playerConnection: PlayerConnect
                 }
             },
         )
-    }
-}
-
-@Composable
-private fun TopBarProfileAvatar(
-    accountName: String,
-    accountThumbnail: String,
-    hasPendingUpdate: Boolean,
-) {
-    Box(modifier = Modifier.size(30.dp)) {
-        Box(
-            modifier =
-                Modifier
-                    .align(Alignment.Center)
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (accountName.isNotEmpty() && accountThumbnail.isNotEmpty()) {
-                val context = LocalContext.current
-                val startupPresentation = LocalStartupPresentation.current
-                var avatarReady by remember(accountThumbnail) { mutableStateOf(false) }
-                var avatarLoaded by remember(accountThumbnail) { mutableStateOf(false) }
-                SideEffect { startupPresentation?.avatarReady = avatarReady }
-                val request =
-                    remember(context, accountThumbnail) {
-                        ImageRequest
-                            .Builder(context)
-                            .data(accountThumbnail)
-                            .crossfade(false)
-                            .build()
-                    }
-                if (!avatarLoaded) {
-                    Icon(
-                        AuvoraIcons.Outlined.AccountCircle,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-                CoilAsyncImage(
-                    model = request,
-                    contentDescription = stringResource(Res.string.profile),
-                    onSuccess = {
-                        avatarLoaded = true
-                        avatarReady = true
-                    },
-                    onError = { avatarReady = true },
-                    modifier = Modifier.fillMaxSize().clip(CircleShape),
-                )
-            } else {
-                Icon(
-                    AuvoraIcons.Outlined.AccountCircle,
-                    contentDescription = stringResource(Res.string.profile),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-        }
-        if (hasPendingUpdate) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(14.dp)
-                        .align(Alignment.TopEnd)
-                        .background(MaterialTheme.colorScheme.error, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "!",
-                    color = MaterialTheme.colorScheme.onError,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-        }
     }
 }
 
@@ -2553,7 +2426,7 @@ fun resolveAndPersistStartupScreen(): Screen {
 
 fun NavKey.isVisibleNavigationScreen(): Boolean =
     when (this) {
-        Screen.Home, Screen.Search, Screen.Library, Screen.EasterEgg -> true
+        Screen.Home, Screen.Search, Screen.Library, Screen.EasterEgg, Screen.Kamu, Screen.Settings -> true
         else -> false
     }
 
@@ -2906,6 +2779,41 @@ fun getEntryProvider(
                 },
                 onNavigateToDownloads = { navigator.navigate(Screen.AutoPlaylist("downloaded")) },
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
+            )
+        }
+
+        entry<Screen.Kamu>(metadata = navTabMetadata) {
+            val manager = LocalListenTogetherManager.current
+            val roomState by remember(manager) {
+                manager?.roomState ?: MutableStateFlow<RoomState?>(null)
+            }.collectAsState()
+            val role by remember(manager) {
+                manager?.role ?: MutableStateFlow(ListenTogetherRoomRole.NONE)
+            }.collectAsState()
+            val inRoom by remember(manager) {
+                manager?.isInRoom ?: MutableStateFlow(false)
+            }.collectAsState()
+            KamuScreen(
+                onOpenHistory = { navigator.navigate(Screen.History) },
+                onOpenStatistics = { navigator.navigate(Screen.Statistics) },
+                onOpenListenTogether = { navigator.navigate(Screen.ListenTogether) },
+                onOpenRecognition = { navigator.navigate(Screen.Recognition) },
+                onOpenEqualizer = { navigator.navigate(Screen.SettingsPage(SettingsPageId.EQUALIZER)) },
+                // Pengelolaan akun YouTube tinggal di Pengaturan (dulu tab Profil).
+                onManageYouTube = { navigator.navigate(Screen.Settings) },
+                // Pengelolaan layanan terhubung (termasuk Spotify) di Integrasi.
+                onManageSpotify = { navigator.navigate(Screen.Integrations) },
+                listenTogetherSession =
+                    if (inRoom) {
+                        ListenTogetherSessionInfo(
+                            roomCode = roomState?.roomCode,
+                            isHost = role == ListenTogetherRoomRole.HOST,
+                            participantCount = roomState?.users?.count { it.isConnected } ?: 0,
+                            trackTitle = roomState?.currentTrack?.title,
+                        )
+                    } else {
+                        null
+                    },
             )
         }
 

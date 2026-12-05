@@ -123,6 +123,8 @@ import com.auvora.shared.ui.navigation.PredictiveNavigationContent
 import com.auvora.shared.ui.navigation.rememberHingeSplitState
 import com.auvora.shared.ui.navigation.rememberNavigationMotion
 import com.auvora.shared.ui.navigation.widthBreakpoint
+import com.auvora.shared.ui.theme.AuvoraRadii
+import com.auvora.shared.ui.theme.AuvoraShapes
 import com.auvora.shared.ui.utils.DragScrollableColumn
 import com.auvora.shared.ui.utils.desktopArrowScroll
 import com.auvora.shared.ui.utils.segmentedGroupShape
@@ -988,9 +990,9 @@ private fun SettingsRootGroup(
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = group.title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 16.dp, end = 32.dp, top = 8.dp, bottom = 12.dp),
         )
         Column(
@@ -1054,7 +1056,11 @@ internal fun SettingsNavigationRow(
     ) {
         val resolvedIconTint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant
         Box(
-            modifier = Modifier.size(iconSize + 8.dp),
+            modifier =
+                Modifier
+                    .size(40.dp)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest, AuvoraShapes.tile)
+                    .padding(8.dp),
             contentAlignment = Alignment.Center,
         ) {
             if (customIcon != null) {
@@ -1102,9 +1108,9 @@ internal fun SettingsItemGroup(
             ) {
                 Text(
                     text = group.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.semantics { heading() },
                 )
                 group.description?.let {
@@ -1167,7 +1173,7 @@ private fun SettingsItemRow(
     if (item.control == SettingsControl.CUSTOM) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = connectedShape(first, last, outer = 20.dp, inner = 5.dp),
+            shape = connectedShape(first, last, outer = AuvoraRadii.card, inner = 5.dp),
             color = MaterialTheme.colorScheme.settingsRowContainerColor(),
         ) {
             Box(Modifier.alpha(if (item.enabled) 1f else 0.38f)) {
@@ -1246,6 +1252,23 @@ private fun SettingsItemRow(
                     ).padding(horizontal = 16.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            item.icon?.let { icon ->
+                Box(
+                    modifier =
+                        Modifier
+                            .size(40.dp)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHighest, AuvoraShapes.tile),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Spacer(Modifier.width(16.dp))
+            }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -1370,7 +1393,7 @@ private fun NavigationPaneItem(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
-                .clip(connectedShape(first, last, outer = 20.dp, inner = 5.dp))
+                .clip(connectedShape(first, last, outer = AuvoraRadii.card, inner = 5.dp))
                 .background(background)
                 .selectable(selected = selected, role = Role.Tab, onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 12.dp),

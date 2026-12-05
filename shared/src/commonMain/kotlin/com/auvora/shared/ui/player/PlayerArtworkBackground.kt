@@ -85,6 +85,7 @@ import com.auvora.shared.ui.components.PrefetchPlayerArtwork
 import com.auvora.shared.ui.components.images.AsyncImage
 import com.auvora.shared.ui.components.playbackAnimationDelayMillis
 import com.auvora.shared.ui.components.playbackAnimationOrigin
+import com.auvora.shared.ui.theme.AuvoraRadii
 import com.auvora.shared.ui.utils.artworkHorizontalProgressiveBlur
 import com.auvora.shared.ui.utils.supportsNativeBlur
 import com.auvora.shared.ui.utils.toImageBitmap
@@ -966,9 +967,9 @@ internal val LandscapePlayerVerticalPadding = 20.dp
 internal val LandscapePlayerArtworkSize = 392.dp
 private const val LANDSCAPE_CONTROLS_SCRIM_ALPHA = 0.6f
 
-// Deep rounded corners for the player artwork, the Auvalys-like floating
-// card look; the glass depth still comes from the Liquid Glass tokens.
-internal val PlayerArtworkCornerRadius = 28.dp
+// Artwork mengambang player: radius hero cair Auvora (36.dp) — kartu
+// mengambang dengan bayangan lembut, bukan sudut membulat standar.
+internal val PlayerArtworkCornerRadius = AuvoraRadii.hero
 private val FullscreenBackdropBlurRadius = 48.dp
 private val FullscreenBottomBlurRadius = 24.dp
 private const val BLURRED_ARTWORK_SCRIM_ALPHA = 0.12f

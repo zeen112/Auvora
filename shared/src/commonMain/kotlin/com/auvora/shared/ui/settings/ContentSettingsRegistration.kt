@@ -66,6 +66,7 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
                     id = "switchYouTubeChannel",
                     title = stringResource(Res.string.switch_youtube_channel),
                     description = settings.accountChannelHandle.ifBlank { settings.accountName },
+                    icon = AuvoraIcons.Outlined.AccountCircle,
                     onClick = switchChannel,
                 )
             }

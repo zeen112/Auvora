@@ -2,11 +2,6 @@
 
 package com.auvora.shared.ui.wrapped
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,10 +10,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
@@ -26,14 +20,12 @@ import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,7 +35,11 @@ import com.auvora.shared.generated.resources.wrapped_home_card_dismissed
 import com.auvora.shared.generated.resources.wrapped_home_title
 import com.auvora.shared.settings.Settings
 import com.auvora.shared.ui.icons.AuvoraIcons
-import com.auvora.shared.ui.utils.toPolygonShape
+import com.auvora.shared.ui.theme.AuvoraDesign
+import com.auvora.shared.ui.theme.AuvoraShapes
+import com.auvora.shared.ui.theme.isLiquidGlass
+import com.auvora.shared.ui.theme.liquidGlassBorder
+import com.auvora.shared.ui.theme.rememberLiquidGlassColors
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZone
@@ -98,20 +94,19 @@ private fun WrappedHomeCardContent(
     val dark = c.surface.luminance() < 0.5f
     val container = if (dark) c.primaryContainer else c.primaryFixed
     val content = if (dark) c.onPrimaryContainer else c.onPrimaryFixed
-    val badge = if (dark) c.tertiary else c.tertiaryFixedDim
-    val onBadge = if (dark) c.onTertiary else c.onTertiaryFixed
-    val turn: State<Float>? =
-        if (wrappedMotionEnabled()) {
-            rememberInfiniteTransition().animateFloat(0f, 360f, infiniteRepeatable(tween(24_000, easing = LinearEasing)))
-        } else {
-            null
-        }
+    // Lencana tahun memakai aksen Auvora di atas tinta — bukan warna
+    // tersier sistem — supaya kartu Wrapped langsung terasa Auvora.
+    val badge = AuvoraDesign.Accent
+    val onBadge = AuvoraDesign.Ink
+    val glass = rememberLiquidGlassColors()
+    val liquidGlass = isLiquidGlass()
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(28.dp),
-        color = container,
+        shape = AuvoraShapes.card,
+        color = if (liquidGlass) glass.surfaceStrong else container,
         contentColor = content,
+        border = if (liquidGlass) liquidGlassBorder(glass) else null,
     ) {
         Row(
             Modifier.padding(16.dp),
@@ -119,11 +114,12 @@ private fun WrappedHomeCardContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+                // Lencana tahun statis berbentuk lingkaran aksen —
+                // tanpa putaran dan tanpa bentuk starburst yang ramai.
                 Box(
                     Modifier
                         .matchParentSize()
-                        .graphicsLayer { rotationZ = turn?.value ?: 0f }
-                        .background(badge, MaterialShapes.SoftBurst.toPolygonShape()),
+                        .background(badge, CircleShape),
                 )
                 Text(year.takeLast(2), color = onBadge, style = wrappedLabelStyle())
             }

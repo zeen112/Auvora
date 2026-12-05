@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ButtonDefaults
@@ -32,6 +33,7 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
@@ -87,6 +89,8 @@ import com.auvora.shared.generated.resources.more_options
 import com.auvora.shared.generated.resources.next
 import com.auvora.shared.generated.resources.previous
 import com.auvora.shared.generated.resources.share
+import com.auvora.shared.generated.resources.shuffle
+import com.auvora.shared.model.RepeatMode
 import com.auvora.shared.settings.PlayerBackgroundStyle
 import com.auvora.shared.settings.Settings
 import com.auvora.shared.ui.LocalIsTv
@@ -94,6 +98,7 @@ import com.auvora.shared.ui.haptics.HapticEvent
 import com.auvora.shared.ui.haptics.rememberAuvoraHaptics
 import com.auvora.shared.ui.icons.AuvoraIcons
 import com.auvora.shared.ui.navigation.navigationPopupSource
+import com.auvora.shared.ui.theme.AuvoraDesign
 import com.auvora.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -146,15 +151,48 @@ fun PlayerPrimaryControls(
     showLabels: Boolean = true,
     sideButtonContainerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     sideButtonContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
-    centerButtonContainerColor: Color = MaterialTheme.colorScheme.primary,
-    centerButtonContentColor: Color = MaterialTheme.colorScheme.onPrimary,
+    // Ronde 4: tombol play utama selalu aksen solid dengan ikon
+    // tinta gelap — gaya Auvalys — apa pun seed warna dinamisnya.
+    centerButtonContainerColor: Color = AuvoraDesign.Accent,
+    centerButtonContentColor: Color = AuvoraDesign.Ink,
     useRoundedRect: Boolean = false,
     playPauseFocusRequester: FocusRequester? = null,
     previousText: String = stringResource(Res.string.previous),
     nextText: String = stringResource(Res.string.next),
     showLoadingIndicator: Boolean = true,
+    // Spek pemutar penuh Auvora: play/pause besar berupa ikon putih polos
+    // tanpa lingkaran atau wadah, diapit acak dan ulangi. Hanya dipakai
+    // pemutar penuh portrait; pemakaian lain tetap memakai tombol pill.
+    barePlayPause: Boolean = false,
+    bareContentColor: Color = Color.White,
+    onShuffleClick: (() -> Unit)? = null,
+    isShuffled: Boolean = false,
+    onRepeatClick: (() -> Unit)? = null,
+    repeatMode: RepeatMode = RepeatMode.OFF,
 ) {
     val haptics = rememberAuvoraHaptics()
+    if (barePlayPause) {
+        BarePlayerPrimaryControls(
+            isPlaying = isPlaying,
+            isLoading = isLoading,
+            showLoadingIndicator = showLoadingIndicator,
+            playText = playText,
+            pauseText = pauseText,
+            onSkipPrevious = onSkipPrevious,
+            onTogglePlay = onTogglePlay,
+            onSkipNext = onSkipNext,
+            contentColor = bareContentColor,
+            onShuffleClick = onShuffleClick,
+            isShuffled = isShuffled,
+            onRepeatClick = onRepeatClick,
+            repeatMode = repeatMode,
+            previousText = previousText,
+            nextText = nextText,
+            modifier = modifier,
+            playPauseFocusRequester = playPauseFocusRequester,
+        )
+        return
+    }
     val prevInteractionSource = remember { MutableInteractionSource() }
     val nextInteractionSource = remember { MutableInteractionSource() }
     val playPauseInteractionSource = remember { MutableInteractionSource() }
@@ -387,6 +425,137 @@ fun PlayerPrimaryControls(
                     .playerControlBlend(),
         ) {
             Icon(AuvoraIcons.Rounded.SkipNext, nextText, modifier = Modifier.size(iconSize))
+        }
+    }
+}
+
+/**
+ * Baris kontrol pemutar penuh spek Auvora: acak, sebelumnya, play/pause
+ * besar berupa ikon putih polos tanpa wadah, berikutnya, ulangi. Ikon
+ * aktif (acak/ulangi menyala) memakai aksen supaya statusnya terbaca.
+ */
+@Composable
+private fun BarePlayerPrimaryControls(
+    isPlaying: Boolean,
+    isLoading: Boolean,
+    showLoadingIndicator: Boolean,
+    playText: String,
+    pauseText: String,
+    onSkipPrevious: (() -> Unit)?,
+    onTogglePlay: () -> Unit,
+    onSkipNext: (() -> Unit)?,
+    contentColor: Color,
+    onShuffleClick: (() -> Unit)?,
+    isShuffled: Boolean,
+    onRepeatClick: (() -> Unit)?,
+    repeatMode: RepeatMode,
+    previousText: String,
+    nextText: String,
+    modifier: Modifier = Modifier,
+    playPauseFocusRequester: FocusRequester? = null,
+) {
+    val haptics = rememberAuvoraHaptics()
+    val shuffleText = stringResource(Res.string.shuffle)
+    val loadingText = stringResource(Res.string.loading)
+    Row(
+        modifier = modifier.wrapContentWidth(Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        if (onShuffleClick != null) {
+            IconButton(
+                onClick = {
+                    haptics.toggle(!isShuffled)
+                    onShuffleClick()
+                },
+                modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f),
+                shapes = IconButtonDefaults.shapes(shape = CircleShape),
+            ) {
+                Icon(
+                    AuvoraIcons.Rounded.Shuffle,
+                    contentDescription = shuffleText,
+                    tint = if (isShuffled) AuvoraDesign.Accent else contentColor,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
+        }
+        IconButton(
+            onClick = { onSkipPrevious?.invoke() },
+            enabled = onSkipPrevious != null,
+            modifier = Modifier.size(56.dp).tvFocusHighlight(CircleShape, scale = 1f),
+            shapes = IconButtonDefaults.shapes(shape = CircleShape),
+        ) {
+            Icon(
+                AuvoraIcons.Rounded.SkipPrevious,
+                contentDescription = previousText,
+                tint = contentColor,
+                modifier = Modifier.size(36.dp),
+            )
+        }
+        IconButton(
+            onClick = {
+                haptics.toggle(!isPlaying)
+                onTogglePlay()
+            },
+            modifier =
+                Modifier
+                    .size(80.dp)
+                    .tvFocusHighlight(CircleShape, scale = 1f)
+                    .then(
+                        if (playPauseFocusRequester != null) {
+                            Modifier.focusRequester(playPauseFocusRequester)
+                        } else {
+                            Modifier
+                        },
+                    ),
+            shapes = IconButtonDefaults.shapes(shape = CircleShape),
+        ) {
+            if (isLoading && showLoadingIndicator) {
+                LoadingIndicator(
+                    modifier =
+                        Modifier.size(32.dp).semantics {
+                            contentDescription = loadingText
+                        },
+                    color = contentColor,
+                )
+            } else {
+                Icon(
+                    if (isPlaying) AuvoraIcons.Rounded.Pause else AuvoraIcons.Rounded.PlayArrow,
+                    contentDescription = if (isPlaying) pauseText else playText,
+                    tint = contentColor,
+                    modifier = Modifier.size(64.dp),
+                )
+            }
+        }
+        IconButton(
+            onClick = { onSkipNext?.invoke() },
+            enabled = onSkipNext != null,
+            modifier = Modifier.size(56.dp).tvFocusHighlight(CircleShape, scale = 1f),
+            shapes = IconButtonDefaults.shapes(shape = CircleShape),
+        ) {
+            Icon(
+                AuvoraIcons.Rounded.SkipNext,
+                contentDescription = nextText,
+                tint = contentColor,
+                modifier = Modifier.size(36.dp),
+            )
+        }
+        if (onRepeatClick != null) {
+            IconButton(
+                onClick = {
+                    haptics.perform(HapticEvent.PRESS)
+                    onRepeatClick()
+                },
+                modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f),
+                shapes = IconButtonDefaults.shapes(shape = CircleShape),
+            ) {
+                Icon(
+                    if (repeatMode == RepeatMode.ONE) AuvoraIcons.Rounded.RepeatOne else AuvoraIcons.Rounded.Repeat,
+                    contentDescription = repeatContentDescription(repeatMode),
+                    tint = if (repeatMode != RepeatMode.OFF) AuvoraDesign.Accent else contentColor,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
         }
     }
 }

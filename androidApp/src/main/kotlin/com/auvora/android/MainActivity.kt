@@ -74,6 +74,7 @@ import com.auvora.shared.state.GlobalYouTubeRepository
 import com.auvora.shared.state.applyContentRegion
 import com.auvora.shared.ui.LocalIsInPipMode
 import com.auvora.shared.ui.LocalIsTv
+import com.auvora.shared.ui.components.AuvoraSplashScreen
 import com.auvora.shared.ui.theme.appearanceDensity
 import com.auvora.shared.youtube.playback.AndroidTokenProvider
 import com.auvora.shared.youtube.playback.PlaybackNetworkStateStore
@@ -93,6 +94,15 @@ internal class NavigationRestorationViewModel(
         savedState.get<String>("navigationSaveKey") ?: UUID.randomUUID().toString().also {
             savedState["navigationSaveKey"] = it
         }
+
+    // Splash animasi tampil sekali per peluncuran: ViewModel bertahan
+    // saat rotasi, jadi splash tidak terulang; proses baru = false lagi.
+    var splashShown by mutableStateOf(false)
+        private set
+
+    fun markSplashShown() {
+        splashShown = true
+    }
 
     fun shouldResetLibraryFilter(defaultOpenTab: String): Boolean {
         val freshStart = savedState.get<Boolean>("contentStarted") != true
@@ -314,7 +324,13 @@ class MainActivity : ComponentActivity() {
                 val app = application as App
                 var onboardingComplete by remember { mutableStateOf(app.onboardingManager.isComplete) }
                 Box(Modifier.fillMaxSize().onGloballyPositioned { startupPresentation.contentLaidOut = true }) {
-                    if (onboardingComplete) {
+                    if (!navigationRestoration.splashShown) {
+                        // Splash animasi sekali per peluncuran; setelah
+                        // selesai lanjut ke alur normal (layar pertama
+                        // pilihan login bila onboarding belum selesai,
+                        // atau Beranda bila sudah).
+                        AuvoraSplashScreen(onFinished = navigationRestoration::markSplashShown)
+                    } else if (onboardingComplete) {
                         AuvoraApp(
                             navigationSaveKey = navigationRestoration.saveKey,
                             incomingIntent = incomingIntentState.value,
@@ -332,15 +348,12 @@ class MainActivity : ComponentActivity() {
                         CompositionLocalProvider(LocalIsTv provides tvDevice) {
                             AuvoraTheme {
                                 OnboardingScreen(
-                                    migration = app.legacyInstallMigration,
-                                    hasLegacyInstallationOverride = app.hadLegacyInstallationAtStartup,
-                                    onComplete = { sendCrashReports, destination ->
-                                        app.completeOnboarding(sendCrashReports)
+                                    onComplete = { destination ->
+                                        app.completeOnboarding()
                                         incomingIntentState.value =
                                             when (destination) {
                                                 OnboardingDestination.HOME -> incomingIntentState.value
                                                 OnboardingDestination.LOGIN -> Intent(ACTION_LOGIN)
-                                                OnboardingDestination.BACKUP_RESTORE -> Intent(ACTION_BACKUP_RESTORE)
                                             }
                                         prepareIncomingPlayback()
                                         onboardingComplete = true

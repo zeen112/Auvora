@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.chip_content_description
+import com.auvora.shared.ui.theme.AuvoraDesign
 import com.auvora.shared.ui.tv.tvFocusHighlight
 import com.auvora.shared.ui.utils.carouselScroll
 import org.jetbrains.compose.resources.stringResource
@@ -138,6 +139,8 @@ fun ExpressiveFilterChip(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    // Chip ronde 4 (gaya Auvalys): pil gelap saat tidak terpilih;
+    // yang terpilih = aksen solid dengan teks tinta gelap.
     ToggleButton(
         checked = selected,
         onCheckedChange = { onClick() },
@@ -147,8 +150,8 @@ fun ExpressiveFilterChip(
             ToggleButtonDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 contentColor = MaterialTheme.colorScheme.onSurface,
-                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                checkedContainerColor = AuvoraDesign.Accent,
+                checkedContentColor = AuvoraDesign.Ink,
             ),
         contentPadding = ButtonDefaults.ExtraSmallContentPadding,
         modifier =
