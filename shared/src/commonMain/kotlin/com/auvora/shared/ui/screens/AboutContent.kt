@@ -11,6 +11,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import com.auvora.shared.generated.resources.Res
+import com.auvora.shared.generated.resources.about
 import com.auvora.shared.generated.resources.brand_github
 import com.auvora.shared.generated.resources.credits_license_desc
 import com.auvora.shared.generated.resources.credits_license_name
