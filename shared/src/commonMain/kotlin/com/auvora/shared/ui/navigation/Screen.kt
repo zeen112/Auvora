@@ -188,6 +188,17 @@ sealed class Screen : NavKey {
     data class AutoPlaylist(
         val type: String,
     ) : Screen()
+
+    @Serializable
+    data object SpotifyCollection : Screen()
+
+    @Serializable
+    data class SpotifyPlaylist(
+        val id: String,
+        val title: String = "",
+        val coverUrl: String? = null,
+        val trackCount: Int = 0,
+    ) : Screen()
 }
 
 val Screen.navigationId: String?

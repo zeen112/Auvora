@@ -245,6 +245,17 @@ fun libraryAutoPlaylists(hasNewUploads: Boolean = false): List<LibraryAutoPlayli
                     ),
                 )
             }
+            // Koleksi Spotify selalu tampil (bisa disembunyikan lewat menu
+            // "Sembunyikan dari pustaka"); layar yang dibuka menampilkan
+            // ajakan menghubungkan akun kalau Spotify belum terhubung.
+            add(
+                LibraryAutoPlaylist(
+                    "spotify",
+                    stringResource(Res.string.kamu_spotify),
+                    stringResource(Res.string.spotify_collection_subtitle),
+                    AuvoraIcons.Outlined.MusicNote,
+                ),
+            )
         }
     return remember(playlists) { playlists }
 }

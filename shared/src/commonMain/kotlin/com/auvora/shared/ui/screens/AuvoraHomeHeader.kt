@@ -67,6 +67,7 @@ import com.auvora.shared.generated.resources.recognize_music
 import com.auvora.shared.model.SongItem
 import com.auvora.shared.model.applyAutomixCrossfade
 import com.auvora.shared.model.orderAutomixSongs
+import com.auvora.shared.settings.Settings
 import com.auvora.shared.ui.components.AuvoraFlame
 import com.auvora.shared.ui.components.images.AsyncImage
 import com.auvora.shared.ui.icons.AuvoraIcons
@@ -149,7 +150,11 @@ fun AuvoraHomeHeader(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         )
-        streak?.let { AuvoraStreakCard(it, onRecognizeClick) }
+        // Kartu streak hanya tampil bila setting "Streak di Beranda" aktif;
+        // streak tetap dihitung dari riwayat dan tetap tampil di Statistik.
+        if (Settings.shared.showStreakOnHome) {
+            streak?.let { AuvoraStreakCard(it, onRecognizeClick) }
+        }
         if (mix.isNotEmpty()) {
             AuvoraMixShelf(mix) { songs ->
                 applyAutomixCrossfade()

@@ -2729,4 +2729,18 @@
     <string name="kamu_create_meetup">Buat Titik Temu</string>
     <string name="kamu_join_with_code">Gabung dengan kode</string>
     <string name="kamu_session_participants">%1$d orang</string>
+
+    <!-- Auvora follow-up: chip mood + toggle streak + koleksi Spotify. -->
+    <string name="mood_happy">Senang</string>
+    <string name="mood_chill">Bersantai</string>
+    <string name="mood_energy">Mengisi energi</string>
+    <string name="mood_travel">Perjalanan</string>
+    <string name="show_streak_on_home">Streak di Beranda</string>
+    <string name="show_streak_on_home_desc">Tampilkan kartu streak harian di Beranda.</string>
+    <string name="spotify_collection_subtitle">Playlist Spotify kamu</string>
+    <string name="spotify_collection_empty">Belum ada playlist Spotify</string>
+    <string name="spotify_collection_no_tracks">Playlist ini belum ada lagunya</string>
+    <string name="spotify_collection_import_limit">Hanya %1$d lagu pertama yang akan diimpor.</string>
+    <string name="spotify_collection_import_failed">Playlist ini gagal diimpor.</string>
+    <string name="spotify_collection_play_failed">Lagu ini gagal diputar.</string>
 </resources>

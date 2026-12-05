@@ -302,6 +302,7 @@ import com.auvora.shared.settings.ResumeOnOpenMode
 import com.auvora.shared.settings.Settings
 import com.auvora.shared.settings.defaultOpenTabRoot
 import com.auvora.shared.settings.defaultOpenTabScreen
+import com.auvora.shared.spotify.SpotifyLibraryRepository
 import com.auvora.shared.state.GlobalYouTube
 import com.auvora.shared.state.GlobalYouTubeRepository
 import com.auvora.shared.state.UploadNotificationState
@@ -362,6 +363,8 @@ import com.auvora.shared.ui.player.PlayerScreen
 import com.auvora.shared.ui.player.shouldShowMusicVideoSurface
 import com.auvora.shared.ui.screens.KamuScreen
 import com.auvora.shared.ui.screens.ListenTogetherSessionInfo
+import com.auvora.shared.ui.screens.SpotifyCollectionScreen
+import com.auvora.shared.ui.screens.SpotifyPlaylistDetailScreen
 import com.auvora.shared.ui.screens.pageKey
 import com.auvora.shared.ui.screens.toHomeSection
 import com.auvora.shared.ui.settings.SettingsPageId
@@ -712,6 +715,15 @@ fun AuvoraApp(
 
         val playerConnection = playbackViewModel.playerConnection
         val playbackController = remember(playerConnection) { AndroidPlaybackController(playerConnection, coroutineScope) }
+        // Memutar lagu Spotify (SpotifyLibraryRepository.playTrack) hanya bisa
+        // jalan lewat handler ini; tidak ada player global di shared code.
+        // Argumen ditulis lengkap karena AndroidPlaybackController (tipe
+        // konkret di sini) tidak mewarisi nilai default dari interface
+        // PlaybackController — sama artinya dengan play(song) di MobileApp.
+        DisposableEffect(playbackController) {
+            SpotifyLibraryRepository.setPlaybackHandler { song -> playbackController.play(song, emptyList(), false) }
+            onDispose { SpotifyLibraryRepository.setPlaybackHandler(null) }
+        }
         // Auvora Phase 4: metronome clicks for Practice Mode.
         val metronomePlayer = remember { AndroidMetronomePlayer() }
         var listenTogetherManager by remember(playerConnection) {
@@ -2523,9 +2535,15 @@ fun getEntryProvider(
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
                 onNavigateToPlaylistImport = { navigator.navigate(Screen.PlaylistImport) },
                 onNavigateToAutoPlaylist = { type ->
-                    // Keep podcast auto playlists on the Library stack so Back returns to the podcast library.
-                    navigator.navigate(Screen.Library)
-                    navigator.navigate(Screen.AutoPlaylist(type))
+                    if (type == "spotify") {
+                        // Keep the Spotify collection on the Library stack so Back returns to the library.
+                        navigator.navigate(Screen.Library)
+                        navigator.navigate(Screen.SpotifyCollection)
+                    } else {
+                        // Keep podcast auto playlists on the Library stack so Back returns to the podcast library.
+                        navigator.navigate(Screen.Library)
+                        navigator.navigate(Screen.AutoPlaylist(type))
+                    }
                 },
             )
         }
@@ -2691,6 +2709,36 @@ fun getEntryProvider(
                 onArtistClick = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                 onAlbumClick = { albumId -> navigator.navigate(Screen.Album(albumId)) },
                 onOpenDownloadQueue = { navigator.navigate(Screen.Downloads) },
+            )
+        }
+
+        entry<Screen.SpotifyCollection>(metadata = navTabMetadata) {
+            SpotifyCollectionScreen(
+                onBack = { navigator.goBack() },
+                onOpenPlaylist = { playlist ->
+                    navigator.navigate(
+                        Screen.SpotifyPlaylist(
+                            id = playlist.id,
+                            title = playlist.name,
+                            coverUrl = playlist.coverUrl,
+                            trackCount = playlist.trackCount,
+                        ),
+                    )
+                },
+                onOpenAccountSettings = { navigator.navigate(Screen.Integrations) },
+                onMessage = { message -> coroutineScope.launch { snackbarHostState.showSnackbar(message) } },
+            )
+        }
+
+        entry<Screen.SpotifyPlaylist>(metadata = navTabMetadata) { spotifyPlaylist ->
+            SpotifyPlaylistDetailScreen(
+                playlistId = spotifyPlaylist.id,
+                title = spotifyPlaylist.title,
+                coverUrl = spotifyPlaylist.coverUrl,
+                trackCount = spotifyPlaylist.trackCount,
+                onBack = { navigator.goBack() },
+                onOpenAccountSettings = { navigator.navigate(Screen.Integrations) },
+                onMessage = { message -> coroutineScope.launch { snackbarHostState.showSnackbar(message) } },
             )
         }
 

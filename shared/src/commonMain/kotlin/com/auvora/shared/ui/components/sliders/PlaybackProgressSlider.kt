@@ -72,6 +72,11 @@ fun PlaybackProgressSlider(
     animate: Boolean = true,
     trackThicknessDp: Float = Settings.shared.sliderTrackThicknessDp,
     valueProvider: () -> Float = { value },
+    // Track tebal khusus pemutar penuh (lihat PlayerProgressSlider).
+    // Bila true, setting sliderStyle dan sliderTrackThicknessDp diabaikan
+    // dan selalu digambar track linear tebal berujung bulat; pemakaian
+    // lain (mini player, desktop, pratinjau pengaturan) tidak terpengaruh.
+    thickTrack: Boolean = false,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -96,7 +101,14 @@ fun PlaybackProgressSlider(
     val focused by interactionSource.collectIsFocusedAsState()
     val isTv = LocalIsTv.current
     val focusColor = MaterialTheme.colorScheme.primary
-    if (style == SliderStyle.DEFAULT_BUFFERED) {
+    // PENYIMPANGAN SENGAJA dari AGENTS.md ("DEFAULT player seek bars must
+    // use the stock Material 3 Slider"): atas instruksi eksplisit user
+    // (5 Des 2026) pemutar penuh memakai track tebal custom ini, bukan
+    // Slider stok — aturan AGENTS.md itu berasal dari upstream, bukan dari
+    // user. Berlaku hanya bila thickTrack true (pemutar penuh); semua
+    // pemakaian lain tetap mengikuti setting sliderStyle.
+    val effectiveStyle = if (thickTrack) SliderStyle.LINEAR else style
+    if (style == SliderStyle.DEFAULT_BUFFERED && !thickTrack) {
         // The Default slider stays stock, so the buffered part only shows on this separate style.
         val bufferedTrack: @Composable (SliderState) -> Unit = { BufferedStockTrack(it, bufferedFraction, colors, enabled) }
         val stockModifier =
@@ -130,7 +142,7 @@ fun PlaybackProgressSlider(
         }
         return
     }
-    if (style == SliderStyle.DEFAULT) {
+    if (style == SliderStyle.DEFAULT && !thickTrack) {
         if (!showThumb) {
             Slider(
                 state = sliderState,
@@ -164,7 +176,7 @@ fun PlaybackProgressSlider(
         return
     }
 
-    val trackThickness = trackThicknessDp.coerceIn(2f, 10f).dp
+    val trackThickness = (if (thickTrack) ThickTrackThickness.value else trackThicknessDp).coerceIn(2f, 10f).dp
     val dragging by interactionSource.collectIsDraggedAsState()
     val activeColor = if (enabled) colors.activeTrackColor else colors.disabledActiveTrackColor
     val inactiveColor = activeColor.copy(alpha = activeColor.alpha * (77f / 255f))
@@ -198,7 +210,7 @@ fun PlaybackProgressSlider(
         interactionSource = interactionSource,
         thumb = { Spacer(Modifier.size(0.dp)) },
         track = { state ->
-            when (style) {
+            when (effectiveStyle) {
                 SliderStyle.SQUIGGLY -> {
                     SquigglyProgress(
                         progress = { state.value },
@@ -254,22 +266,44 @@ fun PlaybackProgressSlider(
                 }
 
                 else -> {
-                    Canvas(Modifier.fillMaxWidth().height(trackThickness)) {
-                        val playedX = size.width * state.value
-                        val bufferedX = size.width * (bufferedFraction.takeIf { it.isFinite() } ?: state.value).coerceIn(state.value, 1f)
-                        val strokeWidth = trackThickness.toPx()
-                        scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
-                            drawLine(inactiveColor, Offset(0f, center.y), Offset(size.width, center.y), strokeWidth, StrokeCap.Round)
-                            if (bufferedX > playedX) {
-                                drawLine(
-                                    activeColor.copy(alpha = activeColor.alpha * 0.38f),
-                                    Offset(0f, center.y),
-                                    Offset(bufferedX, center.y),
-                                    strokeWidth,
-                                    StrokeCap.Round,
+                    // Jalur linear: track garis lurus berujung bulat
+                    // (StrokeCap.Round). Varian tebal pemutar penuh memakai
+                    // jalur yang sama dengan thumb bulat di ujung isi,
+                    // supaya titik pegang tetap terlihat; gaya LINEAR/SLIM
+                    // lain tetap tanpa thumb seperti sebelumnya.
+                    val thumbRadius = if (thickTrack && showThumb) maxOf(8.dp, trackThickness) else 0.dp
+                    Box(
+                        Modifier.fillMaxWidth().height(maxOf(trackThickness, thumbRadius * 2)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Canvas(Modifier.fillMaxWidth().height(trackThickness)) {
+                            val playedX = size.width * state.value
+                            val bufferedX =
+                                size.width * (bufferedFraction.takeIf { it.isFinite() } ?: state.value).coerceIn(state.value, 1f)
+                            val strokeWidth = trackThickness.toPx()
+                            scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
+                                drawLine(inactiveColor, Offset(0f, center.y), Offset(size.width, center.y), strokeWidth, StrokeCap.Round)
+                                if (bufferedX > playedX) {
+                                    drawLine(
+                                        activeColor.copy(alpha = activeColor.alpha * 0.38f),
+                                        Offset(0f, center.y),
+                                        Offset(bufferedX, center.y),
+                                        strokeWidth,
+                                        StrokeCap.Round,
+                                    )
+                                }
+                                drawLine(activeColor, Offset(0f, center.y), Offset(playedX, center.y), strokeWidth, StrokeCap.Round)
+                            }
+                        }
+                        if (thumbRadius > 0.dp) {
+                            Canvas(Modifier.fillMaxWidth().height(thumbRadius * 2)) {
+                                val fraction = if (layoutDirection == LayoutDirection.Rtl) 1f - state.value else state.value
+                                drawCircle(
+                                    color = if (enabled) colors.thumbColor else colors.disabledThumbColor,
+                                    radius = thumbRadius.toPx(),
+                                    center = Offset(size.width * fraction, center.y),
                                 )
                             }
-                            drawLine(activeColor, Offset(0f, center.y), Offset(playedX, center.y), strokeWidth, StrokeCap.Round)
                         }
                     }
                 }
@@ -314,6 +348,11 @@ private fun BufferedStockTrack(
         colors = colors,
     )
 }
+
+// Ketebalan track varian tebal pemutar penuh (lihat thickTrack di atas):
+// 8 dp — jelas lebih tebal dari track stok (4 dp) dan default setting
+// (5 dp), masih dalam rentang setting 2..10 dp.
+private val ThickTrackThickness = 8.dp
 
 // The stock track keeps half of its 4 dp thumb plus a 6 dp gap clear on each side of the thumb.
 private val StockThumbClearance = 8.dp

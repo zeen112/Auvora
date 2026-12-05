@@ -1,6 +1,11 @@
 package com.auvora.shared.ui.screens
 
 import androidx.compose.ui.unit.Dp
+import com.auvora.shared.generated.resources.Res
+import com.auvora.shared.generated.resources.mood_chill
+import com.auvora.shared.generated.resources.mood_energy
+import com.auvora.shared.generated.resources.mood_happy
+import com.auvora.shared.generated.resources.mood_travel
 import com.auvora.shared.model.AlbumItem
 import com.auvora.shared.model.BrowseItem
 import com.auvora.shared.model.HomeSection
@@ -15,6 +20,35 @@ import com.auvora.shared.model.isPodcast
 import com.auvora.shared.model.isQuickPicksSection
 import com.auvora.shared.settings.Settings
 import com.auvora.shared.viewmodels.HomeViewModel.HomeUiState
+import org.jetbrains.compose.resources.StringResource
+
+// Auvora: chip mood Beranda — persis 4 mood ini, dalam urutan ini. Tiap mood
+// dipetakan ke mood/genre YTM terdekat dari feed Beranda, dicocokkan lewat
+// params kategori YTM atau nama API-nya (bahasa Inggris, sesuai yang
+// dikembalikan API). Label tampilannya berbahasa Indonesia (lihat
+// HomeMoodsShelf); [apiNames] hanya kunci pencocokan, bukan teks UI.
+internal data class CuratedHomeMood(
+    val params: String,
+    val apiNames: Set<String>,
+    val label: StringResource,
+)
+
+internal val curatedHomeMoods: List<CuratedHomeMood> =
+    listOf(
+        CuratedHomeMood("happy", setOf("happy"), Res.string.mood_happy),
+        CuratedHomeMood("chill", setOf("chill"), Res.string.mood_chill),
+        CuratedHomeMood("energy", setOf("energise", "energize", "energy"), Res.string.mood_energy),
+        CuratedHomeMood("commute", setOf("commute"), Res.string.mood_travel),
+    )
+
+/** Mood kurasi yang diwakili [BrowseItem] ini, bila ada — dicocokkan lewat params atau nama API. */
+internal fun BrowseItem.curatedHomeMood(): CuratedHomeMood? {
+    val paramsValue = params?.trim()?.lowercase()
+    val nameValue = title.trim().lowercase()
+    return curatedHomeMoods.firstOrNull { mood ->
+        paramsValue == mood.params || nameValue in mood.apiNames
+    }
+}
 
 object HomeShelfBuilder {
     private const val MIN_KEEP_LISTENING_ITEMS = 5
@@ -387,13 +421,22 @@ object HomeShelfBuilder {
                     }
                 }
 
-            if (state.moodsAndGenres.isNotEmpty()) {
-                val moodsTitleKey = text.moodsAndGenres.trim().lowercase()
-                if (seenShelfTitles.add(moodsTitleKey)) {
-                    val moodItems =
-                        state.moodsAndGenres
-                            .distinctBy { it.id to it.params }
-                            .map { genre ->
+            // Chip mood Beranda: persis 4 mood kurasi, dalam urutan tetap.
+            // Utamakan entri asli dari feed (id + params YTM); bila feed tidak
+            // memuat mood itu, buat browse ke halaman kategori mood YTM
+            // (FEmusic_moods_and_genres_category + params kanonis yang sama
+            // dengan yang dipakai API) — ketukan tetap membuka hasil YTM
+            // nyata, bukan pajangan.
+            val moodsTitleKey = text.moodsAndGenres.trim().lowercase()
+            if (seenShelfTitles.add(moodsTitleKey)) {
+                val feedGenres = state.moodsAndGenres.distinctBy { it.id to it.params }
+                val moodItems =
+                    curatedHomeMoods.map { mood ->
+                        feedGenres
+                            .firstOrNull { genre ->
+                                genre.params?.trim()?.lowercase() == mood.params ||
+                                    genre.name.trim().lowercase() in mood.apiNames
+                            }?.let { genre ->
                                 BrowseItem(
                                     id = genre.id,
                                     title = genre.name,
@@ -401,19 +444,24 @@ object HomeShelfBuilder {
                                     params = genre.params,
                                 )
                             }
-                    if (moodItems.isNotEmpty()) {
-                        add(
-                            HomeShelf(
-                                key = "moods",
-                                title = text.moodsAndGenres,
-                                items = moodItems,
-                                style = HomeShelfStyle.MOOD_AND_GENRES,
-                                headerAction = HomeShelfHeaderAction.BROWSE,
-                                browseId = "FEmusic_moods_and_genres",
-                            ),
-                        )
+                            ?: BrowseItem(
+                                id = "FEmusic_moods_and_genres_category",
+                                // Judul tidak pernah tampil: HomeMoodsShelf
+                                // menggantinya dengan label Indonesia kurasi.
+                                title = mood.apiNames.first(),
+                                params = mood.params,
+                            )
                     }
-                }
+                add(
+                    HomeShelf(
+                        key = "moods",
+                        title = text.moodsAndGenres,
+                        items = moodItems,
+                        style = HomeShelfStyle.MOOD_AND_GENRES,
+                        headerAction = HomeShelfHeaderAction.BROWSE,
+                        browseId = "FEmusic_moods_and_genres",
+                    ),
+                )
             }
         }.map { shelf ->
             val source = sourceFor(shelf)

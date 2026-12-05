@@ -200,6 +200,12 @@ internal fun PlayerProgressSlider(
             },
             enabled = canSeek && !isLive && duration > 0L,
             showThumb = true,
+            // PENYIMPANGAN SENGAJA dari AGENTS.md ("DEFAULT player seek bars
+            // must use the stock Material 3 Slider"): atas instruksi
+            // eksplisit user (5 Des 2026) pemutar penuh memakai track tebal
+            // custom ini — aturan AGENTS.md itu berasal dari upstream,
+            // bukan dari user. Hanya pemutar penuh yang memakai varian ini.
+            thickTrack = true,
             isPlaying = isPlaying && !isPlaybackLoading,
             bufferedFraction = if (isLive) 1f else bufferedProgress,
             animate = active,

@@ -1166,8 +1166,10 @@ private fun HomeMoodsShelf(
     isItemEnabled: (YTItem) -> Boolean,
     isWide: Boolean = false,
 ) {
-    // Chip mood: pil horizontal dari mood/genre asli API (BrowseItem) — tanpa
-    // daftar hardcode; ketuk chip membuka halaman browse mood/genre itu.
+    // Chip mood: persis 4 label Indonesia kurasi — ketuk chip membuka halaman
+    // browse mood/genre YTM itu (BrowseItem asli API, atau browse kategori
+    // mood YTM bila feed tidak memuatnya). Judul asli API hanya cadangan bila
+    // item bukan salah satu mood kurasi.
     val state = rememberLazyListState()
     val flingBehavior = rememberGalleryFlingBehavior()
     LazyRow(
@@ -1178,12 +1180,13 @@ private fun HomeMoodsShelf(
         modifier = Modifier.fillMaxWidth().carouselScroll(state, flingBehavior),
     ) {
         items(shelf.items, key = { item -> "mood_${item.id}_${(item as? BrowseItem)?.params.orEmpty()}" }) { item ->
+            val moodLabel = (item as? BrowseItem)?.curatedHomeMood()?.let { stringResource(it.label) }
             ExpressiveFilterChip(
                 selected = false,
                 onClick = { if (isItemEnabled(item)) onItemClick(item) },
                 label = {
                     Text(
-                        text = item.title,
+                        text = moodLabel ?: item.title,
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                     )

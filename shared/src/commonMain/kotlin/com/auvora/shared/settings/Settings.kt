@@ -216,6 +216,7 @@ import com.auvora.shared.constants.ShowMiniPlayerPlaylistButtonKey
 import com.auvora.shared.constants.ShowMiniPlayerSubscribeButtonKey
 import com.auvora.shared.constants.ShowPlayerCastButtonKey
 import com.auvora.shared.constants.ShowPlayerVideoButtonKey
+import com.auvora.shared.constants.ShowStreakOnHomeKey
 import com.auvora.shared.constants.ShowTaskbarProgressKey
 import com.auvora.shared.constants.SleepTimerDefaultFadeOutKey
 import com.auvora.shared.constants.SleepTimerDefaultFinishCurrentSongKey
@@ -411,6 +412,10 @@ class Settings(
     var showMiniPlayerPlaylistButton by preference(ShowMiniPlayerPlaylistButtonKey, true)
     var showMiniPlayerLikeButton by preference(ShowMiniPlayerLikeButtonKey, true)
     var showMiniPlayerSubscribeButton by preference(ShowMiniPlayerSubscribeButtonKey, false)
+
+    // Auvora: kartu streak di Beranda. Default aktif supaya perilaku sekarang
+    // dipertahankan; dimatikan lewat toggle di kartu streak layar Statistik.
+    var showStreakOnHome by preference(ShowStreakOnHomeKey, true)
     var showExpressiveMiniPlayerPreviousButton by preference(ShowExpressiveMiniPlayerPreviousButtonKey, true)
     var showExpressiveMiniPlayerPlayPauseButton by preference(ShowExpressiveMiniPlayerPlayPauseButtonKey, true)
     var showExpressiveMiniPlayerNextButton by preference(ShowExpressiveMiniPlayerNextButtonKey, true)

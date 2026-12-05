@@ -192,6 +192,7 @@ import com.auvora.shared.settings.ResumeOnOpenMode
 import com.auvora.shared.settings.Settings
 import com.auvora.shared.settings.defaultOpenTabRoot
 import com.auvora.shared.settings.displayName
+import com.auvora.shared.spotify.SpotifyLibraryRepository
 import com.auvora.shared.state.GlobalYouTube
 import com.auvora.shared.state.GlobalYouTubeRepository
 import com.auvora.shared.state.SongLikeState
@@ -254,6 +255,8 @@ import com.auvora.shared.ui.screens.HomeContent
 import com.auvora.shared.ui.screens.KamuScreen
 import com.auvora.shared.ui.screens.ListenTogetherSessionInfo
 import com.auvora.shared.ui.screens.SearchScreen
+import com.auvora.shared.ui.screens.SpotifyCollectionScreen
+import com.auvora.shared.ui.screens.SpotifyPlaylistDetailScreen
 import com.auvora.shared.ui.screens.homeContentText
 import com.auvora.shared.ui.screens.pageKey
 import com.auvora.shared.ui.screens.searchScreenText
@@ -467,6 +470,13 @@ fun MobileApp(
     val detailSession by GlobalYouTube.innerTube.sessionFlow.collectAsState()
     val detailStates = remember(scope, detailSession) { MobileDetailStateStore(scope) }
     DisposableEffect(detailStates) { onDispose { detailStates.close() } }
+    // Memutar lagu Spotify (SpotifyLibraryRepository.playTrack) hanya bisa
+    // jalan lewat handler ini; tidak ada player global di shared code, jadi
+    // layar Pustaka yang memasangnya sekali dari playback controller.
+    DisposableEffect(playbackController) {
+        SpotifyLibraryRepository.setPlaybackHandler { song -> playbackController.play(song) }
+        onDispose { SpotifyLibraryRepository.setPlaybackHandler(null) }
+    }
     LaunchedEffect(detailStates, routeStack.toList()) { detailStates.retain(routeStack.toList()) }
     var showPlayer by remember { mutableStateOf(false) }
     val libraryNeeded =
@@ -1329,7 +1339,13 @@ fun MobileApp(
                                     onSwipeFeedback = onSwipeFeedback,
                                     onItemClick = ::openItem,
                                     onItemLongClick = { menuItem = it to null },
-                                    onAutoPlaylistClick = { type, title -> open(MobileRoute.SongCollection(type, title)) },
+                                    onAutoPlaylistClick = { type, title ->
+                                        if (type == "spotify") {
+                                            open(MobileRoute.SpotifyCollection)
+                                        } else {
+                                            open(MobileRoute.SongCollection(type, title))
+                                        }
+                                    },
                                     onCreatePlaylist = playlistWorkflow::showCreate,
                                     onPlayAlbum = ::playAlbum,
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
@@ -1816,6 +1832,40 @@ fun MobileApp(
                                         menuItem = song to remove
                                         menuRemoveLabel = removeLabel
                                     },
+                                    modifier = Modifier.fillMaxSize().padding(routePadding),
+                                )
+                            }
+
+                            MobileRoute.SpotifyCollection -> {
+                                SpotifyCollectionScreen(
+                                    onBack = ::back,
+                                    onOpenPlaylist = { playlist ->
+                                        open(
+                                            MobileRoute.SpotifyPlaylist(
+                                                id = playlist.id,
+                                                title = playlist.name,
+                                                coverUrl = playlist.coverUrl,
+                                                trackCount = playlist.trackCount,
+                                            ),
+                                        )
+                                    },
+                                    onOpenAccountSettings = { open(MobileRoute.Integrations) },
+                                    onMessage = onSwipeFeedback,
+                                    bottomContentPadding = playerContentPadding,
+                                    modifier = Modifier.fillMaxSize().padding(routePadding),
+                                )
+                            }
+
+                            is MobileRoute.SpotifyPlaylist -> {
+                                SpotifyPlaylistDetailScreen(
+                                    playlistId = route.id,
+                                    title = route.title,
+                                    coverUrl = route.coverUrl,
+                                    trackCount = route.trackCount,
+                                    onBack = ::back,
+                                    onOpenAccountSettings = { open(MobileRoute.Integrations) },
+                                    onMessage = onSwipeFeedback,
+                                    bottomContentPadding = playerContentPadding,
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
                                 )
                             }

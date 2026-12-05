@@ -137,6 +137,8 @@ import com.auvora.shared.generated.resources.play
 import com.auvora.shared.generated.resources.refreshing
 import com.auvora.shared.generated.resources.see_all
 import com.auvora.shared.generated.resources.share
+import com.auvora.shared.generated.resources.show_streak_on_home
+import com.auvora.shared.generated.resources.show_streak_on_home_desc
 import com.auvora.shared.generated.resources.shuffle
 import com.auvora.shared.generated.resources.statistics
 import com.auvora.shared.generated.resources.statistics_activity
@@ -158,8 +160,10 @@ import com.auvora.shared.generated.resources.statistics_plays_label
 import com.auvora.shared.generated.resources.statistics_time
 import com.auvora.shared.generated.resources.wrapped
 import com.auvora.shared.generated.resources.wrapped_short
+import com.auvora.shared.settings.Settings
 import com.auvora.shared.ui.components.AuvoraFlame
 import com.auvora.shared.ui.components.ExpressiveFilterChip
+import com.auvora.shared.ui.components.ExpressiveSwitch
 import com.auvora.shared.ui.components.HeaderPlaybackButtons
 import com.auvora.shared.ui.components.LoadingScreen
 import com.auvora.shared.ui.components.RefreshIndicator
@@ -780,6 +784,27 @@ private fun StreakCard(
                 StreakMiniStat(stringResource(Res.string.kamu_streak_longest), longestDays.toString(), Modifier.weight(1f))
                 StreakMiniStat(stringResource(Res.string.kamu_streak_total_days), totalDays.toString(), Modifier.weight(1f))
                 StreakMiniStat(stringResource(Res.string.kamu_streak_recovery), recoveryText, Modifier.weight(1f))
+            }
+            // Toggle "Streak di Beranda": mematikan menyembunyikan kartu streak
+            // dari Beranda; streak tetap dihitung dan tetap tampil di sini.
+            HorizontalDivider()
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        stringResource(Res.string.show_streak_on_home),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        stringResource(Res.string.show_streak_on_home_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                ExpressiveSwitch(
+                    checked = Settings.shared.showStreakOnHome,
+                    onCheckedChange = { Settings.shared.showStreakOnHome = it },
+                )
             }
         }
     }

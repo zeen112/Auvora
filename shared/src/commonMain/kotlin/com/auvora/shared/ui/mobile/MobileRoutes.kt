@@ -96,6 +96,19 @@ internal sealed interface MobileRoute {
         val title: String,
         val localPlaylistId: String? = null,
     ) : MobileRoute
+
+    // Koleksi Spotify di Pustaka: daftar playlist Spotify pengguna.
+    data object SpotifyCollection : MobileRoute
+
+    // Detail satu playlist Spotify (atau Lagu yang Disukai, dengan
+    // id = "spotify:collection:tracks"). coverUrl dan trackCount dibawa dari
+    // daftar supaya header detail tidak perlu memuat ulang.
+    data class SpotifyPlaylist(
+        val id: String,
+        val title: String,
+        val coverUrl: String? = null,
+        val trackCount: Int = 0,
+    ) : MobileRoute
 }
 
 internal sealed interface MobileDeepLink {
@@ -380,4 +393,6 @@ internal val MobileRoute.motionScreen: Screen
             is MobileRoute.Browse -> Screen.Browse(destination.id, destination.params, destination.title, artistId = destination.artistId)
             is MobileRoute.LocalShelf -> Screen.HomeSection(key, section.title, section)
             is MobileRoute.SongCollection -> Screen.AutoPlaylist(type)
+            MobileRoute.SpotifyCollection -> Screen.SpotifyCollection
+            is MobileRoute.SpotifyPlaylist -> Screen.SpotifyPlaylist(id)
         }

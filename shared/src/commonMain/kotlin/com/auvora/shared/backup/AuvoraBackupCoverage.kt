@@ -19,6 +19,7 @@ import com.auvora.shared.constants.EqualizerEnabledKey
 import com.auvora.shared.constants.EqualizerProfilesJsonKey
 import com.auvora.shared.constants.LyricsShareImageStyleKey
 import com.auvora.shared.constants.LyricsShareVideoStyleKey
+import com.auvora.shared.constants.ShowStreakOnHomeKey
 import com.auvora.shared.constants.ThemeStyleKey
 import com.auvora.shared.settings.PortableSettings
 
@@ -33,6 +34,7 @@ object AuvoraBackupCoverage {
             EqualizerCurrentProfileJsonKey,
             EqualizerActiveProfileIdKey,
             EqualizerEnabledKey,
+            ShowStreakOnHomeKey,
             "audioQuality",
             "crossfadeEnabled",
             "crossfadeDuration",
