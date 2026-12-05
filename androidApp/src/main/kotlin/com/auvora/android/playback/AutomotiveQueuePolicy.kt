@@ -5,7 +5,6 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
-import com.metrolist.innertubex.extraction.StreamResolveException
 import com.auvora.shared.deviceconnect.DcRepeatMode
 import com.auvora.shared.model.SongItem
 import com.auvora.shared.model.isPodcast
@@ -14,6 +13,7 @@ import com.auvora.shared.playback.PlaybackFailureCategory
 import com.auvora.shared.playback.PlaybackFailureClassifier
 import com.auvora.shared.playback.QueuePlaybackRequest
 import com.auvora.shared.settings.AutomotiveSongPlaybackMode
+import com.metrolist.innertubex.extraction.StreamResolveException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow

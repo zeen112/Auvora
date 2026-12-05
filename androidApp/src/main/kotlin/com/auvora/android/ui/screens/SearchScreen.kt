@@ -88,7 +88,6 @@ import com.auvora.android.ui.utils.playSong
 import com.auvora.android.utils.copyToClipboard
 import com.auvora.android.utils.startActivitySafely
 import com.auvora.android.viewmodels.SearchViewModel
-import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.auvora.shared.generated.resources.Res
 import com.auvora.shared.generated.resources.album_link
 import com.auvora.shared.generated.resources.artist_link
@@ -136,6 +135,7 @@ import com.auvora.shared.ui.screens.searchScreenText
 import com.auvora.shared.utils.ShareUrls
 import com.auvora.shared.utils.parseYouTubeStartPositionMs
 import com.auvora.shared.utils.parseYouTubeUrl
+import com.metrolist.innertubex.utils.YouTubeUrlParser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString

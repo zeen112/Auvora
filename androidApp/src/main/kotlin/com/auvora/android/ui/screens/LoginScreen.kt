@@ -65,7 +65,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
 import com.auvora.android.ui.isTrustedLoginUrl
 import com.auvora.android.utils.startActivitySafely
-import com.metrolist.innertubex.models.response.AccountsListResponse
 import com.auvora.shared.auth.AccountDiscoveryAction
 import com.auvora.shared.auth.AuthManager
 import com.auvora.shared.auth.accountDiscoveryAction
@@ -101,6 +100,7 @@ import com.auvora.shared.ui.tv.tvFocusHighlight
 import com.auvora.shared.utils.BlockScreenshots
 import com.auvora.shared.utils.Logger
 import com.auvora.shared.youtube.logging.YtLogger
+import com.metrolist.innertubex.models.response.AccountsListResponse
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
