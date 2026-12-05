@@ -1711,6 +1711,7 @@ fun AuvoraApp(
                                                                 homeScrollToTopEvents,
                                                                 libraryScrollToTopEvents,
                                                                 libraryViewModel,
+                                                                database,
                                                                 onSearchResultsVisible = { searchResultsVisible = it },
                                                             )
                                                         }
@@ -2468,6 +2469,7 @@ fun getEntryProvider(
     homeScrollToTopEvents: SharedFlow<Long>,
     libraryScrollToTopEvents: SharedFlow<Long>,
     libraryViewModel: LibraryViewModel,
+    database: MusicDatabase,
     onSearchResultsVisible: (Boolean) -> Unit = {},
 ): (NavKey) -> NavEntry<NavKey> =
     entryProvider<NavKey> {
@@ -2907,7 +2909,7 @@ fun getEntryProvider(
                 onSignInYouTube = { navigator.navigate(Screen.Login) },
                 onSignInSpotify = { navigator.navigate(Screen.SpotifyLogin) },
                 onSignOutYouTube = {
-                    coroutineScope.launch {
+                    scope.launch {
                         authManager.clearAllCredentials()
                         libraryViewModel.shared.refresh(force = true)
                     }
